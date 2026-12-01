@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "@/components/layout/app-shell";
 import { CharacterCard } from "@/components/ui/character-card";
+import { ModalCharacterPortrait } from "@/components/characters/modal-character-portrait";
 import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
+import { GENSHIN_DB_CHARACTERS } from "@/lib/data/genshin-db-catalog";
 import { characterCatalogRepo } from "@/lib/repositories/CharacterCatalogRepository";
 import { playerCharacterRepo } from "@/lib/repositories/PlayerCharacterRepository";
 import { weaponCatalogRepo, SharedWeaponSummary } from "@/lib/repositories/WeaponCatalogRepository";
@@ -14,13 +16,20 @@ import { getCharacterPortrait } from "@/lib/data/character-portraits";
 import type { GameCharacterType } from "@/lib/data/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AmountStepper } from "@/components/ui/amount-stepper";
 import { Badge } from "@/components/ui/badge";
 import { ElementIcon } from "@/components/ui/element-icon";
 import { getDemoData } from "@/lib/data/demo-provider";
 import { getPlaystylesForCharacter } from "@/lib/data/playstyles";
 import { analyzePlayerBuildAgainstPlaystyle } from "@/lib/playstyles/analyzer";
 import {
-  Plus, Search, Sparkles, Swords, X, Pencil, Save, CheckCircle2, AlertTriangle, Sword, Shield, Minus,
+  clamp,
+  computeWeaponStatsAtLevel,
+  getAscension,
+  getValidAscensionsForLevel,
+} from "@/lib/utils/progression";
+import {
+  Plus, Search, Sparkles, Swords, X, Pencil, Save, CheckCircle2, AlertTriangle, Sword, Shield, Minus, Check, SlidersHorizontal, ChevronDown, ChevronUp,
 } from "lucide-react";
 
 const ELEMENTS = ["All", "Pyro", "Hydro", "Anemo", "Electro", "Dendro", "Cryo", "Geo"];
@@ -32,7 +41,7 @@ type DemoCharacter = ReturnType<typeof getDemoData>["characters"][number];
 type OwnedCharacter = DemoCharacter & { weaponName?: string; ascension?: number };
 type AnalysisReport = ReturnType<typeof analyzePlayerBuildAgainstPlaystyle>;
 
-function toBuildInput(char: OwnedCharacter) {
+function toBuildInput(char: OwnedCharacter, equippedWeaponName?: string) {
   return {
     characterId: char.characterId,
     level: char.level,
@@ -40,7 +49,7 @@ function toBuildInput(char: OwnedCharacter) {
     talentNormal: char.talentNormal,
     talentSkill: char.talentSkill,
     talentBurst: char.talentBurst,
-    equippedWeaponName: char.weaponName || undefined,
+    equippedWeaponName: equippedWeaponName || char.weaponName || undefined,
     equippedArtifactSet1: char.characterId === "furina" ? "Golden Troupe" : undefined,
   };
 }
@@ -51,35 +60,60 @@ function scoreBarColor(score: number) {
   return "bg-amber-500";
 }
 
-function clamp(value: number, min: number, max: number) {
-  if (Number.isNaN(value)) return min;
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
+function normalizeStatKey(raw: string): string | null {
+  const s = raw.toLowerCase();
+  if (s.includes("crit rate")) return "CRIT Rate";
+  if (s.includes("crit dmg") || s.includes("crit damage")) return "CRIT DMG";
+  if (s.includes("energy recharge") || s === "er" || s.startsWith("er%")) return "Energy Recharge";
+  if (s.includes("elemental mastery") || s === "em") return "Elemental Mastery";
+  if (s.includes("hp")) return "HP";
+  if (s.includes("def")) return "DEF";
+  if (s.includes("atk") || s.includes("attack")) return "ATK";
+  if (s.includes("physical")) return "Physical DMG Bonus";
+  return null;
 }
 
-const ASCENSION_MIN_LEVEL = [1, 20, 40, 50, 60, 70, 80] as const;
-const ASCENSION_MAX_LEVEL = [20, 40, 50, 60, 70, 80, 90] as const;
-
-function getAscension(level: number) {
-  if (level > 80) return 6;
-  if (level > 70) return 5;
-  if (level > 60) return 4;
-  if (level > 50) return 3;
-  if (level > 40) return 2;
-  if (level > 20) return 1;
-  return 0;
-}
-
-function getValidAscensionsForLevel(level: number): number[] {
-  const valid: number[] = [];
-  for (let asc = 0; asc <= 6; asc++) {
-    if (level >= ASCENSION_MIN_LEVEL[asc] && level <= ASCENSION_MAX_LEVEL[asc]) {
-      valid.push(asc);
-    }
-  }
-  return valid.length ? valid : [getAscension(level)];
-}
+const SIGNATURE_WEAPONS_BY_CHAR: Record<string, string[]> = {
+  zhongli: ["Vortex Vanquisher", "Staff of Homa"],
+  "raiden-shogun": ["Engulfing Lightning"],
+  furina: ["Splendor of Tranquil Waters"],
+  nahida: ["A Thousand Floating Dreams"],
+  "kaedehara-kazuha": ["Freedom-Sworn"],
+  neuvillette: ["Tome of the Eternal Flow"],
+  "kamisato-ayaka": ["Mistsplitter Reforged"],
+  "hu-tao": ["Staff of Homa"],
+  arlecchino: ["Crimson Moon's Semblance"],
+  mavuika: ["A Thousand Blazing Suns"],
+  xiao: ["Primordial Jade Winged-Spear"],
+  ganyu: ["Amos' Bow"],
+  yelan: ["Aqua Simulacra"],
+  alhaitham: ["Light of Foliar Incision"],
+  navia: ["Verdict"],
+  clorinde: ["Absolution"],
+  chiori: ["Uraku Misugiri"],
+  wanderer: ["Tulaytullah's Remembrance"],
+  cyno: ["Staff of the Scarlet Sands"],
+  nilou: ["Key of Khaj-Nisut"],
+  "yae-miko": ["Kagura's Verity"],
+  "kamisato-ayato": ["Haran Geppaku Futsu"],
+  shenhe: ["Calamity Queller"],
+  "arataki-itto": ["Redhorn Stonethresher"],
+  yoimiya: ["Thundering Pulse"],
+  eula: ["Song of Broken Pines"],
+  tartaglia: ["Polar Star"],
+  venti: ["Elegy for the End"],
+  klee: ["Dodoco Tales", "Lost Prayer to the Sacred Winds"],
+  albedo: ["Cinnabar Spindle", "Uraku Misugiri"],
+  "sangonomiya-kokomi": ["Everlasting Moonglow"],
+  lyney: ["The First Great Magic"],
+  wriothesley: ["Cashflow Supervision"],
+  xianyun: ["Crane's Echoing Call"],
+  kinich: ["Fang of the Mountain King"],
+  mualani: ["Surf's Up"],
+  xilonen: ["Peak Patrol Song"],
+  chasca: ["Astral Vulture's Crimson Plumage"],
+  citlali: ["Starcaller's Watch"],
+};
 
 const TAB_BASE = "text-xs px-3.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5";
 const TAB_ACTIVE = "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold";
@@ -142,10 +176,16 @@ export default function CharactersPage() {
   const [selectedRarity, setSelectedRarity] = React.useState("All");
   const [selectedWeaponType, setSelectedWeaponType] = React.useState("All");
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [showTierFilter, setShowTierFilter] = React.useState(false);
+  const [showWeaponFilter, setShowWeaponFilter] = React.useState(false);
+  const [showElementFilter, setShowElementFilter] = React.useState(false);
 
   // Add panel + edit state
   const [showAddPanel, setShowAddPanel] = React.useState(false);
   const [addSearch, setAddSearch] = React.useState("");
+  const [pendingAddChars, setPendingAddChars] = React.useState<GameCharacterType[]>([]);
+  const [addingChar, setAddingChar] = React.useState(false);
+  const addingCharRef = React.useRef(false);
   const [isEditing, setIsEditing] = React.useState(false);
   const [saveMessage, setSaveMessage] = React.useState<string | null>(null);
   const [saveError, setSaveError] = React.useState<string | null>(null);
@@ -162,13 +202,16 @@ export default function CharactersPage() {
   });
 
   // Modal State
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeModalChar, setActiveModalChar] = React.useState<OwnedCharacter | null>(null);
   const [modalTab, setModalTab] = React.useState<"overview" | "playstyles">("overview");
   const [selectedPlaystyleId, setSelectedPlaystyleId] = React.useState<string | null>(null);
+  const [selectedRecSubstat, setSelectedRecSubstat] = React.useState<string>("All");
 
   React.useEffect(() => {
     setPortraitError(false);
     setShowWeaponPicker(false);
+    setSelectedRecSubstat("All");
     setSaveMessage(null);
     setSaveError(null);
   }, [activeModalChar?.characterId]);
@@ -306,7 +349,7 @@ export default function CharactersPage() {
     }
   }
 
-  const [sharedCatalog, setSharedCatalog] = React.useState<GameCharacterType[]>(CANONICAL_CHARACTERS);
+  const [sharedCatalog, setSharedCatalog] = React.useState<GameCharacterType[]>(GENSHIN_DB_CHARACTERS);
   const [catalogSource, setCatalogSource] = React.useState<"firestore" | "cache" | "builtin">("builtin");
 
   // Merge Dexie persisted character progression into the characters state
@@ -446,38 +489,89 @@ export default function CharactersPage() {
     (safeAddPage + 1) * ADD_PAGE_SIZE
   );
 
-  async function addCharacter(base: GameCharacterType) {
-    try {
-      await playerCharacterRepo.addCharacter(base.id);
-    } catch {
-      // ignore if already in Dexie
-    }
-    const newChar = {
-      characterId: base.id,
-      name: base.name,
-      title: base.title,
-      element: base.element,
-      weaponType: base.weaponType,
-      rarity: base.rarity,
-      level: 1,
-      ascension: 0,
-      constellation: 0,
-      friendshipLevel: 1,
-      talentNormal: 1,
-      talentSkill: 1,
-      talentBurst: 1,
-      weaponName: "",
-      isTarget: false,
-      acquiredAt: new Date().toISOString(),
-    } as unknown as OwnedCharacter;
-
-    setCharacters([...characters, newChar]);
+  function dismissAddPanel() {
+    if (addingCharRef.current) return;
     setShowAddPanel(false);
     setAddSearch("");
-    setActiveModalChar(newChar);
-    setModalTab("overview");
-    setSelectedPlaystyleId(null);
-    startEditing(newChar);
+    setPendingAddChars([]);
+  }
+
+  // Lock background scroll & handle Escape while Add Character modal is open
+  React.useEffect(() => {
+    if (!showAddPanel) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismissAddPanel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [showAddPanel]);
+
+  const pendingAddIdSet = React.useMemo(
+    () => new Set(pendingAddChars.map((c) => c.id)),
+    [pendingAddChars]
+  );
+
+  function togglePendingAddChar(char: GameCharacterType) {
+    setPendingAddChars((prev) =>
+      prev.some((c) => c.id === char.id)
+        ? prev.filter((c) => c.id !== char.id)
+        : [...prev, char]
+    );
+  }
+
+  async function addCharacters(bases: GameCharacterType[]) {
+    if (bases.length === 0 || addingCharRef.current) return;
+    addingCharRef.current = true;
+    setAddingChar(true);
+    try {
+      const now = new Date().toISOString();
+      const createdList: OwnedCharacter[] = [];
+      for (const base of bases) {
+        try {
+          await playerCharacterRepo.addCharacter(base.id);
+        } catch {
+          // ignore if already in Dexie
+        }
+        createdList.push({
+          characterId: base.id,
+          name: base.name,
+          title: base.title,
+          element: base.element,
+          weaponType: base.weaponType,
+          rarity: base.rarity,
+          level: 1,
+          ascension: 0,
+          constellation: 0,
+          friendshipLevel: 1,
+          talentNormal: 1,
+          talentSkill: 1,
+          talentBurst: 1,
+          weaponName: "",
+          isTarget: false,
+          acquiredAt: now,
+        } as unknown as OwnedCharacter);
+      }
+
+      setCharacters((prev) => {
+        const existingIds = new Set(prev.map((c) => c.characterId));
+        const toAppend = createdList.filter((c) => !existingIds.has(c.characterId));
+        return toAppend.length > 0 ? [...prev, ...toAppend] : prev;
+      });
+      setShowAddPanel(false);
+      setAddSearch("");
+      setPendingAddChars([]);
+    } finally {
+      addingCharRef.current = false;
+      setAddingChar(false);
+    }
   }
 
   const filteredCharacters = characters.filter((char) => {
@@ -504,536 +598,761 @@ export default function CharactersPage() {
 
   const equipped = activeModalChar ? toBuildInput(activeModalChar) : null;
 
+  React.useEffect(() => {
+    const requestedId = searchParams.get("characterId");
+    if (!requestedId) return;
+    const match = characters.find((c) => c.characterId === requestedId);
+    if (match) {
+      setActiveModalChar(match);
+      setModalTab("overview");
+      setSelectedPlaystyleId(null);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, characters, setSearchParams]);
+
   const rankedPlaystyles = [...characterPlaystyles].sort(
     (a, b) =>
       (analysisReports[b.id]?.overallSuitabilityScore ?? 0) -
       (analysisReports[a.id]?.overallSuitabilityScore ?? 0)
   );
 
-  return (
-    <AppShell>
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            Character Roster & Playstyles
-            <span className="text-base font-normal text-muted-foreground font-serif italic">
-              ({characters.length} Registered)
-            </span>
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Manage owned characters, explore multi-role playstyles, and evaluate build synergy.
-          </p>
-        </div>
-        <Button onClick={() => setShowAddPanel(true)} className="gap-1.5 shrink-0">
-          <Plus className="w-4 h-4" />
-          Add Character
-        </Button>
+  const recommendedSubstats = React.useMemo(() => {
+    const ordered: string[] = [];
+    const pushUnique = (raw: string) => {
+      const key = normalizeStatKey(raw);
+      if (key && !ordered.includes(key)) ordered.push(key);
+    };
+
+    const primaryStyle = rankedPlaystyles[0] ?? characterPlaystyles[0];
+    if (primaryStyle) {
+      for (const s of primaryStyle.statPriorities.substatPriority) pushUnique(s);
+      for (const s of primaryStyle.statPriorities.sandsMain) pushUnique(s);
+      for (const s of primaryStyle.statPriorities.circletMain) pushUnique(s);
+    }
+
+    if (ordered.length === 0) {
+      ordered.push("CRIT Rate", "CRIT DMG", "Energy Recharge", "ATK", "Elemental Mastery");
+    }
+    return ordered.slice(0, 5);
+  }, [rankedPlaystyles, characterPlaystyles]);
+
+  const availableWeaponSubstats = React.useMemo(() => {
+    if (!activeModalChar) return recommendedSubstats;
+    const found = new Set<string>(recommendedSubstats);
+    for (const w of weaponCatalog) {
+      if (String(w.weaponType).toLowerCase() !== activeModalChar.weaponType.toLowerCase()) continue;
+      const key = normalizeStatKey(w.secondaryStatType ?? "");
+      if (key) found.add(key);
+    }
+    // Keep priority substats first, then any other available substats for this weapon type
+    const extras = Array.from(found).filter((s) => !recommendedSubstats.includes(s)).sort();
+    return [...recommendedSubstats, ...extras];
+  }, [activeModalChar, weaponCatalog, recommendedSubstats]);
+
+  const substatRecommendedWeapons = React.useMemo(() => {
+    if (!activeModalChar) return [];
+    const ownedIdsSet = new Set(ownedWeapons.map((w) => w.weaponId));
+    const equippedWeaponId = activeEquippedWeapon?.instance.weaponId;
+
+    const signatureSet = new Set(
+      (SIGNATURE_WEAPONS_BY_CHAR[activeModalChar.characterId.toLowerCase()] ?? []).map((n) =>
+        n.trim().toLowerCase()
+      )
+    );
+    const playstyleRecSet = new Set<string>();
+    for (const style of characterPlaystyles) {
+      for (const rw of style.recommendedWeapons) {
+        playstyleRecSet.add(rw.name.trim().toLowerCase());
+      }
+    }
+
+    const candidates = weaponCatalog
+      .filter(
+        (w) =>
+          String(w.weaponType).toLowerCase() === activeModalChar.weaponType.toLowerCase() &&
+          Boolean(w.secondaryStatType)
+      )
+      .map((w) => {
+        const normName = w.name.trim().toLowerCase();
+        const statKey = normalizeStatKey(w.secondaryStatType ?? "");
+        const priorityIdx = statKey ? recommendedSubstats.indexOf(statKey) : -1;
+        const isSignature = signatureSet.has(normName);
+        const isPlaystyleRec = playstyleRecSet.has(normName);
+        return {
+          weapon: w,
+          matchedStat: statKey,
+          priorityIdx,
+          isSignature,
+          isPlaystyleRec,
+          isOwned: ownedIdsSet.has(w.id),
+          isEquipped: equippedWeaponId === w.id,
+        };
+      })
+      .filter((entry) => {
+        if (selectedRecSubstat !== "All") {
+          return entry.matchedStat === selectedRecSubstat;
+        }
+        return entry.isSignature || entry.isPlaystyleRec || entry.priorityIdx !== -1;
+      })
+      .sort((a, b) => {
+        if (a.isSignature !== b.isSignature) return a.isSignature ? -1 : 1;
+        if (a.isPlaystyleRec !== b.isPlaystyleRec) return a.isPlaystyleRec ? -1 : 1;
+        if (selectedRecSubstat === "All") {
+          const pa = a.priorityIdx === -1 ? 99 : a.priorityIdx;
+          const pb = b.priorityIdx === -1 ? 99 : b.priorityIdx;
+          if (pa !== pb) return pa - pb;
+        }
+        if (b.weapon.rarity !== a.weapon.rarity) return b.weapon.rarity - a.weapon.rarity;
+        return (b.weapon.baseAtk ?? 0) - (a.weapon.baseAtk ?? 0);
+      });
+
+  // Deduplicate by normalized weapon name so every distinct compatible weapon is preserved
+  const seenNames = new Set<string>();
+  const unique: typeof candidates = [];
+  for (const item of candidates) {
+    const key = item.weapon.name.trim().toLowerCase();
+    if (seenNames.has(key)) continue;
+    seenNames.add(key);
+    unique.push(item);
+  }
+  return unique;
+}, [
+  activeModalChar,
+  weaponCatalog,
+  ownedWeapons,
+  activeEquippedWeapon,
+  recommendedSubstats,
+  selectedRecSubstat,
+  characterPlaystyles,
+]);
+
+return (
+  <AppShell>
+    {/* Header */}
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
+      <div>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+          Character Roster & Playstyles
+          <span className="text-base font-normal text-muted-foreground font-serif italic">
+            ({characters.length} Registered)
+          </span>
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Manage owned characters, explore multi-role playstyles, and evaluate build synergy.
+        </p>
       </div>
+      <Button onClick={() => setShowAddPanel(true)} className="gap-1.5 shrink-0">
+        <Plus className="w-4 h-4" />
+        Add Character
+      </Button>
+    </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-card border border-border/70 shadow-sm min-w-0">
-        {/* Search */}
-        <div className="relative flex-1 w-full md:max-w-sm">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search"
-            className="pl-9 text-xs w-full"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+    {/* Filter and Search Bar (separate collapsible toggles for Character Tier, Weapon Type, Elements) */}
+    {(() => {
+      const activeFilterCount =
+        (selectedRarity !== "All" ? 1 : 0) +
+        (selectedWeaponType !== "All" ? 1 : 0) +
+        (selectedElement !== "All" ? 1 : 0);
+      const anyFilterOpen = showTierFilter || showWeaponFilter || showElementFilter;
 
-        {/* Filter Badges */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {/* Rarity Toggles */}
-          <div className="flex items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
-            {RARITIES.map((r) => (
-              <button
-                key={r}
-                onClick={() => setSelectedRarity(r)}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors ${selectedRarity === r
-                  ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
+      return (
+        <div className="flex flex-col gap-3 p-3 sm:p-4 rounded-xl bg-card border border-border/70 shadow-sm min-w-0">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            {/* Search */}
+            <div className="relative flex-1 w-full md:max-w-sm">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search characters..."
+                className="pl-9 text-xs w-full"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            {/* Separate Filter Group Toggles */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-expanded={showTierFilter}
+                onClick={() => setShowTierFilter((v) => !v)}
+                className={`h-8 px-2.5 text-xs gap-1.5 ${showTierFilter || selectedRarity !== "All"
+                    ? "border-[#D7B66D]/50 text-[#F2D38A]"
+                    : "border-border/80"
                   }`}
               >
-                {r}
-              </button>
-            ))}
-          </div>
-
-          {/* Weapon Type Toggles */}
-          <div className="flex flex-wrap items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
-            {WEAPON_TYPES.map((w) => (
-              <button
-                key={w}
-                onClick={() => setSelectedWeaponType(w)}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors ${selectedWeaponType === w
-                  ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-                  }`}
-              >
-                {w}
-              </button>
-            ))}
-          </div>
-
-
-          {/* Element Selector */}
-          <div className="flex flex-wrap items-center gap-1">
-            {ELEMENTS.map((elem) => (
-              <button
-                key={elem}
-                onClick={() => setSelectedElement(elem)}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs rounded-md font-medium transition-colors border flex items-center gap-1 sm:gap-1.5 ${selectedElement === elem
-                  ? "bg-primary text-primary-foreground border-transparent font-semibold shadow-sm"
-                  : "bg-card border-border/70 text-muted-foreground hover:bg-muted"
-                  }`}
-              >
-                {elem !== "All" && <ElementIcon element={elem} size="xs" />}
-                <span>{elem}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Character Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
-        {filteredCharacters.map((char) => (
-          <CharacterCard
-            key={char.characterId}
-            id={char.characterId}
-            name={char.name}
-            title={char.title}
-            element={char.element}
-            weaponType={char.weaponType}
-            rarity={char.rarity}
-            level={char.level}
-            constellation={char.constellation}
-            onClick={() => {
-              setActiveModalChar(char);
-              setModalTab("overview");
-              setSelectedPlaystyleId(null);
-            }}
-          />
-        ))}
-      </div>
-
-      {filteredCharacters.length === 0 && (
-        <div className="text-center py-12 border border-dashed border-border rounded-xl">
-          <p className="text-sm text-muted-foreground">No characters match your search filter.</p>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-2 text-xs text-gold-500"
-            onClick={() => {
-              setSelectedElement("All");
-              setSelectedRarity("All");
-              setSelectedWeaponType("All");
-              setSearchQuery("");
-            }}
-          >
-            Clear Filters
-          </Button>
-        </div>
-      )}
-
-      {/* Character Detail Modal: responsive layout, keeps sidebar visible */}
-      {activeModalChar && (
-        <div
-          className="fixed inset-0 lg:left-64 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActiveModalChar(null);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${activeModalChar.name} details`}
-            className="genshin-modal w-full max-w-7xl max-h-[88vh] sm:h-[75vh] flex flex-col rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden"
-          >
-            {/* Modal Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-border/60 bg-muted/20">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="min-w-0">
-                  <h3 className="text-xl font-bold text-foreground leading-tight truncate">
-                    {activeModalChar.name}
-                  </h3>
-                  {activeModalChar.title && (
-                    <p className="text-xs text-muted-foreground font-serif italic truncate">
-                      {activeModalChar.title}
-                    </p>
-                  )}
-                </div>
-                <div className="hidden sm:flex items-center gap-2">
-                  <Badge variant={activeModalChar.element.toLowerCase() as any} className="flex items-center gap-1.5 pl-1.5 pr-2">
-                    <ElementIcon element={activeModalChar.element} size="xs" />
-                    <span>{activeModalChar.element}</span>
+                <span>Character Tier</span>
+                {selectedRarity !== "All" && (
+                  <Badge variant="gold" className="text-[10px] px-1.5 py-0">
+                    {selectedRarity}
                   </Badge>
-                  <Badge variant={activeModalChar.rarity === 5 ? "rarity-5" : "rarity-4"}>
-                    {activeModalChar.rarity}-Star {activeModalChar.weaponType}
-                  </Badge>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                {!isEditing ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => startEditing(activeModalChar)}
-                    className="h-8 px-3 text-xs gap-1.5 border-[#D7B66D]/40 bg-[#1C3154]/80 hover:bg-[#243F6B] text-[#F2D38A]"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    Edit
-                  </Button>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    {hasUnsavedChanges && (
-                      <Badge variant="outline" className="text-[10px] border-amber-400/50 text-amber-300">
-                        Unsaved
-                      </Badge>
-                    )}
-                    <Button
-                      size="sm"
-                      onClick={saveEdits}
-                      disabled={saving}
-                      className="h-8 px-3 text-xs gap-1 bg-[#D7B66D] text-[#101B35] hover:bg-[#F2D38A] font-semibold"
-                    >
-                      <Save className="w-3.5 h-3.5" />
-                      {saving ? "Saving..." : "Save"}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setIsEditing(false);
-                        setSaveError(null);
-                      }}
-                      disabled={saving}
-                      className="h-8 px-2.5 text-xs"
-                    >
-                      Cancel
-                    </Button>
-                  </div>
                 )}
-                <div className="flex gap-1 p-0.5 bg-muted/40 rounded-lg border border-border/60">
-                  <button
-                    onClick={() => setModalTab("overview")}
-                    className={`${TAB_BASE} ${modalTab === "overview" ? TAB_ACTIVE : TAB_IDLE}`}
-                  >
-                    Overview
-                  </button>
-                  <button
-                    onClick={() => setModalTab("playstyles")}
-                    className={`${TAB_BASE} ${modalTab === "playstyles" ? TAB_ACTIVE : TAB_IDLE}`}
-                  >
-                    <Swords className="w-3.5 h-3.5" />
-                    Playstyles ({characterPlaystyles.length})
-                  </button>
-                </div>
+                {showTierFilter ? (
+                  <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                )}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-expanded={showWeaponFilter}
+                onClick={() => setShowWeaponFilter((v) => !v)}
+                className={`h-8 px-2.5 text-xs gap-1.5 ${showWeaponFilter || selectedWeaponType !== "All"
+                    ? "border-[#D7B66D]/50 text-[#F2D38A]"
+                    : "border-border/80"
+                  }`}
+              >
+                <span>Weapon Type</span>
+                {selectedWeaponType !== "All" && (
+                  <Badge variant="gold" className="text-[10px] px-1.5 py-0">
+                    {selectedWeaponType}
+                  </Badge>
+                )}
+                {showWeaponFilter ? (
+                  <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                )}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-expanded={showElementFilter}
+                onClick={() => setShowElementFilter((v) => !v)}
+                className={`h-8 px-2.5 text-xs gap-1.5 ${showElementFilter || selectedElement !== "All"
+                    ? "border-[#D7B66D]/50 text-[#F2D38A]"
+                    : "border-border/80"
+                  }`}
+              >
+                <span>Elements</span>
+                {selectedElement !== "All" && (
+                  <Badge variant="gold" className="text-[10px] px-1.5 py-0 flex items-center gap-1">
+                    <ElementIcon element={selectedElement} size="xs" />
+                    <span>{selectedElement}</span>
+                  </Badge>
+                )}
+                {showElementFilter ? (
+                  <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                )}
+              </Button>
+
+              {activeFilterCount > 0 && (
                 <Button
+                  type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={closeModal}
-                  aria-label="Close"
-                  className="h-8 w-8 p-0"
+                  onClick={() => {
+                    setSelectedElement("All");
+                    setSelectedRarity("All");
+                    setSelectedWeaponType("All");
+                  }}
+                  className="h-8 px-2 text-xs text-gold-500 hover:text-gold-400"
                 >
-                  <X className="w-4 h-4" />
+                  Clear
                 </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Expanded Filter Panels */}
+          {anyFilterOpen && (
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+              {/* Character Tier Toggles */}
+              {showTierFilter && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-muted-foreground">Tier:</span>
+                  <div className="flex items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
+                    {RARITIES.map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setSelectedRarity(r)}
+                        className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors ${selectedRarity === r
+                          ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                          }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Weapon Type Toggles */}
+              {showWeaponFilter && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-muted-foreground">Weapon:</span>
+                  <div className="flex flex-wrap items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
+                    {WEAPON_TYPES.map((w) => (
+                      <button
+                        key={w}
+                        type="button"
+                        onClick={() => setSelectedWeaponType(w)}
+                        className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors ${selectedWeaponType === w
+                          ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                          }`}
+                      >
+                        {w}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Element Selector */}
+              {showElementFilter && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-muted-foreground">Elements:</span>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {ELEMENTS.map((elem) => (
+                      <button
+                        key={elem}
+                        type="button"
+                        onClick={() => setSelectedElement(elem)}
+                        className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs rounded-md font-medium transition-colors border flex items-center gap-1 sm:gap-1.5 ${selectedElement === elem
+                          ? "bg-primary text-primary-foreground border-transparent font-semibold shadow-sm"
+                          : "bg-card border-border/70 text-muted-foreground hover:bg-muted"
+                          }`}
+                      >
+                        {elem !== "All" && <ElementIcon element={elem} size="xs" />}
+                        <span>{elem}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    })()}
+
+    {/* Character Grid */}
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
+      {filteredCharacters.map((char) => (
+        <CharacterCard
+          key={char.characterId}
+          id={char.characterId}
+          name={char.name}
+          title={char.title}
+          element={char.element}
+          weaponType={char.weaponType}
+          rarity={char.rarity}
+          level={char.level}
+          constellation={char.constellation}
+          onClick={() => {
+            setActiveModalChar(char);
+            setModalTab("overview");
+            setSelectedPlaystyleId(null);
+          }}
+        />
+      ))}
+    </div>
+
+    {filteredCharacters.length === 0 && (
+      <div className="text-center py-12 border border-dashed border-border rounded-xl">
+        <p className="text-sm text-muted-foreground">No characters match your search filter.</p>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-2 text-xs text-gold-500"
+          onClick={() => {
+            setSelectedElement("All");
+            setSelectedRarity("All");
+            setSelectedWeaponType("All");
+            setSearchQuery("");
+          }}
+        >
+          Clear Filters
+        </Button>
+      </div>
+    )}
+
+    {/* Character Detail Modal: responsive layout, keeps sidebar and fixed header visible */}
+    {activeModalChar && (
+      <div
+        className="fixed inset-x-0 bottom-0 top-14 lg:left-64 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setActiveModalChar(null);
+        }}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeModalChar.name} details`}
+          className="genshin-modal w-full max-w-7xl max-h-full sm:h-[min(74vh,100%)] flex flex-col rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden"
+        >
+          {/* Modal Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-border/60 bg-muted/20">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="min-w-0">
+                <h3 className="text-xl font-bold text-foreground leading-tight truncate">
+                  {activeModalChar.name}
+                </h3>
+                {activeModalChar.title && (
+                  <p className="text-xs text-muted-foreground font-serif italic truncate">
+                    {activeModalChar.title}
+                  </p>
+                )}
+              </div>
+              <div className="hidden sm:flex items-center gap-2">
+                <Badge variant={activeModalChar.element.toLowerCase() as any} className="flex items-center gap-1.5 pl-1.5 pr-2">
+                  <ElementIcon element={activeModalChar.element} size="xs" />
+                  <span>{activeModalChar.element}</span>
+                </Badge>
+                <Badge variant={activeModalChar.rarity === 5 ? "rarity-5" : "rarity-4"}>
+                  {activeModalChar.rarity}-Star {activeModalChar.weaponType}
+                </Badge>
               </div>
             </div>
 
-            {saveMessage && (
-              <div className="px-5 py-2 bg-emerald-500/15 border-b border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>{saveMessage}</span>
-              </div>
-            )}
-            {saveError && (
-              <div className="px-5 py-2 bg-red-500/15 border-b border-red-500/30 text-xs text-red-300 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>{saveError}</span>
-              </div>
-            )}
-
-            {/* Modal Body: portrait + stats sidebar + content */}
-            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] overflow-y-auto lg:overflow-hidden">
-              {/* Sidebar: prominent transparent portrait + character progression snapshot / editor */}
-              <aside className="lg:overflow-y-auto p-5 space-y-4 border-b lg:border-b-0 lg:border-r border-border/60 bg-muted/10">
-                {/* Character Portrait Artwork */}
-                {(() => {
-                  const portrait = getCharacterPortrait(activeModalChar.characterId, activeModalChar.name);
-                  return (
-                    <div className="relative rounded-xl border border-[#D7B66D]/35 bg-gradient-to-b from-[#1C3154]/60 via-[#101B35]/80 to-[#0b1426]/90 p-3 flex flex-col items-center justify-center min-h-[220px] overflow-hidden">
-                      {portrait && !portraitError ? (
-                        <>
-                          <img
-                            src={portrait.src}
-                            alt={`${activeModalChar.name} Portrait`}
-                            loading="lazy"
-                            decoding="async"
-                            onError={() => setPortraitError(true)}
-                            className="w-full max-h-[240px] object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.55)]"
-                          />
-                          <a
-                            href={portrait.sourceUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-1.5 text-[10px] text-muted-foreground/75 hover:text-[#F2D38A] transition-colors"
-                          >
-                            Portrait via Genshin Impact Wiki
-                          </a>
-                        </>
-                      ) : (
-                        <div className="flex flex-col items-center justify-center py-8 gap-2 text-muted-foreground">
-                          <ElementIcon element={activeModalChar.element} size="md" showBg />
-                          <span className="text-xs font-medium">{activeModalChar.name}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                {/* Badges for small screens (hidden in header) */}
-                <div className="flex sm:hidden items-center gap-2">
-                  <Badge variant={activeModalChar.element.toLowerCase() as any}>
-                    {activeModalChar.element}
-                  </Badge>
-                  <Badge variant={activeModalChar.rarity === 5 ? "rarity-5" : "rarity-4"}>
-                    {activeModalChar.rarity}-Star {activeModalChar.weaponType}
-                  </Badge>
-                </div>
-
-                {/* Level & Ascension */}
-                <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-muted-foreground">Level &amp; Ascension</span>
-                    <span className="font-bold text-base">
-                      {isEditing ? draft.level : activeModalChar.level}
-                      <span className="text-muted-foreground text-xs font-normal"> /90 · A{isEditing ? draft.ascension : (activeModalChar.ascension ?? getAscension(activeModalChar.level))}</span>
-                    </span>
-                  </div>
-                  {isEditing ? (
-                    <div className="space-y-2 pt-1">
-                      <div className="flex items-center gap-2">
-                        <label className="text-[11px] text-muted-foreground w-14">Level</label>
-                        <Input
-                          type="number"
-                          min={1}
-                          max={90}
-                          value={draft.level}
-                          onChange={(e) => {
-                            const lv = clamp(parseInt(e.target.value, 10) || 1, 1, 90);
-                            const validAscs = getValidAscensionsForLevel(lv);
-                            setDraft((d) => ({
-                              ...d,
-                              level: lv,
-                              ascension: validAscs.includes(d.ascension) ? d.ascension : validAscs[0],
-                            }));
-                          }}
-                          className="h-8 text-xs font-mono"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <span className="text-[11px] text-muted-foreground">Valid Ascension Phase</span>
-                        <div className="grid grid-cols-7 gap-1">
-                          {[0, 1, 2, 3, 4, 5, 6].map((asc) => {
-                            const valid = getValidAscensionsForLevel(draft.level).includes(asc);
-                            return (
-                              <button
-                                key={asc}
-                                type="button"
-                                disabled={!valid}
-                                onClick={() => setDraft((d) => ({ ...d, ascension: asc }))}
-                                className={`h-7 rounded text-[11px] font-mono font-semibold border transition-colors ${
-                                  draft.ascension === asc
-                                    ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A]"
-                                    : valid
-                                      ? "bg-muted/40 text-foreground border-border hover:border-[#D7B66D]/60"
-                                      : "bg-muted/10 text-muted-foreground/30 border-border/30 cursor-not-allowed"
-                                }`}
-                              >
-                                A{asc}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gold-500"
-                        style={{ width: `${Math.min(100, (activeModalChar.level / 90) * 100)}%` }}
-                      />
-                    </div>
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+              {!isEditing ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => startEditing(activeModalChar)}
+                  className="h-8 px-3 text-xs gap-1.5 border-[#D7B66D]/40 bg-[#1C3154]/80 hover:bg-[#243F6B] text-[#F2D38A]"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit
+                </Button>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  {hasUnsavedChanges && (
+                    <Badge variant="outline" className="text-[10px] border-amber-400/50 text-amber-300">
+                      Unsaved
+                    </Badge>
                   )}
+                  <Button
+                    size="sm"
+                    onClick={saveEdits}
+                    disabled={saving}
+                    className="h-8 px-3 text-xs gap-1 bg-[#D7B66D] text-[#101B35] hover:bg-[#F2D38A] font-semibold"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    {saving ? "Saving..." : "Save"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setIsEditing(false);
+                      setShowWeaponPicker(false);
+                      setWeaponPickerSearch("");
+                      setSaveError(null);
+                    }}
+                    disabled={saving}
+                    className="h-8 px-2.5 text-xs"
+                  >
+                    Cancel
+                  </Button>
                 </div>
+              )}
+              <div className="flex gap-1 p-0.5 bg-muted/40 rounded-lg border border-border/60">
+                <button
+                  onClick={() => setModalTab("overview")}
+                  className={`${TAB_BASE} ${modalTab === "overview" ? TAB_ACTIVE : TAB_IDLE}`}
+                >
+                  Overview
+                </button>
+                <button
+                  onClick={() => setModalTab("playstyles")}
+                  className={`${TAB_BASE} ${modalTab === "playstyles" ? TAB_ACTIVE : TAB_IDLE}`}
+                >
+                  <Swords className="w-3.5 h-3.5" />
+                  Playstyles ({characterPlaystyles.length})
+                </button>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={closeModal}
+                aria-label="Close"
+                className="h-8 w-8 p-0"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
 
-                {/* Constellation */}
-                <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-muted-foreground">Constellation</span>
-                    <span className="font-bold text-base">C{isEditing ? draft.constellation : activeModalChar.constellation}</span>
-                  </div>
-                  {isEditing ? (
-                    <div className="grid grid-cols-7 gap-1 pt-1">
-                      {[0, 1, 2, 3, 4, 5, 6].map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          onClick={() => setDraft((d) => ({ ...d, constellation: c }))}
-                          className={`h-7 rounded text-[11px] font-mono font-semibold border transition-colors ${
-                            draft.constellation === c
-                              ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A]"
-                              : "bg-muted/40 text-foreground border-border hover:border-[#D7B66D]/60"
-                          }`}
-                        >
-                          C{c}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="flex gap-1">
-                      {Array.from({ length: 6 }).map((_, i) => (
-                        <span
-                          key={i}
-                          className={`h-1.5 flex-1 rounded-full ${i < activeModalChar.constellation ? "bg-gold-500" : "bg-muted/60"
-                            }`}
-                        />
-                      ))}
-                    </div>
-                  )}
+          {saveMessage && (
+            <div className="px-5 py-2 bg-emerald-500/15 border-b border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{saveMessage}</span>
+            </div>
+          )}
+          {saveError && (
+            <div className="px-5 py-2 bg-red-500/15 border-b border-red-500/30 text-xs text-red-300 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{saveError}</span>
+            </div>
+          )}
+
+          {/* Modal Body: portrait + stats sidebar + content */}
+          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] overflow-y-auto lg:overflow-hidden">
+            {/* Sidebar: prominent transparent portrait + character progression snapshot / editor */}
+            <aside className="lg:overflow-y-auto p-5 space-y-4 border-b lg:border-b-0 lg:border-r border-border/60 bg-muted/10">
+              {/* Character Portrait Artwork (Cutout + ~12.5% smaller inside Character Details modal only) */}
+              {(() => {
+                const portrait = getCharacterPortrait(activeModalChar.characterId, activeModalChar.name);
+                return (
+                  <ModalCharacterPortrait
+                    src={portrait?.src}
+                    sourceUrl={portrait?.sourceUrl}
+                    name={activeModalChar.name}
+                    element={activeModalChar.element}
+                  />
+                );
+              })()}
+
+              {/* Badges for small screens (hidden in header) */}
+              <div className="flex sm:hidden items-center gap-2">
+                <Badge variant={activeModalChar.element.toLowerCase() as any}>
+                  {activeModalChar.element}
+                </Badge>
+                <Badge variant={activeModalChar.rarity === 5 ? "rarity-5" : "rarity-4"}>
+                  {activeModalChar.rarity}-Star {activeModalChar.weaponType}
+                </Badge>
+              </div>
+
+              {/* Level & Ascension */}
+              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-muted-foreground">Level &amp; Ascension</span>
+                  <span className="font-bold text-base">
+                    {isEditing ? draft.level : activeModalChar.level}
+                    <span className="text-muted-foreground text-xs font-normal"> /90 · A{isEditing ? draft.ascension : (activeModalChar.ascension ?? getAscension(activeModalChar.level))}</span>
+                  </span>
                 </div>
-
-                {/* Friendship */}
-                <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Friendship</span>
-                    <span className="font-bold text-base">Lv. {isEditing ? draft.friendshipLevel : (activeModalChar.friendshipLevel ?? 1)}</span>
-                  </div>
-                  {isEditing && (
-                    <div className="flex items-center gap-2 pt-1">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="h-7 w-7 p-0"
-                        disabled={draft.friendshipLevel <= 1}
-                        onClick={() => setDraft((d) => ({ ...d, friendshipLevel: clamp(d.friendshipLevel - 1, 1, 10) }))}
-                      >
-                        <Minus className="w-3 h-3" />
-                      </Button>
-                      <Input
-                        type="number"
+                {isEditing ? (
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center gap-2">
+                      <label htmlFor="char-level-input" className="text-[11px] text-muted-foreground w-14 shrink-0">Level</label>
+                      <AmountStepper
+                        id="char-level-input"
+                        ariaLabel="Character level"
+                        value={draft.level}
                         min={1}
-                        max={10}
-                        value={draft.friendshipLevel}
-                        onChange={(e) =>
-                          setDraft((d) => ({ ...d, friendshipLevel: clamp(parseInt(e.target.value, 10) || 1, 1, 10) }))
-                        }
-                        className="h-7 text-center font-mono text-xs"
+                        max={90}
+                        step={1}
+                        fullWidth
+                        heightClass="h-8"
+                        onChange={(lv) => {
+                          const clampedLv = clamp(lv, 1, 90);
+                          const validAscs = getValidAscensionsForLevel(clampedLv);
+                          setDraft((d) => ({
+                            ...d,
+                            level: clampedLv,
+                            ascension: validAscs.includes(d.ascension) ? d.ascension : validAscs[0],
+                          }));
+                        }}
                       />
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="h-7 w-7 p-0"
-                        disabled={draft.friendshipLevel >= 10}
-                        onClick={() => setDraft((d) => ({ ...d, friendshipLevel: clamp(d.friendshipLevel + 1, 1, 10) }))}
-                      >
-                        <Plus className="w-3 h-3" />
-                      </Button>
                     </div>
-                  )}
-                </div>
-
-                {/* Talents */}
-                <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2.5 text-xs">
-                  <span className="font-semibold text-foreground">Talent Investment</span>
-                  {isEditing ? (
-                    <div className="grid grid-cols-3 gap-2 pt-1">
-                      {[
-                        { label: "Normal", key: "talentNormal" as const },
-                        { label: "Skill", key: "talentSkill" as const },
-                        { label: "Burst", key: "talentBurst" as const },
-                      ].map((t) => (
-                        <div key={t.key} className="space-y-1">
-                          <label className="text-[10px] text-muted-foreground block">{t.label}</label>
-                          <Input
-                            type="number"
-                            min={1}
-                            max={10}
-                            value={draft[t.key]}
-                            onChange={(e) =>
-                              setDraft((d) => ({ ...d, [t.key]: clamp(parseInt(e.target.value, 10) || 1, 1, 10) }))
-                            }
-                            className="h-7 text-center font-mono text-xs"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    talents.map((t) => (
-                      <div key={t.label} className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground">{t.label}</span>
-                          <span className="font-mono font-semibold text-foreground">{t.value}</span>
-                        </div>
-                        <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-gold-500/80"
-                            style={{ width: `${Math.min(100, (t.value / 10) * 100)}%` }}
-                          />
-                        </div>
+                    <div className="space-y-1">
+                      <span className="text-[11px] text-muted-foreground">Valid Ascension Phase</span>
+                      <div className="grid grid-cols-7 gap-1">
+                        {[0, 1, 2, 3, 4, 5, 6].map((asc) => {
+                          const valid = getValidAscensionsForLevel(draft.level).includes(asc);
+                          return (
+                            <button
+                              key={asc}
+                              type="button"
+                              disabled={!valid}
+                              onClick={() => setDraft((d) => ({ ...d, ascension: asc }))}
+                              className={`h-7 rounded text-[11px] font-mono font-semibold border transition-colors ${draft.ascension === asc
+                                  ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A]"
+                                  : valid
+                                    ? "bg-muted/40 text-foreground border-border hover:border-[#D7B66D]/60"
+                                    : "bg-muted/10 text-muted-foreground/30 border-border/30 cursor-not-allowed"
+                                }`}
+                            >
+                              A{asc}
+                            </button>
+                          );
+                        })}
                       </div>
-                    ))
-                  )}
-                </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gold-500"
+                      style={{ width: `${Math.min(100, (activeModalChar.level / 90) * 100)}%` }}
+                    />
+                  </div>
+                )}
+              </div>
 
-                {/* Equipped Build (Connected to Dexie Owned Weapons & Weapons Catalog) */}
-                <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-foreground">Equipped Build</span>
+              {/* Constellation */}
+              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-muted-foreground">Constellation</span>
+                  <span className="font-bold text-base">C{isEditing ? draft.constellation : activeModalChar.constellation}</span>
+                </div>
+                {isEditing ? (
+                  <div className="grid grid-cols-7 gap-1 pt-1">
+                    {[0, 1, 2, 3, 4, 5, 6].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setDraft((d) => ({ ...d, constellation: c }))}
+                        className={`h-7 rounded text-[11px] font-mono font-semibold border transition-colors ${draft.constellation === c
+                            ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A]"
+                            : "bg-muted/40 text-foreground border-border hover:border-[#D7B66D]/60"
+                          }`}
+                      >
+                        C{c}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex gap-1">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <span
+                        key={i}
+                        className={`h-1.5 flex-1 rounded-full ${i < activeModalChar.constellation ? "bg-gold-500" : "bg-muted/60"
+                          }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Friendship */}
+              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Friendship</span>
+                  <span className="font-bold text-base">Lv. {isEditing ? draft.friendshipLevel : (activeModalChar.friendshipLevel ?? 1)}</span>
+                </div>
+                {isEditing && (
+                  <div className="pt-1">
+                    <AmountStepper
+                      id="char-friendship-input"
+                      ariaLabel="Friendship level"
+                      value={draft.friendshipLevel}
+                      min={1}
+                      max={10}
+                      step={1}
+                      fullWidth
+                      heightClass="h-8"
+                      onChange={(n) => setDraft((d) => ({ ...d, friendshipLevel: clamp(n, 1, 10) }))}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Talents */}
+              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2.5 text-xs">
+                <span className="font-semibold text-foreground">Talent Investment</span>
+                {isEditing ? (
+                  <div className="grid grid-cols-3 gap-2 pt-1">
+                    {[
+                      { label: "Normal", key: "talentNormal" as const },
+                      { label: "Skill", key: "talentSkill" as const },
+                      { label: "Burst", key: "talentBurst" as const },
+                    ].map((t) => (
+                      <div key={t.key} className="space-y-1">
+                        <label htmlFor={`char-${t.key}`} className="text-[10px] text-muted-foreground block">{t.label}</label>
+                        <AmountStepper
+                          id={`char-${t.key}`}
+                          ariaLabel={`${t.label} talent level`}
+                          value={draft[t.key]}
+                          min={1}
+                          max={10}
+                          step={1}
+                          fullWidth
+                          heightClass="h-7"
+                          onChange={(n) => setDraft((d) => ({ ...d, [t.key]: clamp(n, 1, 10) }))}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  talents.map((t) => (
+                    <div key={t.label} className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">{t.label}</span>
+                        <span className="font-mono font-semibold text-foreground">{t.value}</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gold-500/80"
+                          style={{ width: `${Math.min(100, (t.value / 10) * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Equipped Build (Connected to Locally Owned Weapons & Weapons Catalog) */}
+              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-foreground">Equipped Build</span>
+                  {isEditing && (
                     <Button
                       type="button"
                       size="sm"
-                      variant="outline"
+                      variant={showWeaponPicker ? "ghost" : "outline"}
                       onClick={() => setShowWeaponPicker((v) => !v)}
-                      className="h-7 px-2 text-[11px] gap-1 border-[#D7B66D]/40 text-[#F2D38A]"
+                      className={
+                        showWeaponPicker
+                          ? "h-7 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+                          : "h-7 px-2 text-[11px] gap-1 border-[#D7B66D]/40 text-[#F2D38A]"
+                      }
                     >
-                      <Sword className="w-3 h-3" />
-                      {activeEquippedWeapon ? "Change" : "Equip Weapon"}
+                      {showWeaponPicker ? (
+                        <>
+                          <X className="w-3 h-3" />
+                          Cancel
+                        </>
+                      ) : (
+                        <>
+                          <Sword className="w-3 h-3" />
+                          {activeEquippedWeapon ? "Change" : "Equip Weapon"}
+                        </>
+                      )}
                     </Button>
-                  </div>
+                  )}
+                </div>
 
-                  {activeEquippedWeapon ? (
-                    <div className="p-2 rounded-lg bg-muted/30 border border-[#D7B66D]/30 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        {activeEquippedWeapon.catalog?.iconUrl ? (
-                          <img
-                            src={activeEquippedWeapon.catalog.iconUrl}
-                            alt={activeEquippedWeapon.catalog.name}
-                            loading="lazy"
-                            className="w-9 h-9 rounded object-contain bg-muted/50 p-0.5 shrink-0"
-                          />
-                        ) : (
-                          <div className="w-9 h-9 rounded bg-muted/50 flex items-center justify-center shrink-0">
-                            <Sword className="w-4 h-4 text-amber-400" />
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="font-semibold text-foreground truncate">
-                            {activeEquippedWeapon.catalog?.name ?? activeEquippedWeapon.instance.name}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground font-mono">
-                            Lv.{activeEquippedWeapon.instance.level} · R{activeEquippedWeapon.instance.refinement}
-                            {activeEquippedWeapon.catalog?.rarity ? ` · ${activeEquippedWeapon.catalog.rarity}★` : ""}
-                          </p>
+                {activeEquippedWeapon ? (
+                  <div className="p-2 rounded-lg bg-muted/30 border border-[#D7B66D]/30 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {activeEquippedWeapon.catalog?.iconUrl ? (
+                        <img
+                          src={activeEquippedWeapon.catalog.iconUrl}
+                          alt={activeEquippedWeapon.catalog.name}
+                          loading="lazy"
+                          className="w-9 h-9 rounded object-contain bg-muted/50 p-0.5 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded bg-muted/50 flex items-center justify-center shrink-0">
+                          <Sword className="w-4 h-4 text-amber-400" />
                         </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-semibold text-foreground truncate">
+                          {activeEquippedWeapon.catalog?.name ?? activeEquippedWeapon.instance.name}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground font-mono">
+                          Lv.{activeEquippedWeapon.instance.level} · R{activeEquippedWeapon.instance.refinement}
+                          {activeEquippedWeapon.catalog?.rarity ? ` · ${activeEquippedWeapon.catalog.rarity}★` : ""}
+                        </p>
                       </div>
+                    </div>
+                    {isEditing && (
                       <Button
                         type="button"
                         size="sm"
@@ -1045,452 +1364,591 @@ export default function CharactersPage() {
                       >
                         Unequip
                       </Button>
-                    </div>
-                  ) : (
-                    <p className="text-muted-foreground">
-                      No owned {activeModalChar.weaponType} equipped.
-                    </p>
-                  )}
-
-                  {showWeaponPicker && (
-                    <div className="pt-2 border-t border-border/60 space-y-2.5">
-                      <Input
-                        value={weaponPickerSearch}
-                        onChange={(e) => setWeaponPickerSearch(e.target.value)}
-                        placeholder={`Filter ${activeModalChar.weaponType}s...`}
-                        className="h-7 text-xs"
-                      />
-
-                      <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                        <p className="text-[10px] uppercase tracking-wider font-semibold text-[#F2D38A]">
-                          Owned {activeModalChar.weaponType}s ({compatibleOwnedWeapons.length})
-                        </p>
-                        {compatibleOwnedWeapons.length === 0 ? (
-                          <p className="text-[11px] text-muted-foreground">
-                            No owned {activeModalChar.weaponType} instances in Dexie yet.{" "}
-                            <Link to="/weapons" className="text-[#F2D38A] hover:underline">
-                              Add on Weapons page
-                            </Link>
-                          </p>
-                        ) : (
-                          compatibleOwnedWeapons.map(({ inst, cat }) => {
-                            const isHere = inst.equippedTo === activeModalChar.characterId;
-                            const otherHolder =
-                              inst.equippedTo && !isHere ? charNameById.get(inst.equippedTo) ?? inst.equippedTo : null;
-                            return (
-                              <div
-                                key={inst.id}
-                                className="p-2 rounded-md border border-border/60 bg-background/50 flex items-center justify-between gap-2"
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  {cat?.iconUrl ? (
-                                    <img
-                                      src={cat.iconUrl}
-                                      alt={cat.name}
-                                      loading="lazy"
-                                      className="w-7 h-7 rounded object-contain bg-muted/40 shrink-0"
-                                    />
-                                  ) : (
-                                    <Shield className="w-4 h-4 text-muted-foreground shrink-0" />
-                                  )}
-                                  <div className="min-w-0">
-                                    <p className="font-medium text-foreground truncate text-[11px]">
-                                      {cat?.name ?? inst.name}
-                                    </p>
-                                    <p className="text-[10px] text-muted-foreground font-mono truncate">
-                                      Lv.{inst.level} · R{inst.refinement}
-                                      {cat?.baseAtk ? ` · ATK ${cat.baseAtk}` : ""}
-                                      {cat?.secondaryStatType ? ` · ${cat.secondaryStatType}` : ""}
-                                    </p>
-                                    {otherHolder && (
-                                      <p className="text-[10px] text-amber-400 truncate">
-                                        Equipped on {otherHolder}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                                {isHere ? (
-                                  <Badge variant="gold" className="text-[10px] shrink-0">Equipped</Badge>
-                                ) : (
-                                  <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-6 px-2 text-[10px] shrink-0"
-                                    onClick={async () => {
-                                      await playerWeaponRepo.equipWeapon(inst.id, activeModalChar.characterId);
-                                      setShowWeaponPicker(false);
-                                    }}
-                                  >
-                                    {otherHolder ? "Move Here" : "Equip"}
-                                  </Button>
-                                )}
-                              </div>
-                            );
-                          })
-                        )}
-
-                        {compatibleCatalogOnlyWeapons.length > 0 && (
-                          <div className="pt-2 space-y-1">
-                            <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
-                              Catalog Only (Not Owned)
-                            </p>
-                            {compatibleCatalogOnlyWeapons.map((w) => (
-                              <div
-                                key={w.id}
-                                className="p-1.5 rounded border border-border/40 bg-muted/10 flex items-center justify-between gap-2 opacity-70"
-                              >
-                                <span className="text-[11px] truncate">
-                                  {w.name} ({w.rarity}★)
-                                </span>
-                                <Link
-                                  to="/weapons"
-                                  className="text-[10px] text-[#F2D38A] hover:underline shrink-0"
-                                >
-                                  Weapons →
-                                </Link>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  <div>
-                    <p className="text-muted-foreground">Artifact Set</p>
-                    <p className="font-medium text-foreground">
-                      {equipped?.equippedArtifactSet1 ?? "Not tracked"}
-                    </p>
-                  </div>
-                </div>
-              </aside>
-
-              {/* Main content */}
-              <section className="lg:overflow-y-auto p-5 space-y-5 min-w-0">
-                {/* TAB 1: OVERVIEW */}
-                {modalTab === "overview" && (
-                  <div className="space-y-4">
-                    {characterPlaystyles.length === 0 ? (
-                      <div className="p-10 text-center border border-dashed border-border rounded-xl text-xs text-muted-foreground">
-                        Playstyles for {activeModalChar.name} are currently undergoing theorycrafting verification.
-                      </div>
-                    ) : (
-                      <>
-                        <div className="p-4 rounded-lg bg-gold-500/10 border border-gold-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                          <div>
-                            <p className="font-semibold text-sm text-gold-700 dark:text-gold-300">
-                              {characterPlaystyles.length} Combat Playstyle Archetype(s) Available
-                            </p>
-                            <p className="text-muted-foreground mt-0.5">
-                              Ranked by how well your current build matches each theorycrafted guide.
-                            </p>
-                          </div>
-                          <Button
-                            variant="outline-gold"
-                            size="sm"
-                            onClick={() => setModalTab("playstyles")}
-                            className="text-xs shrink-0"
-                          >
-                            View Full Details
-                          </Button>
-                        </div>
-
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-                          {rankedPlaystyles.map((style, idx) => {
-                            const score = analysisReports[style.id]?.overallSuitabilityScore ?? 0;
-                            return (
-                              <button
-                                key={style.id}
-                                onClick={() => {
-                                  setSelectedPlaystyleId(style.id);
-                                  setModalTab("playstyles");
-                                }}
-                                className="text-left p-4 rounded-lg border border-border/70 bg-card hover:border-gold-500/40 transition-colors space-y-2.5"
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <div>
-                                    <p className="font-bold text-sm text-foreground flex items-center gap-2">
-                                      {style.name}
-                                      {idx === 0 && (
-                                        <Badge variant="gold" className="text-[10px]">
-                                          Best match
-                                        </Badge>
-                                      )}
-                                    </p>
-                                    <p className="text-[11px] text-muted-foreground">
-                                      {style.combatRole} · {style.investmentLevel} Investment
-                                    </p>
-                                  </div>
-                                  <span className="font-mono text-lg font-black text-gold-600 dark:text-gold-400">
-                                    {score}%
-                                  </span>
-                                </div>
-                                <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full ${scoreBarColor(score)}`}
-                                    style={{ width: `${Math.min(100, score)}%` }}
-                                  />
-                                </div>
-                                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
-                                  {style.description}
-                                </p>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </>
                     )}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground">
+                    No owned {activeModalChar.weaponType} equipped.
+                  </p>
+                )}
+
+                {isEditing && showWeaponPicker && (
+                  <div className="pt-2 border-t border-border/60 space-y-2.5">
+                    <Input
+                      value={weaponPickerSearch}
+                      onChange={(e) => setWeaponPickerSearch(e.target.value)}
+                      placeholder={`Filter ${activeModalChar.weaponType}s...`}
+                      className="h-7 text-xs"
+                    />
+
+                    <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                      <p className="text-[10px] uppercase tracking-wider font-semibold text-[#F2D38A]">
+                        Owned {activeModalChar.weaponType}s ({compatibleOwnedWeapons.length})
+                      </p>
+                      {compatibleOwnedWeapons.length === 0 ? (
+                        <p className="text-[11px] text-muted-foreground">
+                          No owned {activeModalChar.weaponType} instances in Dexie yet.{" "}
+                          <Link to="/weapons" className="text-[#F2D38A] hover:underline">
+                            Add on Weapons page
+                          </Link>
+                        </p>
+                      ) : (
+                        compatibleOwnedWeapons.map(({ inst, cat }) => {
+                          const isHere = inst.equippedTo === activeModalChar.characterId;
+                          const otherHolder =
+                            inst.equippedTo && !isHere ? charNameById.get(inst.equippedTo) ?? inst.equippedTo : null;
+                          return (
+                            <div
+                              key={inst.id}
+                              className="p-2 rounded-md border border-border/60 bg-background/50 flex items-center justify-between gap-2"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                {cat?.iconUrl ? (
+                                  <img
+                                    src={cat.iconUrl}
+                                    alt={cat.name}
+                                    loading="lazy"
+                                    className="w-7 h-7 rounded object-contain bg-muted/40 shrink-0"
+                                  />
+                                ) : (
+                                  <Shield className="w-4 h-4 text-muted-foreground shrink-0" />
+                                )}
+                                <div className="min-w-0">
+                                  <p className="font-medium text-foreground truncate text-[11px]">
+                                    {cat?.name ?? inst.name}
+                                  </p>
+                                  <p className="text-[10px] text-muted-foreground font-mono truncate">
+                                    Lv.{inst.level} · R{inst.refinement}
+                                    {cat?.baseAtk ? ` · ATK ${cat.baseAtk}` : ""}
+                                    {cat?.secondaryStatType ? ` · ${cat.secondaryStatType}` : ""}
+                                  </p>
+                                  {otherHolder && (
+                                    <p className="text-[10px] text-amber-400 truncate">
+                                      Equipped on {otherHolder}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              {isHere ? (
+                                <Badge variant="gold" className="text-[10px] shrink-0">Equipped</Badge>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-6 px-2 text-[10px] shrink-0"
+                                  onClick={async () => {
+                                    await playerWeaponRepo.equipWeapon(inst.id, activeModalChar.characterId);
+                                    setShowWeaponPicker(false);
+                                  }}
+                                >
+                                  {otherHolder ? "Move Here" : "Equip"}
+                                </Button>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+
+                      {compatibleCatalogOnlyWeapons.length > 0 && (
+                        <div className="pt-2 space-y-1">
+                          <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                            Catalog Only (Not Owned)
+                          </p>
+                          {compatibleCatalogOnlyWeapons.map((w) => (
+                            <div
+                              key={w.id}
+                              className="p-1.5 rounded border border-border/40 bg-muted/10 flex items-center justify-between gap-2 opacity-70"
+                            >
+                              <span className="text-[11px] truncate">
+                                {w.name} ({w.rarity}★)
+                              </span>
+                              <Link
+                                to="/weapons"
+                                className="text-[10px] text-[#F2D38A] hover:underline shrink-0"
+                              >
+                                Weapons →
+                              </Link>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
 
-                {/* TAB 2: PLAYSTYLE ARCHETYPES */}
-                {modalTab === "playstyles" && (
-                  <div className="space-y-4">
-                    {characterPlaystyles.length === 0 ? (
-                      <div className="p-10 text-center border border-dashed border-border rounded-xl text-xs text-muted-foreground">
-                        Playstyles for {activeModalChar.name} are currently undergoing theorycrafting verification.
+                <div>
+                  <p className="text-muted-foreground">Artifact Set</p>
+                  <p className="font-medium text-foreground">
+                    {equipped?.equippedArtifactSet1 ?? "Not tracked"}
+                  </p>
+                </div>
+              </div>
+            </aside>
+
+            {/* Main content */}
+            <section className="lg:overflow-y-auto p-5 space-y-5 min-w-0">
+              {/* TAB 1: OVERVIEW */}
+              {modalTab === "overview" && (
+                <div className="space-y-4">
+                  {characterPlaystyles.length === 0 ? (
+                    <div className="p-10 text-center border border-dashed border-border rounded-xl text-xs text-muted-foreground">
+                      Playstyles for {activeModalChar.name} are currently undergoing theorycrafting verification.
+                    </div>
+                  ) : (
+                    <>
+                      <div className="p-4 rounded-lg bg-gold-500/10 border border-gold-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div>
+                          <p className="font-semibold text-sm text-gold-700 dark:text-gold-300">
+                            {characterPlaystyles.length} Combat Playstyle Archetype(s) Available
+                          </p>
+                          <p className="text-muted-foreground mt-0.5">
+                            Ranked by how well your current build matches each theorycrafted guide.
+                          </p>
+                        </div>
+                        <Button
+                          variant="outline-gold"
+                          size="sm"
+                          onClick={() => setModalTab("playstyles")}
+                          className="text-xs shrink-0"
+                        >
+                          View Full Details
+                        </Button>
                       </div>
-                    ) : (
-                      <>
-                        {/* Playstyle Selector */}
-                        <div className="flex flex-wrap gap-2">
-                          {characterPlaystyles.map((style) => (
+
+                      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                        {rankedPlaystyles.map((style, idx) => {
+                          const score = analysisReports[style.id]?.overallSuitabilityScore ?? 0;
+                          return (
                             <button
                               key={style.id}
-                              onClick={() => setSelectedPlaystyleId(style.id)}
-                              className={`text-xs px-3 py-1.5 rounded-lg border text-left transition-all ${activePlaystyle?.id === style.id
-                                ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-bold border-gold-500/40 shadow-sm"
-                                : "bg-muted/30 text-muted-foreground border-border/60 hover:text-foreground"
+                              onClick={() => {
+                                setSelectedPlaystyleId(style.id);
+                                setModalTab("playstyles");
+                              }}
+                              className="text-left p-4 rounded-lg border border-border/70 bg-card hover:border-gold-500/40 transition-colors space-y-2.5"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <p className="font-bold text-sm text-foreground flex items-center gap-2">
+                                    {style.name}
+                                    {idx === 0 && (
+                                      <Badge variant="gold" className="text-[10px]">
+                                        Best match
+                                      </Badge>
+                                    )}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground">
+                                    {style.combatRole} · {style.investmentLevel} Investment
+                                  </p>
+                                </div>
+                                <span className="font-mono text-lg font-black text-gold-600 dark:text-gold-400">
+                                  {score}%
+                                </span>
+                              </div>
+                              <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${scoreBarColor(score)}`}
+                                  style={{ width: `${Math.min(100, score)}%` }}
+                                />
+                              </div>
+                              <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
+                                {style.description}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Recommended Weapons Based on Priority Substats */}
+                  <div className="p-4 rounded-xl border border-border/70 bg-card/80 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
+                          <Sword className="w-4 h-4 text-gold-500" />
+                          Recommended {activeModalChar.weaponType}s (By Substat)
+                          <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0">
+                            {substatRecommendedWeapons.length}
+                          </Badge>
+                        </h4>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          Matched against {activeModalChar.name}&apos;s priority substats
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedRecSubstat("All")}
+                          className={`text-[10px] px-2 py-0.5 rounded-full border font-mono transition-colors ${selectedRecSubstat === "All"
+                              ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A] font-semibold"
+                              : "bg-muted/30 text-muted-foreground border-border/70 hover:text-foreground hover:border-[#D7B66D]/50"
+                            }`}
+                        >
+                          All Priority
+                        </button>
+                        {availableWeaponSubstats.map((stat) => {
+                          const isSelected = selectedRecSubstat === stat;
+                          return (
+                            <button
+                              key={stat}
+                              type="button"
+                              onClick={() => setSelectedRecSubstat(isSelected ? "All" : stat)}
+                              className={`text-[10px] px-2 py-0.5 rounded-full border font-mono transition-colors ${isSelected
+                                  ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A] font-semibold"
+                                  : "bg-muted/30 text-muted-foreground border-border/70 hover:text-foreground hover:border-[#D7B66D]/50"
                                 }`}
                             >
-                              <span className="font-semibold block">{style.name}</span>
-                              <span className="text-[10px] text-muted-foreground">
-                                {style.combatRole} · {style.investmentLevel} Investment
-                              </span>
+                              {stat}
                             </button>
-                          ))}
-                        </div>
+                          );
+                        })}
+                      </div>
+                    </div>
 
-                        {activePlaystyle && (
-                          <div className="space-y-4 text-xs">
-                            {/* Description + Synergy side by side on wide screens */}
-                            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                              <div className="p-4 rounded-lg bg-card border border-border/80 space-y-2">
-                                <div className="flex items-center justify-between">
-                                  <h4 className="font-bold text-base text-foreground">{activePlaystyle.name}</h4>
-                                  <Badge variant="gold" className="text-[10px]">
-                                    {activePlaystyle.combatRole}
-                                  </Badge>
-                                </div>
-                                <p className="text-muted-foreground leading-relaxed text-[13px]">
-                                  {activePlaystyle.description}
+                    {substatRecommendedWeapons.length === 0 ? (
+                      <p className="text-xs text-muted-foreground py-3">
+                        No matching {activeModalChar.weaponType} substat recommendations found in catalog.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                        {substatRecommendedWeapons.map(({ weapon, matchedStat, isSignature, isOwned, isEquipped }) => (
+                          <div
+                            key={weapon.id}
+                            className={`p-2.5 rounded-lg border flex items-center gap-2.5 min-w-0 ${
+                              isEquipped
+                                ? "border-gold-500/50 bg-gold-500/10"
+                                : isSignature
+                                  ? "border-amber-400/50 bg-amber-500/10"
+                                  : isOwned
+                                    ? "border-emerald-500/35 bg-emerald-500/5"
+                                    : "border-border/60 bg-muted/20"
+                            }`}
+                          >
+                            {weapon.iconUrl ? (
+                              <img
+                                src={weapon.iconUrl}
+                                alt={weapon.name}
+                                loading="lazy"
+                                className="w-10 h-10 rounded-lg object-contain bg-muted/40 p-0.5 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-lg bg-muted/40 flex items-center justify-center shrink-0">
+                                <Sword className="w-4 h-4 text-muted-foreground" />
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1">
+                                <p className="text-xs font-semibold text-foreground truncate" title={weapon.name}>
+                                  {weapon.name}
                                 </p>
-                                <div className="pt-2 text-xs text-muted-foreground border-t border-border/50">
-                                  <span className="font-semibold text-foreground">Mechanics: </span>
-                                  {activePlaystyle.gameplayMechanics}
-                                </div>
+                                <span
+                                  className={`text-[10px] font-mono shrink-0 ${weapon.rarity >= 5 ? "text-amber-400" : "text-purple-400"
+                                    }`}
+                                >
+                                  {weapon.rarity}★
+                                </span>
                               </div>
-
-                              {analysisReport && (
-                                <div className="p-4 rounded-lg bg-gradient-to-r from-gold-500/10 to-transparent border border-gold-500/30 space-y-3">
-                                  <div className="flex items-center justify-between">
-                                    <span className="font-bold text-foreground flex items-center gap-1.5 text-sm">
-                                      <Sparkles className="w-4 h-4 text-gold-500" />
-                                      Personal Player Synergy Score
-                                    </span>
-                                    <span className="font-mono text-xl font-black text-gold-600 dark:text-gold-400">
-                                      {analysisReport.overallSuitabilityScore}% Match
-                                    </span>
-                                  </div>
-
-                                  <div className="space-y-1.5 text-[13px]">
-                                    <p className="text-muted-foreground leading-relaxed">
-                                      <span className="font-semibold text-foreground">Weapon Assessment: </span>
-                                      {analysisReport.weaponAssessment.recommendation}
-                                    </p>
-                                    <p className="text-muted-foreground leading-relaxed">
-                                      <span className="font-semibold text-foreground">Artifact Set: </span>
-                                      {analysisReport.artifactAssessment.recommendation}
-                                    </p>
-                                  </div>
-
-                                  {analysisReport.upgradeChecklist.length > 0 && (
-                                    <div className="p-2.5 rounded bg-muted/40 border border-border/60 space-y-1">
-                                      <p className="font-semibold text-foreground text-xs">Recommended Next Steps:</p>
-                                      <ul className="list-disc list-inside space-y-0.5 text-muted-foreground text-xs">
-                                        {analysisReport.upgradeChecklist.map((step, idx) => (
-                                          <li key={idx}>{step}</li>
-                                        ))}
-                                      </ul>
-                                    </div>
+                              <p className="text-[11px] text-gold-600 dark:text-gold-400 font-mono truncate">
+                                {weapon.secondaryStatType}
+                                {weapon.secondaryStatValue ? ` ${weapon.secondaryStatValue}` : ""}
+                              </p>
+                              <div className="flex items-center justify-between gap-1 mt-0.5 text-[10px] text-muted-foreground">
+                                <span className="truncate">
+                                  {weapon.baseAtk ? `ATK ${weapon.baseAtk}` : matchedStat}
+                                </span>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  {isSignature && (
+                                    <Badge variant="gold" className="text-[9px] px-1.5 py-0">
+                                      Signature
+                                    </Badge>
                                   )}
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Recommended Weapons + Artifact Sets */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div className="p-4 rounded-lg border border-border/70 bg-card space-y-2.5">
-                                <span className="font-bold text-sm text-foreground">Recommended Weapons</span>
-                                <div className="space-y-2">
-                                  {activePlaystyle.recommendedWeapons.map((w, idx) => (
-                                    <div key={idx} className="p-2.5 rounded bg-muted/30 border border-border/50">
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="font-semibold text-foreground">{w.name}</span>
-                                        <Badge variant="outline" className="text-[10px]">
-                                          {w.tier}
-                                        </Badge>
-                                      </div>
-                                      <p className="text-xs text-muted-foreground mt-1">{w.whyRecommended}</p>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-
-                              <div className="p-4 rounded-lg border border-border/70 bg-card space-y-2.5">
-                                <span className="font-bold text-sm text-foreground">Recommended Artifact Sets</span>
-                                <div className="space-y-2">
-                                  {activePlaystyle.recommendedArtifacts.map((a, idx) => (
-                                    <div key={idx} className="p-2.5 rounded bg-muted/30 border border-border/50">
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="font-semibold text-foreground">{a.setNames.join(" / ")}</span>
-                                        <Badge variant="outline" className="text-[10px]">
-                                          {a.pieceBonus}
-                                        </Badge>
-                                      </div>
-                                      <p className="text-xs text-muted-foreground mt-1">{a.whyRecommended}</p>
-                                    </div>
-                                  ))}
+                                  {isEquipped ? (
+                                    <Badge variant="gold" className="text-[9px] px-1.5 py-0">
+                                      Equipped
+                                    </Badge>
+                                  ) : isOwned ? (
+                                    <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-emerald-500/40 text-emerald-400">
+                                      Owned
+                                    </Badge>
+                                  ) : null}
                                 </div>
                               </div>
                             </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
-                            {/* Stat Priorities (full-width row) */}
+              {/* TAB 2: PLAYSTYLE ARCHETYPES */}
+              {modalTab === "playstyles" && (
+                <div className="space-y-4">
+                  {characterPlaystyles.length === 0 ? (
+                    <div className="p-10 text-center border border-dashed border-border rounded-xl text-xs text-muted-foreground">
+                      Playstyles for {activeModalChar.name} are currently undergoing theorycrafting verification.
+                    </div>
+                  ) : (
+                    <>
+                      {/* Playstyle Selector */}
+                      <div className="flex flex-wrap gap-2">
+                        {characterPlaystyles.map((style) => (
+                          <button
+                            key={style.id}
+                            onClick={() => setSelectedPlaystyleId(style.id)}
+                            className={`text-xs px-3 py-1.5 rounded-lg border text-left transition-all ${activePlaystyle?.id === style.id
+                              ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-bold border-gold-500/40 shadow-sm"
+                              : "bg-muted/30 text-muted-foreground border-border/60 hover:text-foreground"
+                              }`}
+                          >
+                            <span className="font-semibold block">{style.name}</span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {style.combatRole} · {style.investmentLevel} Investment
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+
+                      {activePlaystyle && (
+                        <div className="space-y-4 text-xs">
+                          {/* Description + Synergy side by side on wide screens */}
+                          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                            <div className="p-4 rounded-lg bg-card border border-border/80 space-y-2">
+                              <div className="flex items-center justify-between">
+                                <h4 className="font-bold text-base text-foreground">{activePlaystyle.name}</h4>
+                                <Badge variant="gold" className="text-[10px]">
+                                  {activePlaystyle.combatRole}
+                                </Badge>
+                              </div>
+                              <p className="text-muted-foreground leading-relaxed text-[13px]">
+                                {activePlaystyle.description}
+                              </p>
+                              <div className="pt-2 text-xs text-muted-foreground border-t border-border/50">
+                                <span className="font-semibold text-foreground">Mechanics: </span>
+                                {activePlaystyle.gameplayMechanics}
+                              </div>
+                            </div>
+
+                            {analysisReport && (
+                              <div className="p-4 rounded-lg bg-gradient-to-r from-gold-500/10 to-transparent border border-gold-500/30 space-y-3">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-bold text-foreground flex items-center gap-1.5 text-sm">
+                                    <Sparkles className="w-4 h-4 text-gold-500" />
+                                    Personal Player Synergy Score
+                                  </span>
+                                  <span className="font-mono text-xl font-black text-gold-600 dark:text-gold-400">
+                                    {analysisReport.overallSuitabilityScore}% Match
+                                  </span>
+                                </div>
+
+                                <div className="space-y-1.5 text-[13px]">
+                                  <p className="text-muted-foreground leading-relaxed">
+                                    <span className="font-semibold text-foreground">Weapon Assessment: </span>
+                                    {analysisReport.weaponAssessment.recommendation}
+                                  </p>
+                                  <p className="text-muted-foreground leading-relaxed">
+                                    <span className="font-semibold text-foreground">Artifact Set: </span>
+                                    {analysisReport.artifactAssessment.recommendation}
+                                  </p>
+                                </div>
+
+                                {analysisReport.upgradeChecklist.length > 0 && (
+                                  <div className="p-2.5 rounded bg-muted/40 border border-border/60 space-y-1">
+                                    <p className="font-semibold text-foreground text-xs">Recommended Next Steps:</p>
+                                    <ul className="list-disc list-inside space-y-0.5 text-muted-foreground text-xs">
+                                      {analysisReport.upgradeChecklist.map((step, idx) => (
+                                        <li key={idx}>{step}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Recommended Weapons + Artifact Sets */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="p-4 rounded-lg border border-border/70 bg-card space-y-2.5">
-                              <span className="font-bold text-sm text-foreground">Stat Priorities</span>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
-                                {[
-                                  { label: "Sands", value: activePlaystyle.statPriorities.sandsMain.join(" / ") },
-                                  { label: "Goblet", value: activePlaystyle.statPriorities.gobletMain.join(" / ") },
-                                  { label: "Circlet", value: activePlaystyle.statPriorities.circletMain.join(" / ") },
-                                  { label: "Substats", value: activePlaystyle.statPriorities.substatPriority.join(" > ") },
-                                ].map((s) => (
-                                  <div key={s.label} className="p-2.5 rounded bg-muted/30 border border-border/50">
-                                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                                      {s.label}
-                                    </p>
-                                    <p className="font-medium text-foreground mt-0.5">{s.value}</p>
+                              <span className="font-bold text-sm text-foreground">Recommended Weapons</span>
+                              <div className="space-y-2">
+                                {activePlaystyle.recommendedWeapons.map((w, idx) => (
+                                  <div key={idx} className="p-2.5 rounded bg-muted/30 border border-border/50">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="font-semibold text-foreground">{w.name}</span>
+                                      <Badge variant="outline" className="text-[10px]">
+                                        {w.tier}
+                                      </Badge>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground mt-1">{w.whyRecommended}</p>
                                   </div>
                                 ))}
                               </div>
                             </div>
 
-                            {/* Standard Rotation Guide */}
-                            {activePlaystyle.rotation.length > 0 && (
-                              <div className="p-4 rounded-lg border border-border/70 bg-card space-y-2.5">
-                                <span className="font-bold text-sm text-foreground">Standard Combat Rotation</span>
-                                <div className="space-y-1.5">
-                                  {activePlaystyle.rotation.map((r) => (
-                                    <div key={r.stepNumber} className="flex items-start gap-2.5 text-xs">
-                                      <span className="font-mono font-bold text-gold-600 dark:text-gold-400 w-5 shrink-0">
-                                        {r.stepNumber}.
-                                      </span>
-                                      <div>
-                                        <span className="font-semibold text-foreground">{r.characterName}: </span>
-                                        <span className="text-muted-foreground">{r.action}</span>
-                                        {r.notes && (
-                                          <span className="text-muted-foreground/80 italic"> ({r.notes})</span>
-                                        )}
-                                      </div>
+                            <div className="p-4 rounded-lg border border-border/70 bg-card space-y-2.5">
+                              <span className="font-bold text-sm text-foreground">Recommended Artifact Sets</span>
+                              <div className="space-y-2">
+                                {activePlaystyle.recommendedArtifacts.map((a, idx) => (
+                                  <div key={idx} className="p-2.5 rounded bg-muted/30 border border-border/50">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="font-semibold text-foreground">{a.setNames.join(" / ")}</span>
+                                      <Badge variant="outline" className="text-[10px]">
+                                        {a.pieceBonus}
+                                      </Badge>
                                     </div>
-                                  ))}
-                                </div>
+                                    <p className="text-xs text-muted-foreground mt-1">{a.whyRecommended}</p>
+                                  </div>
+                                ))}
                               </div>
-                            )}
-
-                            {/* Source Citation */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground pt-2 border-t border-border/60">
-                              <span>
-                                Source: {activePlaystyle.sourceReference.author} ({activePlaystyle.sourceReference.publication})
-                              </span>
-                              <span>Last updated: {activePlaystyle.sourceReference.lastUpdated}</span>
                             </div>
                           </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                )}
-              </section>
-            </div>
+
+                          {/* Stat Priorities (full-width row) */}
+                          <div className="p-4 rounded-lg border border-border/70 bg-card space-y-2.5">
+                            <span className="font-bold text-sm text-foreground">Stat Priorities</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+                              {[
+                                { label: "Sands", value: activePlaystyle.statPriorities.sandsMain.join(" / ") },
+                                { label: "Goblet", value: activePlaystyle.statPriorities.gobletMain.join(" / ") },
+                                { label: "Circlet", value: activePlaystyle.statPriorities.circletMain.join(" / ") },
+                                { label: "Substats", value: activePlaystyle.statPriorities.substatPriority.join(" > ") },
+                              ].map((s) => (
+                                <div key={s.label} className="p-2.5 rounded bg-muted/30 border border-border/50">
+                                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                                    {s.label}
+                                  </p>
+                                  <p className="font-medium text-foreground mt-0.5">{s.value}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Standard Rotation Guide */}
+                          {activePlaystyle.rotation.length > 0 && (
+                            <div className="p-4 rounded-lg border border-border/70 bg-card space-y-2.5">
+                              <span className="font-bold text-sm text-foreground">Standard Combat Rotation</span>
+                              <div className="space-y-1.5">
+                                {activePlaystyle.rotation.map((r) => (
+                                  <div key={r.stepNumber} className="flex items-start gap-2.5 text-xs">
+                                    <span className="font-mono font-bold text-gold-600 dark:text-gold-400 w-5 shrink-0">
+                                      {r.stepNumber}.
+                                    </span>
+                                    <div>
+                                      <span className="font-semibold text-foreground">{r.characterName}: </span>
+                                      <span className="text-muted-foreground">{r.action}</span>
+                                      {r.notes && (
+                                        <span className="text-muted-foreground/80 italic"> ({r.notes})</span>
+                                      )}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Source Citation */}
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground pt-2 border-t border-border/60">
+                            <span>
+                              Source: {activePlaystyle.sourceReference.author} ({activePlaystyle.sourceReference.publication})
+                            </span>
+                            <span>Last updated: {activePlaystyle.sourceReference.lastUpdated}</span>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </section>
           </div>
         </div>
-      )}
-      {/* Add Character Modal (from Shared Firestore Catalog) */}
-      {showAddPanel && (
-
+      </div>
+    )}
+    {/* Add Character Modal (from Shared Firestore Catalog) */}
+    {showAddPanel && (
+      <div
+        className="fixed inset-x-0 bottom-0 top-14 lg:left-64 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overscroll-contain"
+        onClick={dismissAddPanel}
+      >
         <div
-          className="fixed inset-0 lg:left-64 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-          onClick={() => setShowAddPanel(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add Character from Shared Catalog"
+          style={{ width: "min(var(--character-modal-width), 100%)", height: "min(78vh, 100%)" }}
+          className="cg-wide-modal genshin-modal flex flex-col rounded-2xl shadow-2xl overflow-hidden"
+          onClick={(e) => e.stopPropagation()}
         >
-          <div
-            style={{ width: "min(var(--character-modal-width), 100%)", height: "min(82vh, 100%)" }}
-
-            className="cg-wide-modal genshin-modal flex flex-col rounded-2xl shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-4 border-b border-border flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                  Add Character from Shared Catalog
-                  <Badge variant="outline" className="text-[10px]">
-                    {catalogSource === "firestore" ? "Firestore Live" : catalogSource === "cache" ? "Cached" : "Built-in"}
-                  </Badge>
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {addableCharacters.length} unowned characters available
-                </p>
-              </div>
-              <Button size="icon" variant="ghost" onClick={() => setShowAddPanel(false)}>
-                <X className="w-4 h-4" />
-              </Button>
+          <div className="shrink-0 p-4 border-b border-border flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                Add Character from Shared Catalog
+                <Badge variant="outline" className="text-[10px]">
+                  {catalogSource === "firestore" ? "Firestore Live" : catalogSource === "cache" ? "Cached" : "Built-in"}
+                </Badge>
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {addableCharacters.length} unowned characters available · Select one or more characters, then click Add
+              </p>
             </div>
+            <Button size="icon" variant="ghost" onClick={dismissAddPanel} disabled={addingChar} aria-label="Close">
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
 
-            <div className="p-3 border-b border-border">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={addSearch}
-                  onChange={(e) => setAddSearch(e.target.value)}
-                  placeholder="Search by name, element, or weapon type..."
-                  className="pl-9"
-                  autoFocus
-                />
-              </div>
+          <div className="shrink-0 p-3 border-b border-border">
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={addSearch}
+                onChange={(e) => setAddSearch(e.target.value)}
+                placeholder="Search by name, element, or weapon type..."
+                className="pl-9"
+                autoFocus
+              />
             </div>
+          </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 auto-rows-fr gap-3">
-              {pagedAddable.map((char) => {
-                const portraitUrl = (char as { portraitUrl?: string }).portraitUrl;
-                const iconName = portraitUrl?.split("/").pop(); // "UI_AvatarIcon_Aino.png"
-                const enkaUrl = iconName ? `https://enka.network/ui/${iconName}` : undefined;
-                const hasElement = (char.element as string) !== "None";
-                console.log(char);
-                return (
-                  <div
-                    key={char.id}
-                    className="flex h-full min-h-[14rem] flex-col overflow-hidden rounded-xl border border-border/70 bg-background/60 hover:border-amber-500/40 transition-colors"
-                  >
-                    <div className="relative flex-1 min-h-0 bg-muted">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4">
+            {addableCharacters.length === 0 ? (
+              <p className="text-center text-xs text-muted-foreground py-8">
+                No matching unowned characters found.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+                {pagedAddable.map((char) => {
+                  const portraitUrl = (char as { portraitUrl?: string }).portraitUrl;
+                  const iconName = portraitUrl?.split("/").pop();
+                  const enkaUrl = iconName ? `https://enka.network/ui/${iconName}` : undefined;
+                  const localPortrait = getCharacterPortrait(char.id, char.name)?.src;
+                  const hasElement = (char.element as string) !== "None";
+                  const isSelected = pendingAddIdSet.has(char.id);
+                  return (
+                    <button
+                      key={char.id}
+                      type="button"
+                      disabled={addingChar}
+                      aria-pressed={isSelected}
+                      onClick={() => togglePendingAddChar(char)}
+                      className={`text-left flex flex-col justify-between overflow-hidden rounded-xl border p-3 gap-2.5 transition-all ${isSelected
+                          ? "border-[#F2D38A] ring-2 ring-[#F2D38A]/60 bg-[#D7B66D]/15"
+                          : "border-border/70 bg-background/60 hover:border-amber-500/40"
+                        }`}
+                    >
+                      {/* Smaller centered portrait */}
+                      <div className="relative mx-auto w-20 h-20 rounded-xl overflow-hidden bg-muted/60 border border-border/50 shrink-0">
+                        <Portrait
+                          urls={[localPortrait, enkaUrl, portraitUrl]}
+                          name={char.name}
+                          element={char.element}
+                        />
+                      </div>
 
-                      <Portrait urls={[enkaUrl, portraitUrl]} name={char.name} element={char.element} />
-                    </div>
-
-                    <div className="space-y-2 p-3">
-                      <div className="min-w-0">
+                      <div className="space-y-1 min-w-0 w-full text-center">
                         <p className="text-sm font-semibold text-foreground truncate">{char.name}</p>
-                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <p className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground truncate">
                           {hasElement && (
                             <>
                               <ElementIcon element={char.element} size="xs" />
@@ -1503,52 +1961,114 @@ export default function CharactersPage() {
                           <span>{char.rarity}★</span>
                         </p>
                       </div>
-                      <Button size="sm" onClick={() => addCharacter(char)} className="w-full gap-1">
-                        <Plus className="w-3.5 h-3.5" />
-                        Add
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
-              {addableCharacters.length === 0 && (
-                <p className="col-span-full text-center text-xs text-muted-foreground py-8">
-                  No matching unowned characters found.
-                </p>
-              )}
-            </div>
-            {addTotalPages > 1 && (
-              <div className="flex items-center justify-between gap-3 p-3 border-t border-border text-xs text-muted-foreground">
-                <span>
-                  {safeAddPage * ADD_PAGE_SIZE + 1}–
-                  {Math.min((safeAddPage + 1) * ADD_PAGE_SIZE, addableCharacters.length)} of {addableCharacters.length}
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={safeAddPage === 0}
-                    onClick={() => setAddPage(safeAddPage - 1)}
-                  >
-                    Prev
-                  </Button>
-                  <span>
-                    Page {safeAddPage + 1} / {addTotalPages}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={safeAddPage >= addTotalPages - 1}
-                    onClick={() => setAddPage(safeAddPage + 1)}
-                  >
-                    Next
-                  </Button>
-                </div>
+
+                      <div className="pt-1.5 border-t border-border/50 w-full text-center text-[11px]">
+                        {isSelected ? (
+                          <span className="text-[#F2D38A] font-semibold inline-flex items-center gap-1">
+                            <Check className="w-3 h-3" />
+                            Selected
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">Click to select</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
+
+          {addTotalPages > 1 && (
+            <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-2 border-t border-border/60 text-xs text-muted-foreground">
+              <span>
+                {safeAddPage * ADD_PAGE_SIZE + 1}–
+                {Math.min((safeAddPage + 1) * ADD_PAGE_SIZE, addableCharacters.length)} of {addableCharacters.length}
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={safeAddPage === 0 || addingChar}
+                  onClick={() => setAddPage(safeAddPage - 1)}
+                >
+                  Prev
+                </Button>
+                <span>
+                  Page {safeAddPage + 1} / {addTotalPages}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={safeAddPage >= addTotalPages - 1 || addingChar}
+                  onClick={() => setAddPage(safeAddPage + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Confirmation Footer: Cancel discards without saving; Add persists all selected characters */}
+          <div className="shrink-0 px-4 py-3 border-t border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 text-xs">
+              {pendingAddChars.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <Badge variant="gold" className="text-[11px] shrink-0">
+                    {pendingAddChars.length} Selected
+                  </Badge>
+                  <p className="text-foreground truncate">
+                    {pendingAddChars
+                      .slice(0, 3)
+                      .map((c) => c.name)
+                      .join(", ")}
+                    {pendingAddChars.length > 3 ? ` +${pendingAddChars.length - 3} more` : ""}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={addingChar}
+                    onClick={() => setPendingAddChars([])}
+                    className="text-[11px] text-muted-foreground hover:text-foreground underline shrink-0"
+                  >
+                    Clear
+                  </button>
+                </div>
+              ) : (
+                <p className="text-muted-foreground">
+                  Select one or more characters above, then click Add to save them to your roster.
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={addingChar}
+                onClick={dismissAddPanel}
+                className="h-9 px-4 text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={pendingAddChars.length === 0 || addingChar}
+                onClick={() => addCharacters(pendingAddChars)}
+                className="h-9 px-4 text-xs gap-1.5 bg-[#D7B66D] text-[#101B35] hover:bg-[#F2D38A] font-semibold"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                {addingChar
+                  ? "Adding..."
+                  : pendingAddChars.length > 1
+                    ? `Add ${pendingAddChars.length} Characters`
+                    : "Add Character"}
+              </Button>
+            </div>
+          </div>
         </div>
-      )}
-    </AppShell>
-  );
+      </div>
+    )}
+  </AppShell>
+);
 }

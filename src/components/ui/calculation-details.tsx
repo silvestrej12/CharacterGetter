@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CalculationMeta, VerificationStatus } from "@/lib/services/calculation-service";
@@ -59,6 +60,20 @@ export function CalculationDetailsTrigger({
 }: CalculationDetailsProps) {
   const [open, setOpen] = React.useState(false);
 
+  React.useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   const statusConfig = STATUS_BADGES[meta.verificationStatus] ?? STATUS_BADGES.VERIFIED;
   const StatusIcon = statusConfig.icon;
 
@@ -74,9 +89,9 @@ export function CalculationDetailsTrigger({
         <span>{triggerLabel}</span>
       </button>
 
-      {open && (
+      {open && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-x-0 bottom-0 top-14 lg:left-64 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) setOpen(false);
           }}
@@ -221,7 +236,8 @@ export function CalculationDetailsTrigger({
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

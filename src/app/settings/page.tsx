@@ -5,12 +5,12 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { CommunityDatasetImportSchema } from "@/lib/data/schemas";
 import { Settings, FileJson, CheckCircle2, AlertTriangle, RefreshCw, User, Save, Image as ImageIcon, Shuffle, Download, Upload } from "lucide-react";
 import { usePlayerProfile } from "@/lib/hooks/use-local-player";
 import { localPlayerRepo } from "@/lib/repositories/LocalPlayerRepository";
 import { Input } from "@/components/ui/input";
+import { AmountStepper } from "@/components/ui/amount-stepper";
 import { useRegionalBackground, REGIONAL_BACKGROUNDS, RegionalBackgroundId } from "@/components/theme/background-context";
 import { useChatEmojis, ChatEmojiImg, DecorationSlot } from "@/components/theme/chat-emoji-context";
 
@@ -166,41 +166,59 @@ export default function SettingsPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-muted-foreground uppercase">Adventure Rank</label>
-                  <Input
-                    type="number" min={1} max={60}
+                  <label htmlFor="settings-ar" className="text-xs font-medium text-muted-foreground uppercase block">Adventure Rank</label>
+                  <AmountStepper
+                    id="settings-ar"
+                    ariaLabel="Adventure Rank"
                     value={profile.adventureRank}
-                    onChange={(e) => setProfile((p) => ({ ...p, adventureRank: parseInt(e.target.value) || 1 }))}
-                    className="h-8 text-sm"
+                    min={1}
+                    max={60}
+                    step={1}
+                    fullWidth
+                    heightClass="h-8"
+                    onChange={(n) => setProfile((p) => ({ ...p, adventureRank: n }))}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-muted-foreground uppercase">World Level</label>
-                  <Input
-                    type="number" min={0} max={8}
+                  <label htmlFor="settings-wl" className="text-xs font-medium text-muted-foreground uppercase block">World Level</label>
+                  <AmountStepper
+                    id="settings-wl"
+                    ariaLabel="World Level"
                     value={profile.worldLevel}
-                    onChange={(e) => setProfile((p) => ({ ...p, worldLevel: parseInt(e.target.value) || 0 }))}
-                    className="h-8 text-sm"
+                    min={0}
+                    max={8}
+                    step={1}
+                    fullWidth
+                    heightClass="h-8"
+                    onChange={(n) => setProfile((p) => ({ ...p, worldLevel: n }))}
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-muted-foreground uppercase">Primogems</label>
-                  <Input
-                    type="number" min={0}
+                  <label htmlFor="settings-primos" className="text-xs font-medium text-muted-foreground uppercase block">Primogems</label>
+                  <AmountStepper
+                    id="settings-primos"
+                    ariaLabel="Primogems"
                     value={profile.primogems}
-                    onChange={(e) => setProfile((p) => ({ ...p, primogems: parseInt(e.target.value) || 0 }))}
-                    className="h-8 text-sm font-mono"
+                    min={0}
+                    step={160}
+                    fullWidth
+                    heightClass="h-8"
+                    onChange={(n) => setProfile((p) => ({ ...p, primogems: n }))}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-muted-foreground uppercase">Intertwined Fates</label>
-                  <Input
-                    type="number" min={0}
+                  <label htmlFor="settings-fates" className="text-xs font-medium text-muted-foreground uppercase block">Intertwined Fates</label>
+                  <AmountStepper
+                    id="settings-fates"
+                    ariaLabel="Intertwined Fates"
                     value={profile.intertwinedFates}
-                    onChange={(e) => setProfile((p) => ({ ...p, intertwinedFates: parseInt(e.target.value) || 0 }))}
-                    className="h-8 text-sm font-mono"
+                    min={0}
+                    step={1}
+                    fullWidth
+                    heightClass="h-8"
+                    onChange={(n) => setProfile((p) => ({ ...p, intertwinedFates: n }))}
                   />
                 </div>
               </div>
@@ -220,20 +238,6 @@ export default function SettingsPage() {
                 {saved ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
                 {saved ? "Saved!" : "Save Profile"}
               </Button>
-            </CardContent>
-          </Card>
-
-          {/* Theme Settings */}
-          <Card fantasy>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Interface Appearance</CardTitle>
-              <CardDescription className="text-xs">
-                Toggle between Light (Ivory) and Dark (Obsidian) theme
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex items-center justify-between">
-              <span className="text-xs font-medium text-foreground">Theme Mode</span>
-              <ThemeToggle />
             </CardContent>
           </Card>
 
@@ -320,81 +324,10 @@ export default function SettingsPage() {
               </p>
             </CardContent>
           </Card>
-
-          {/* Regional Background Selector */}
-          <Card fantasy>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <ImageIcon className="w-4 h-4 text-gold-500" />
-                Regional Environment Artwork
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Select your immersive Teyvat regional background landscape
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="grid grid-cols-1 gap-2.5">
-                {REGIONAL_BACKGROUNDS.map((bg) => (
-                  <button
-                    key={bg.id}
-                    onClick={() => setBackground(bg.id as RegionalBackgroundId)}
-                    className={`p-2.5 rounded-xl border text-left transition-all relative overflow-hidden flex items-center justify-between group ${
-                      currentBackground === bg.id
-                        ? "border-amber-500/50 bg-amber-500/15 shadow-[0_0_15px_rgba(245,158,11,0.15)]"
-                        : "border-border/70 bg-card/60 hover:border-border"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="w-12 h-12 rounded-lg bg-cover bg-center border border-white/20 shadow-inner shrink-0"
-                        style={{ backgroundImage: `url('${bg.image}')` }}
-                      />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="font-bold text-xs text-foreground">{bg.name}</p>
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                            {bg.region}
-                          </Badge>
-                        </div>
-                        <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
-                          {bg.description}
-                        </p>
-                      </div>
-                    </div>
-                    {currentBackground === bg.id && (
-                      <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 ml-2" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Demo Data Management */}
-          <Card fantasy>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">Demo Data Provider</CardTitle>
-                <Badge variant="gold">Active</Badge>
-              </div>
-              <CardDescription className="text-xs">
-                Milestone 1 utilizes local isolated demo datasets
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Demo data ensures full application testability without requiring live Mihoyo credentials or third-party web scraping.
-              </p>
-              <Button variant="outline-gold" size="sm" className="w-full text-xs gap-1.5" onClick={() => alert("Demo data provider re-seeded.")}>
-                <RefreshCw className="w-3.5 h-3.5" />
-                Reset Demo Data Provider
-              </Button>
-            </CardContent>
-          </Card>
         </div>
 
         {/* Right Column: Community Dataset Import Interface (Phase 6 requirement) */}
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 space-y-4">
           <Card fantasy>
             <CardHeader className="pb-3 border-b border-border/60">
               <div className="flex items-center justify-between">
@@ -512,6 +445,77 @@ export default function SettingsPage() {
                   {opt.label}
                 </Button>
               ))}
+            </CardContent>
+          </Card>
+
+          {/* Regional Background Selector */}
+          <Card fantasy>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <ImageIcon className="w-4 h-4 text-gold-500" />
+                Regional Environment Artwork
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Select your immersive Teyvat regional background landscape
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {REGIONAL_BACKGROUNDS.map((bg) => (
+                  <button
+                    key={bg.id}
+                    onClick={() => setBackground(bg.id as RegionalBackgroundId)}
+                    className={`p-2.5 rounded-xl border text-left transition-all relative overflow-hidden flex items-center justify-between group ${
+                      currentBackground === bg.id
+                        ? "border-amber-500/50 bg-amber-500/15 shadow-[0_0_15px_rgba(245,158,11,0.15)]"
+                        : "border-border/70 bg-card/60 hover:border-border"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className="w-12 h-12 rounded-lg bg-cover bg-center border border-white/20 shadow-inner shrink-0"
+                        style={{ backgroundImage: `url('${bg.image}')` }}
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="font-bold text-xs text-foreground truncate">{bg.name}</p>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0">
+                            {bg.region}
+                          </Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+                          {bg.description}
+                        </p>
+                      </div>
+                    </div>
+                    {currentBackground === bg.id && (
+                      <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 ml-2" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Demo Data Management */}
+          <Card fantasy>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base">Demo Data Provider</CardTitle>
+                <Badge variant="gold">Active</Badge>
+              </div>
+              <CardDescription className="text-xs">
+                Milestone 1 utilizes local isolated demo datasets
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Demo data ensures full application testability without requiring live Mihoyo credentials or third-party web scraping.
+              </p>
+              <Button variant="outline-gold" size="sm" className="w-full text-xs gap-1.5" onClick={() => alert("Demo data provider re-seeded.")}>
+                <RefreshCw className="w-3.5 h-3.5" />
+                Reset Demo Data Provider
+              </Button>
             </CardContent>
           </Card>
         </div>

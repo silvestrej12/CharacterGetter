@@ -1,6 +1,7 @@
 import { localDb, LocalCharacterRecord, LocalCharacterProgression } from "@/lib/db/indexed-db";
 import { localPlayerRepo } from "@/lib/repositories/LocalPlayerRepository";
 import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
+import { GENSHIN_DB_CHARACTERS } from "@/lib/data/genshin-db-catalog";
 import { playerWeaponRepo } from "@/lib/repositories/PlayerWeaponRepository";
 
 export interface OwnedCharacterWithProgress {
@@ -19,7 +20,9 @@ export interface OwnedCharacterWithProgress {
 export class PlayerCharacterRepository {
   async addCharacter(characterId: string): Promise<OwnedCharacterWithProgress> {
     await localPlayerRepo.initialize();
-    const def = CANONICAL_CHARACTERS.find((c) => c.id === characterId);
+    const def =
+      CANONICAL_CHARACTERS.find((c) => c.id === characterId) ??
+      GENSHIN_DB_CHARACTERS.find((c) => c.id === characterId);
     if (!def) {
       throw new Error(`Character not found in shared catalog: ${characterId}`);
     }

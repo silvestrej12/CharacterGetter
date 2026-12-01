@@ -9,14 +9,22 @@ import { ElementIcon } from "@/components/ui/element-icon";
 import { Input } from "@/components/ui/input";
 import {
   Radar, Sparkles, AlertTriangle, ShieldCheck, ExternalLink,
-  ChevronRight, Info, PlusCircle, CheckCircle2, History,
-  TrendingUp, Users, Clock, AlertCircle, Bookmark, Compass, RefreshCw
+  ChevronLeft, ChevronRight, Info, PlusCircle, CheckCircle2, History,
+  TrendingUp, Users, Clock, AlertCircle, Bookmark, Compass, RefreshCw, Image as ImageIcon
 } from "lucide-react";
-import { getBannerPredictions, BannerPrediction } from "@/lib/data/banner-radar-data";
+import {
+  BannerPrediction,
+  estimateDaysUntilVersionPhase,
+} from "@/lib/data/banner-radar-data";
 import { getDemoData } from "@/lib/data/demo-provider";
 import { usePlayerProfile, useBannerTracking } from "@/lib/hooks/use-local-player";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
-import { wishEventHistoryRepo, WishEventBanner } from "@/lib/repositories/WishEventHistoryRepository";
+import {
+  getActiveWishBanners,
+  getPastWishBanners,
+} from "@/lib/repositories/WishEventHistoryRepository";
+import { UIGF_LAUNCHER_ARCHIVE_URL } from "@/lib/repositories/LauncherBackgroundRepository";
+import { useHybridBannerRadar } from "@/lib/repositories/BannerRadarRepository";
 import { Pagination } from "@/components/ui/pagination";
 import { totalAvailableWishes, wishesToTarget } from "@/lib/calculations";
 
@@ -30,7 +38,6 @@ const STATUS_VARIANTS: Record<string, { label: string; color: string; badgeVaria
 };
 
 export default function BannerRadarPage() {
-  const predictions = React.useMemo(() => getBannerPredictions(), []);
   const demo = React.useMemo(() => getDemoData(), []);
   const { profile: localProfile } = usePlayerProfile();
   const { banners: trackedBanners } = useBannerTracking();
@@ -38,33 +45,69 @@ export default function BannerRadarPage() {
   const characterEventPity =
     trackedBanners.find((b) => b.bannerType === "CHARACTER_EVENT") ?? demo.characterEventPity;
 
-  // Tab: Rerun Radar vs Historical Wish Event Data (Masterain98)
+  // Tab: Rerun Radar vs Historical Wish Event Data (paimon.moe v1.0–latest)
   const [activeTab, setActiveTab] = React.useState<"radar" | "history">("radar");
-  const [historyBanners, setHistoryBanners] = React.useState<WishEventBanner[]>([]);
-  const [historySource, setHistorySource] = React.useState<"github" | "cache" | "empty">("empty");
-  const [historyLoading, setHistoryLoading] = React.useState(false);
+  const {
+    radar: hybridRadar,
+    predictions,
+    historyBanners,
+    historySource,
+    isRefreshing: radarRefreshing,
+    refresh: loadAutomatedRadar,
+  } = useHybridBannerRadar();
+  const historyLoading = radarRefreshing && historyBanners.length === 0;
+  const loadHistory = loadAutomatedRadar;
   const [historySearch, setHistorySearch] = React.useState("");
   const debouncedHistorySearch = useDebouncedValue(historySearch, 150);
   const [historyCategory, setHistoryCategory] = React.useState<string>("All");
   const [historyPage, setHistoryPage] = React.useState(1);
   const [historyPageSize, setHistoryPageSize] = React.useState(12);
 
-  const loadHistory = React.useCallback(async (forceRefresh = false) => {
-    setHistoryLoading(true);
-    try {
-      const res = await wishEventHistoryRepo.getBanners(forceRefresh);
-      setHistoryBanners(res.banners);
-      setHistorySource(res.source);
-    } finally {
-      setHistoryLoading(false);
-    }
-  }, []);
+  const [activeBgIndex, setActiveBgIndex] = React.useState(0);
 
-  React.useEffect(() => {
-    if (activeTab === "history" && historyBanners.length === 0 && !historyLoading) {
-      loadHistory(false);
-    }
-  }, [activeTab, historyBanners.length, historyLoading, loadHistory]);
+  const activeWishBanners = React.useMemo(
+    () => getActiveWishBanners(historyBanners),
+    [historyBanners]
+  );
+
+  // Exclude currently running banners from Wish Event History until their duration ends
+  const pastHistoryBanners = React.useMemo(
+    () => getPastWishBanners(historyBanners),
+    [historyBanners]
+  );
+
+  // Live active Wish Event banners only (Character, Weapon, Chronicled)
+  const wishShowcaseSlides = React.useMemo(() => {
+    return activeWishBanners
+      .filter((b) => Boolean(b.bannerImage))
+      .map((b) => {
+        const featuredSummary =
+          b.featuredNames && b.featuredNames.length > 0
+            ? b.featuredNames.slice(0, 3).join(", ") +
+              (b.featuredNames.length > 3 ? ` +${b.featuredNames.length - 3}` : "")
+            : b.shortName || b.bannerCategory;
+        return {
+          id: `wish-${b.id}`,
+          title: b.title,
+          subtitle: featuredSummary,
+          badge: b.bannerCategory.replace(" Event", "").replace(" Wish", ""),
+          image: b.bannerImage!,
+          fallbackImage: b.bannerImageBackup,
+          dateLabel: `Ends ${b.endTime.slice(0, 10)}`,
+        };
+      });
+  }, [activeWishBanners]);
+
+  const activeSlide = wishShowcaseSlides[activeBgIndex] ?? wishShowcaseSlides[0] ?? null;
+
+  const latestHistoryVersion = React.useMemo(() => {
+    const active = activeWishBanners[0]?.version;
+    if (active) return active;
+    const latestPast = pastHistoryBanners[0]?.version;
+    return latestPast ?? "";
+  }, [activeWishBanners, pastHistoryBanners]);
+
+  const latestPastHistoryVersion = pastHistoryBanners[0]?.version ?? "";
 
   React.useEffect(() => {
     setHistoryPage(1);
@@ -92,7 +135,7 @@ export default function BannerRadarPage() {
   const [submissionSuccess, setSubmissionSuccess] = React.useState<boolean>(false);
   const [submissionData, setSubmissionData] = React.useState({
     characterName: "",
-    version: "5.4",
+    version: "7.3",
     sourcePlatform: "Reddit",
     sourceUrl: "",
     evidenceNotes: "",
@@ -125,15 +168,18 @@ export default function BannerRadarPage() {
 
   const filteredHistory = React.useMemo(() => {
     const q = debouncedHistorySearch.trim().toLowerCase();
-    return historyBanners.filter((b) => {
+    return pastHistoryBanners.filter((b) => {
       const matchCat = historyCategory === "All" || b.bannerCategory === historyCategory;
       const matchQuery =
         !q ||
         b.title.toLowerCase().includes(q) ||
-        b.version.toLowerCase().includes(q);
+        b.version.toLowerCase().includes(q) ||
+        (b.shortName?.toLowerCase().includes(q) ?? false) ||
+        (b.featuredNames?.some((n) => n.toLowerCase().includes(q)) ?? false) ||
+        (b.featuredFourStarNames?.some((n) => n.toLowerCase().includes(q)) ?? false);
       return matchCat && matchQuery;
     });
-  }, [historyBanners, historyCategory, debouncedHistorySearch]);
+  }, [pastHistoryBanners, historyCategory, debouncedHistorySearch]);
 
   const historyTotalPages = Math.max(1, Math.ceil(filteredHistory.length / historyPageSize));
   const pagedHistory = React.useMemo(
@@ -240,14 +286,40 @@ export default function BannerRadarPage() {
           </button>
         </div>
 
+        {activeTab === "radar" && (
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-[10px] font-mono">
+              {hybridRadar.mode === "hybrid"
+                ? `Auto-Radar · Hybrid${hybridRadar.generatedAt ? ` (${hybridRadar.generatedAt.slice(0, 10)})` : ""}`
+                : hybridRadar.mode === "drought-only"
+                  ? "Auto-Radar · Drought Engine"
+                  : hybridRadar.mode === "feed-only"
+                    ? "Auto-Radar · Feed"
+                    : "Baseline Predictions"}
+            </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => loadAutomatedRadar(true)}
+              disabled={radarRefreshing}
+              className="text-xs gap-1.5 h-8"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${radarRefreshing ? "animate-spin" : ""}`} />
+              Refresh Radar
+            </Button>
+          </div>
+        )}
+
         {activeTab === "history" && (
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px]">
-              {historySource === "github"
-                ? "Masterain98 GitHub Live"
-                : historySource === "cache"
-                  ? "Cached History"
-                  : "Not Loaded"}
+            <Badge variant="outline" className="text-[10px] font-mono">
+              {historySource === "paimon-moe"
+                ? `paimon.moe Live${latestPastHistoryVersion ? ` · v1.0–v${latestPastHistoryVersion}` : ""}`
+                : historySource === "github"
+                  ? "GitHub Archive"
+                  : historySource === "cache"
+                    ? `Cached${latestPastHistoryVersion ? ` · v1.0–v${latestPastHistoryVersion}` : ""}`
+                    : "Not Loaded"}
             </Badge>
             <Button
               variant="outline"
@@ -265,6 +337,151 @@ export default function BannerRadarPage() {
 
       {activeTab === "radar" && (
       <>
+      {/* Official Current Wish Banners Showcase (Wish Banners only — excludes quest/area promos) */}
+      {activeSlide && (
+        <Card fantasy className="overflow-hidden border-gold-500/30">
+          <div className="px-4 py-2.5 border-b border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <ImageIcon className="w-4 h-4 text-gold-500 shrink-0" />
+              <h3 className="text-xs sm:text-sm font-semibold text-foreground truncate">
+                Current Official Wish Banners
+              </h3>
+              <Badge variant="gold" className="text-[10px] font-mono shrink-0">
+                {latestHistoryVersion ? `v${latestHistoryVersion} · Live` : "hk4e_global · Live"}
+              </Badge>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+              <a
+                href={UIGF_LAUNCHER_ARCHIVE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-gold-500 hover:underline font-medium"
+              >
+                UIGF Archive
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Full 16:9 Official Wish Banner Viewer */}
+            <div className="lg:col-span-8 relative bg-black/50 group">
+              <div className="aspect-video w-full overflow-hidden flex items-center justify-center">
+                <img
+                  key={activeSlide.id}
+                  src={activeSlide.image}
+                  alt={activeSlide.title}
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (activeSlide.fallbackImage && img.src !== activeSlide.fallbackImage) {
+                      img.src = activeSlide.fallbackImage;
+                    }
+                  }}
+                  className="w-full h-full object-contain bg-[#0c1324]"
+                />
+              </div>
+
+              {wishShowcaseSlides.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous wish banner"
+                    onClick={() =>
+                      setActiveBgIndex(
+                        (prev) => (prev - 1 + wishShowcaseSlides.length) % wishShowcaseSlides.length
+                      )
+                    }
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 flex items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next wish banner"
+                    onClick={() =>
+                      setActiveBgIndex((prev) => (prev + 1) % wishShowcaseSlides.length)
+                    }
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 flex items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+
+              <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+                <span className="px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[10px] font-mono text-white">
+                  {activeBgIndex + 1} / {wishShowcaseSlides.length}
+                </span>
+                <a
+                  href={activeSlide.image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2 py-0.5 rounded bg-black/70 hover:bg-black/90 border border-white/15 text-[10px] text-gold-400 inline-flex items-center gap-1 transition-colors"
+                >
+                  Full Art
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </a>
+              </div>
+            </div>
+
+            {/* Active Wish Banners Rail */}
+            <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-border/60 bg-card/50 p-3 flex flex-col justify-between gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 max-h-[360px] overflow-y-auto pr-0.5">
+                {wishShowcaseSlides.map((slide, idx) => {
+                  const isActive = idx === activeBgIndex;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setActiveBgIndex(idx)}
+                      className={`text-left p-2 rounded-lg border transition-all flex items-center gap-2.5 ${
+                        isActive
+                          ? "border-gold-500/70 bg-gold-500/10"
+                          : "border-border/60 bg-muted/20 hover:border-border"
+                      }`}
+                    >
+                      <div className="w-20 aspect-video rounded overflow-hidden bg-black/40 shrink-0 border border-border/50">
+                        <img
+                          src={slide.image}
+                          alt={slide.title}
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            if (slide.fallbackImage && img.src !== slide.fallbackImage) {
+                              img.src = slide.fallbackImage;
+                            }
+                          }}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-xs font-semibold text-foreground truncate">
+                            {slide.title}
+                          </span>
+                          <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            {slide.badge}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                          {slide.subtitle}
+                        </p>
+                        <p className="text-[10px] text-gold-500/90 font-mono truncate">
+                          {slide.dateLabel}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="text-[10px] text-muted-foreground border-t border-border/50 pt-2 leading-relaxed">
+                Filtered to active Wish Banners only — Archon Quest and area event promos are excluded.
+              </p>
+            </div>
+          </div>
+        </Card>
+      )}
+
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="flex flex-wrap gap-2 items-center">
@@ -393,12 +610,20 @@ export default function BannerRadarPage() {
                     />
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>{evalRes.independentSourceCount} independent source(s)</span>
-                    {evalRes.contradictingEvidenceCount > 0 && (
+                    <span>
+                      {pred.droughtStats
+                        ? `Last run: v${pred.droughtStats.lastVersion} (~${Math.round(pred.droughtStats.patchesSinceLastRun)} patches ago)`
+                        : `${evalRes.independentSourceCount} independent source(s)`}
+                    </span>
+                    {evalRes.contradictingEvidenceCount > 0 ? (
                       <span className="text-amber-500 font-medium">
                         {evalRes.contradictingEvidenceCount} conflicting report(s)
                       </span>
-                    )}
+                    ) : pred.automationSource === "drought-engine" || pred.automationSource === "automated-feed" ? (
+                      <span className="text-[10px] font-mono text-gold-500/90">
+                        {pred.bannerType === "CHRONICLED_WISH" ? "Chronicled Due" : "Auto-Drought"}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
 
@@ -411,7 +636,12 @@ export default function BannerRadarPage() {
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    Estimated {pred.estimatedVersion} gives ~{(parseInt(pred.estimatedVersion.split(".")[1]) - 3) * 42} days to save.
+                    {(() => {
+                      const days = estimateDaysUntilVersionPhase(pred.estimatedVersion, pred.estimatedPhase);
+                      return days === 0
+                        ? `Live now in v${pred.estimatedVersion} Phase ${pred.estimatedPhase}.`
+                        : `Estimated v${pred.estimatedVersion} Phase ${pred.estimatedPhase} gives ~${days} days to save.`;
+                    })()}
                   </p>
                 </div>
               </div>
@@ -443,10 +673,10 @@ export default function BannerRadarPage() {
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div className="flex flex-wrap gap-2 items-center">
               <Input
-                placeholder="Search banner title or version (e.g. 5.3)..."
+                placeholder="Search banner, character, or version (e.g. 7.1, Linnea)..."
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
-                className="h-8 text-xs sm:w-64"
+                className="h-8 text-xs sm:w-72"
               />
               <div className="flex flex-wrap gap-1 p-0.5 bg-muted/40 rounded-md border border-border/60">
                 {["All", "Character Event", "Weapon Event", "Chronicled Wish"].map((cat) => (
@@ -479,7 +709,7 @@ export default function BannerRadarPage() {
             <Card className="p-8 text-center border-dashed border-border">
               <p className="text-sm font-medium text-foreground">No banner history records match your filters.</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Click &ldquo;Sync Banner Data&rdquo; to fetch the latest wish event history from Masterain98/Genshin-Wish-Event-History-Data.
+                Click &ldquo;Sync Banner Data&rdquo; to fetch the latest wish event history (v1.0 through latest patch).
               </p>
             </Card>
           ) : (
@@ -521,10 +751,19 @@ export default function BannerRadarPage() {
                       <p className="text-xs text-muted-foreground font-mono">
                         {b.startTime.slice(0, 10)} → {b.endTime.slice(0, 10)}
                       </p>
-                      <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground">
-                        <span>{b.featuredFiveStars.length}× 5★ Featured</span>
-                        <span>·</span>
-                        <span>{b.featuredFourStars.length}× 4★ Featured</span>
+                      <div className="pt-1 space-y-1 text-xs text-muted-foreground">
+                        {b.featuredNames && b.featuredNames.length > 0 ? (
+                          <p className="text-foreground/90 truncate" title={b.featuredNames.join(", ")}>
+                            <span className="text-gold-500 font-semibold">5★</span>{" "}
+                            {b.featuredNames.slice(0, 3).join(", ")}
+                            {b.featuredNames.length > 3 ? ` +${b.featuredNames.length - 3}` : ""}
+                          </p>
+                        ) : (
+                          <span>{b.featuredFiveStars.length}× 5★ Featured</span>
+                        )}
+                        <p className="text-[11px] text-muted-foreground">
+                          {b.featuredFiveStars.length}× 5★ · {b.featuredFourStars.length}× 4★ Featured
+                        </p>
                       </div>
                     </div>
                   </Card>

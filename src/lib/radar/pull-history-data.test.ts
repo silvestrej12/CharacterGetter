@@ -29,6 +29,43 @@ describe("M3 Pull Planner Logic", () => {
     const summary = summarizeWishHistory(DEMO_WISH_HISTORY);
     expect(summary.total5Stars).toBe(5);
     expect(summary.avgPity).toBeGreaterThan(60);
-    expect(summary.winRate).toBeGreaterThanOrEqual(0);
+    expect(summary.winRate).not.toBeNull();
+    expect(summary.winRate!).toBeGreaterThanOrEqual(0);
+  });
+
+  it("returns null winRate when no 50/50 pulls exist and tracks Capturing Radiance", () => {
+    const empty = summarizeWishHistory([]);
+    expect(empty.total5Stars).toBe(0);
+    expect(empty.wonCount).toBe(0);
+    expect(empty.lostCount).toBe(0);
+    expect(empty.winRate).toBeNull();
+
+    const withRadiance = summarizeWishHistory([
+      {
+        id: "cr-1",
+        bannerType: "CHARACTER_EVENT",
+        name: "Mavuika",
+        itemType: "character",
+        rarity: 5,
+        pityCount: 77,
+        date: "2026-11-01",
+        won5050: true,
+        resultType: "capturing_radiance",
+      },
+      {
+        id: "g-1",
+        bannerType: "CHARACTER_EVENT",
+        name: "Furina",
+        itemType: "character",
+        rarity: 5,
+        pityCount: 79,
+        date: "2026-11-02",
+        resultType: "guaranteed",
+      },
+    ]);
+    expect(withRadiance.capturingRadianceCount).toBe(1);
+    expect(withRadiance.wonCount).toBe(1);
+    expect(withRadiance.lostCount).toBe(0);
+    expect(withRadiance.winRate).toBe(100);
   });
 });

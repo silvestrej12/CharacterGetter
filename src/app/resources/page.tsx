@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AmountStepper } from "@/components/ui/amount-stepper";
 import {
   Coins, Package, Gem, Sparkles, BookOpen, Crown,
   TrendingUp, Minus, Plus, RefreshCw, AlertCircle,
@@ -248,31 +249,16 @@ export default function ResourcesPage() {
               )}
 
               {/* Quantity adjuster */}
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 w-7 p-0"
-                  onClick={() => adjust(r.id, -1)}
-                >
-                  <Minus className="w-3 h-3" />
-                </Button>
-                <Input
-                  type="number"
-                  min={0}
-                  value={r.quantity}
-                  onChange={(e) => setQuantity(r.id, parseInt(e.target.value) || 0)}
-                  className="h-7 text-center font-mono text-sm"
-                />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 w-7 p-0"
-                  onClick={() => adjust(r.id, 1)}
-                >
-                  <Plus className="w-3 h-3" />
-                </Button>
-              </div>
+              <AmountStepper
+                id={`resource-qty-${r.id}`}
+                ariaLabel={`${r.name} quantity`}
+                value={r.quantity}
+                min={0}
+                step={r.id === "mora" ? 10000 : r.id === "primogems" ? 160 : 1}
+                fullWidth
+                heightClass="h-8"
+                onChange={(n) => setQuantity(r.id, n)}
+              />
             </Card>
           );
         })}

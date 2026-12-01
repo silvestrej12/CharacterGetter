@@ -96,5 +96,23 @@ describe("Centralized Calculation & Evidence Source System", () => {
       expect(result.value.totalProjectedWishes).toBe(64);
       expect(result.meta.verificationStatus).toBe("CORROBORATED");
     });
+
+    it("includes Paimon's Bargains Stardust Exchange fates in projected wishes", () => {
+      const result = CalculationService.calculateSavingsForecast({
+        daysRemaining: 30,
+        dailyCommissions: 60,
+        welkinActive: false,
+        battlePassActive: false,
+        eventsPrimos: 0,
+        abyssPrimos: 0,
+        starglitterFates: 0,
+        stardustFates: 5,
+      });
+
+      // 30 * 60 = 1800 primos = 11 wishes + 5 Stardust Exchange fates = 16 wishes
+      expect(result.value.projectedPrimos).toBe(1800);
+      expect(result.value.projectedFates).toBe(5);
+      expect(result.value.totalProjectedWishes).toBe(16);
+    });
   });
 });

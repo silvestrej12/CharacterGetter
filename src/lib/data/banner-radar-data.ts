@@ -2,10 +2,10 @@ import {
   evaluateBannerProbability,
   RadarEvidenceItem,
   ProbabilityEvaluationResult,
-  PredictionStatus,
-  ConfidenceLevel,
 } from "../radar/probability-engine";
 import { CANONICAL_CHARACTERS } from "./canonical-characters";
+
+const CANONICAL_BY_ID = new Map(CANONICAL_CHARACTERS.map((c) => [c.id, c]));
 
 export interface BannerPrediction {
   id: string;
@@ -21,6 +21,38 @@ export interface BannerPrediction {
   evidence: RadarEvidenceItem[];
   evaluation: ProbabilityEvaluationResult;
   lastUpdated: string;
+}
+
+// Version 7.2 Phase 1 launched Nov 4, 2026; Phase 2 runs Nov 24 – Dec 15, 2026.
+// Version 7.3 Phase 1 launches Dec 16, 2026 (each patch = 42 days, each phase = 21 days).
+const V7_2_PHASE1_START_UTC = Date.UTC(2026, 10, 4, 3, 0, 0); // 2026-11-04
+const DAYS_PER_PATCH = 42;
+const DAYS_PER_PHASE = 21;
+
+function parseVersionIndex(version: string): number {
+  const [majStr, minStr] = version.split(".");
+  const maj = parseInt(majStr, 10) || 7;
+  const min = parseInt(minStr, 10) || 0;
+  // Treat each major cycle as ~9 patches (x.0–x.8) relative to v7.2
+  return (maj - 7) * 9 + (min - 2);
+}
+
+/**
+ * Estimates days remaining until a predicted banner's launch date relative to `now`.
+ * Returns 0 if the banner is already live (e.g., v7.2 Phase 2 on Nov 29, 2026).
+ */
+export function estimateDaysUntilVersionPhase(
+  version: string,
+  phase: number | string,
+  now: Date = new Date()
+): number {
+  const patchOffset = parseVersionIndex(version);
+  const phaseOffset = Number(phase) >= 2 ? 1 : 0;
+  const launchMs =
+    V7_2_PHASE1_START_UTC +
+    (patchOffset * DAYS_PER_PATCH + phaseOffset * DAYS_PER_PHASE) * 86_400_000;
+  const diffDays = Math.ceil((launchMs - now.getTime()) / 86_400_000);
+  return Math.max(0, diffDays);
 }
 
 // Canonical community sources with historical accuracy records
@@ -58,51 +90,42 @@ export const COMMUNITY_SOURCES = {
   },
 };
 
-// Seed predictions for current & upcoming versions
-const RAW_PREDICTIONS: Omit<BannerPrediction, "characterName" | "rarity" | "element" | "weaponType" | "evaluation">[] = [
+interface RawPredictionSeed
+  extends Omit<BannerPrediction, "characterName" | "rarity" | "element" | "weaponType" | "evaluation"> {
+  fallbackName: string;
+  fallbackElement: string;
+  fallbackWeaponType: string;
+  fallbackRarity?: number;
+}
+
+// Upcoming banner predictions (Version 7.3 / 7.4 — excludes currently active v7.2 banners)
+const RAW_PREDICTIONS: RawPredictionSeed[] = [
   {
-    id: "pred-mavuika-5-3",
-    characterId: "mavuika",
-    estimatedVersion: "5.3",
+    id: "pred-anastasya-7-3",
+    characterId: "anastasya",
+    fallbackName: "Anastasya (Cryo Archon)",
+    fallbackElement: "Cryo",
+    fallbackWeaponType: "Catalyst",
+    estimatedVersion: "7.3",
     estimatedPhase: 1,
     bannerType: "CHARACTER_EVENT",
     isRerun: false,
-    lastUpdated: "2024-12-20T10:00:00Z",
+    lastUpdated: "2026-11-26T14:00:00Z",
     evidence: [
       {
-        id: "ev-mav-1",
-        source: COMMUNITY_SOURCES.hoyoverse,
-        url: "https://genshin.hoyoverse.com/en/news/detail/503-special-program",
-        publishedAt: "2024-12-20T12:00:00Z",
-        stance: "Supports",
-        claimType: "Official Teaser",
-        credibilityScore: 1.0,
-      },
-    ],
-  },
-  {
-    id: "pred-furina-5-4",
-    characterId: "furina",
-    estimatedVersion: "5.4",
-    estimatedPhase: 1,
-    bannerType: "CHARACTER_EVENT",
-    isRerun: true,
-    lastUpdated: "2025-01-10T14:00:00Z",
-    evidence: [
-      {
-        id: "ev-fur-1",
+        id: "ev-ana-1",
         source: COMMUNITY_SOURCES.homdgcat,
-        url: "https://homdgcat.wiki/gi/char#furina",
-        publishedAt: "2025-01-08T09:00:00Z",
+        url: "https://homdgcat.wiki/gi/char",
+        publishedAt: "2026-11-25T09:00:00Z",
         stance: "Supports",
         claimType: "Beta Datamine",
-        credibilityScore: 0.95,
+        credibilityScore: 0.94,
       },
       {
-        id: "ev-fur-2",
+        id: "ev-ana-2",
         source: COMMUNITY_SOURCES.chalice,
-        url: "https://discord.com/channels/chalice-leaks/5-4-lineup",
-        publishedAt: "2025-01-09T18:00:00Z",
+        url: "https://discord.com/channels/chalice-leaks/7-3-lineup",
+        publishedAt: "2026-11-26T12:00:00Z",
         stance: "Supports",
         claimType: "Event Leak",
         credibilityScore: 0.88,
@@ -110,80 +133,121 @@ const RAW_PREDICTIONS: Omit<BannerPrediction, "characterName" | "rarity" | "elem
     ],
   },
   {
-    id: "pred-zhongli-5-4",
-    characterId: "zhongli",
-    estimatedVersion: "5.4",
+    id: "pred-danica-7-3",
+    characterId: "danica",
+    fallbackName: "Danica",
+    fallbackElement: "Cryo",
+    fallbackWeaponType: "Polearm",
+    estimatedVersion: "7.3",
+    estimatedPhase: 1,
+    bannerType: "CHARACTER_EVENT",
+    isRerun: false,
+    lastUpdated: "2026-11-25T16:00:00Z",
+    evidence: [
+      {
+        id: "ev-dan-1",
+        source: COMMUNITY_SOURCES.homdgcat,
+        url: "https://homdgcat.wiki/gi/char",
+        publishedAt: "2026-11-24T14:00:00Z",
+        stance: "Supports",
+        claimType: "Beta Datamine",
+        credibilityScore: 0.9,
+      },
+      {
+        id: "ev-dan-2",
+        source: COMMUNITY_SOURCES.foul,
+        url: "https://x.com/foul_leaks/status/73_phase1",
+        publishedAt: "2026-11-25T11:00:00Z",
+        stance: "Supports",
+        claimType: "Insider Whisper",
+        credibilityScore: 0.82,
+      },
+    ],
+  },
+  {
+    id: "pred-varka-7-3",
+    characterId: "varka",
+    fallbackName: "Varka",
+    fallbackElement: "Anemo",
+    fallbackWeaponType: "Claymore",
+    estimatedVersion: "7.3",
     estimatedPhase: 2,
     bannerType: "CHARACTER_EVENT",
     isRerun: true,
-    lastUpdated: "2025-01-12T16:00:00Z",
+    lastUpdated: "2026-11-22T15:00:00Z",
     evidence: [
       {
-        id: "ev-zh-1",
+        id: "ev-var-1",
         source: COMMUNITY_SOURCES.chalice,
-        url: "https://discord.com/channels/chalice/banner-lineup",
-        publishedAt: "2025-01-11T12:00:00Z",
+        url: "https://discord.com/channels/chalice/7-3-reruns",
+        publishedAt: "2026-11-20T12:00:00Z",
         stance: "Supports",
         claimType: "Insider Whisper",
-        credibilityScore: 0.80,
+        credibilityScore: 0.8,
       },
       {
-        id: "ev-zh-2",
+        id: "ev-var-2",
         source: COMMUNITY_SOURCES.white,
-        url: "https://reddit.com/r/Genshin_Impact_Leaks/comments/zhongli_54",
-        publishedAt: "2025-01-12T04:00:00Z",
+        url: "https://reddit.com/r/Genshin_Impact_Leaks/comments/varka_73",
+        publishedAt: "2026-11-21T04:00:00Z",
         stance: "Supports",
         claimType: "Speculation",
         credibilityScore: 0.65,
       },
       {
-        id: "ev-zh-contra",
+        id: "ev-var-contra",
         source: COMMUNITY_SOURCES.foul,
-        url: "https://x.com/foul_leaks/status/zhongli_doubt",
-        publishedAt: "2025-01-12T15:00:00Z",
+        url: "https://x.com/foul_leaks/status/varka_74_shift",
+        publishedAt: "2026-11-22T15:00:00Z",
         stance: "Contradicts",
         claimType: "Insider Whisper",
-        credibilityScore: 0.75,
+        credibilityScore: 0.72,
       },
     ],
   },
   {
-    id: "pred-neuvillette-5-5",
-    characterId: "neuvillette",
-    estimatedVersion: "5.5",
-    estimatedPhase: 1,
-    bannerType: "CHARACTER_EVENT",
-    isRerun: true,
-    lastUpdated: "2025-01-15T08:00:00Z",
-    evidence: [
-      {
-        id: "ev-neuv-1",
-        source: COMMUNITY_SOURCES.foul,
-        url: "https://x.com/foul_leaks/status/neuvillette_rerun",
-        publishedAt: "2025-01-14T20:00:00Z",
-        stance: "Supports",
-        claimType: "Story Leak",
-        credibilityScore: 0.85,
-      },
-    ],
-  },
-  {
-    id: "pred-raiden-5-5",
-    characterId: "raiden-shogun",
-    estimatedVersion: "5.5",
+    id: "pred-nicole-7-3",
+    characterId: "nicole",
+    fallbackName: "Nicole",
+    fallbackElement: "Pyro",
+    fallbackWeaponType: "Catalyst",
+    estimatedVersion: "7.3",
     estimatedPhase: 2,
     bannerType: "CHARACTER_EVENT",
     isRerun: true,
-    lastUpdated: "2025-01-05T12:00:00Z",
+    lastUpdated: "2026-11-24T09:00:00Z",
     evidence: [
       {
-        id: "ev-raid-1",
+        id: "ev-nic-1",
+        source: COMMUNITY_SOURCES.foul,
+        url: "https://x.com/foul_leaks/status/nicole_73_rerun",
+        publishedAt: "2026-11-23T20:00:00Z",
+        stance: "Supports",
+        claimType: "Story Leak",
+        credibilityScore: 0.84,
+      },
+    ],
+  },
+  {
+    id: "pred-sandrone-7-4",
+    characterId: "sandrone",
+    fallbackName: "Sandrone",
+    fallbackElement: "Geo",
+    fallbackWeaponType: "Catalyst",
+    estimatedVersion: "7.4",
+    estimatedPhase: 1,
+    bannerType: "CHARACTER_EVENT",
+    isRerun: true,
+    lastUpdated: "2026-11-18T12:00:00Z",
+    evidence: [
+      {
+        id: "ev-san-1",
         source: COMMUNITY_SOURCES.white,
-        url: "https://reddit.com/r/Genshin_Impact_Leaks/comments/raiden_55",
-        publishedAt: "2024-11-01T10:00:00Z", // Stale test case (>60 days)
+        url: "https://reddit.com/r/Genshin_Impact_Leaks/comments/sandrone_74",
+        publishedAt: "2026-09-10T10:00:00Z", // Stale report (>60 days)
         stance: "Supports",
         claimType: "Speculation",
-        credibilityScore: 0.40,
+        credibilityScore: 0.45,
       },
     ],
   },
@@ -191,15 +255,22 @@ const RAW_PREDICTIONS: Omit<BannerPrediction, "characterName" | "rarity" | "elem
 
 export function getBannerPredictions(): BannerPrediction[] {
   return RAW_PREDICTIONS.map((p) => {
-    const canon = CANONICAL_CHARACTERS.find((c) => c.id === p.characterId);
+    const canon = CANONICAL_BY_ID.get(p.characterId);
     const evaluation = evaluateBannerProbability(p.evidence);
 
     return {
-      ...p,
-      characterName: canon?.name ?? (p.characterId === "mavuika" ? "Mavuika" : p.characterId),
-      rarity: canon?.rarity ?? 5,
-      element: canon?.element ?? (p.characterId === "mavuika" ? "Pyro" : "Anemo"),
-      weaponType: canon?.weaponType ?? (p.characterId === "mavuika" ? "Claymore" : "Sword"),
+      id: p.id,
+      characterId: p.characterId,
+      estimatedVersion: p.estimatedVersion,
+      estimatedPhase: p.estimatedPhase,
+      bannerType: p.bannerType,
+      isRerun: p.isRerun,
+      evidence: p.evidence,
+      lastUpdated: p.lastUpdated,
+      characterName: canon?.name ?? p.fallbackName,
+      rarity: canon?.rarity ?? p.fallbackRarity ?? 5,
+      element: canon?.element ?? p.fallbackElement,
+      weaponType: canon?.weaponType ?? p.fallbackWeaponType,
       evaluation,
     };
   });

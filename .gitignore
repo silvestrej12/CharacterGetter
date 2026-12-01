@@ -39,3 +39,13 @@ next-env.d.ts
 # prisma sqlite database
 prisma/*.db
 prisma/*.db-journal
+
+# python cache
+__pycache__/
+*.pyc
+
+# extracted game 3D weapon binaries (keep local; manifest.json stays tracked)
+public/models/weapons/*.glb
+public/models/weapons/*.gltf
+public/models/weapons/*.fbx
+public/models/weapons/*.bin

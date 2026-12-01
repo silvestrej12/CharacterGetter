@@ -1,192 +1,52 @@
+"use client";
+
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/app-shell";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { StatCard } from "@/components/ui/stat-card";
+import { Pagination } from "@/components/ui/pagination";
+import { WeaponCard } from "@/components/ui/weapon-card";
+import { AddWeaponModal } from "@/components/weapons/add-weapon-modal";
+import {
+  WeaponDetailsModal,
+  CharacterSummaryForWeapon,
+} from "@/components/weapons/weapon-details-modal";
 import { weaponCatalogRepo, SharedWeaponSummary } from "@/lib/repositories/WeaponCatalogRepository";
-import { usePlayerWeapons } from "@/lib/hooks/use-local-player";
 import { playerWeaponRepo } from "@/lib/repositories/PlayerWeaponRepository";
-import { WeaponCompatibilityService } from "@/lib/services/WeaponCompatibilityService";
+import { usePlayerCharacters, usePlayerWeapons } from "@/lib/hooks/use-local-player";
+import { LocalWeaponRecord } from "@/lib/db/indexed-db";
+import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
+import { GENSHIN_DB_CHARACTERS } from "@/lib/data/genshin-db-catalog";
 import { getDemoData } from "@/lib/data/demo-provider";
-import { Sword, Search, Plus, Trash2, Star, X, Shield } from "lucide-react";
+import { computeWeaponStatsAtLevel } from "@/lib/utils/progression";
+import { useWeaponModelManifest } from "@/lib/weapons/weapon-3d-manifest";
+import { Box, Plus, Search, Shield, Sparkles, Star, Sword, Trophy } from "lucide-react";
 
 const WEAPON_TYPES = ["All", "Sword", "Claymore", "Polearm", "Bow", "Catalyst"] as const;
-const RARITIES = ["All", "5", "4", "3"] as const;
-const PAGE_SIZE = 12;
+const CONCRETE_WEAPON_TYPES = ["Sword", "Claymore", "Polearm", "Bow", "Catalyst"] as const;
+const RARITIES = [
+  { label: "All", value: "All" },
+  { label: "5-Star", value: "5" },
+  { label: "4-Star", value: "4" },
+  { label: "3-Star", value: "3" },
+] as const;
 
-type OwnedWeapon = ReturnType<typeof usePlayerWeapons>["weapons"][number];
-
-// Shared constants so `?? []` doesn't create a new array every render
-// (a new array each time would defeat React.memo on the cards).
-const NO_COPIES: OwnedWeapon[] = [];
 const EMPTY_CATALOG: SharedWeaponSummary[] = [];
 
-/* ------------------------------------------------------------------ */
-/* Small helper components                                             */
-/* ------------------------------------------------------------------ */
-
-/** Weapon image with a sword-icon fallback if the URL is missing or fails. */
-function WeaponIcon({
-  src,
-  alt,
-  className,
-  iconClassName,
-}: {
-  src?: string | null;
-  alt: string;
-  className: string;
-  iconClassName: string;
-}) {
-  const [failed, setFailed] = React.useState(false);
-  React.useEffect(() => setFailed(false), [src]);
-
-  if (!src || failed) {
-    return (
-      <div className={`${className} bg-muted flex items-center justify-center shrink-0`}>
-        <Sword className={`${iconClassName} text-muted-foreground`} />
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      className={`${className} object-contain bg-muted/60 p-1 shrink-0`}
-      loading="lazy"
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-    />
-  );
+interface OwnedWeaponViewItem {
+  key: string;
+  catalog: SharedWeaponSummary;
+  instance: LocalWeaponRecord;
 }
-
-/** Number input that only writes to the DB on blur / Enter, not on every keystroke. */
-function NumberField({
-  value,
-  min,
-  max,
-  onCommit,
-}: {
-  value: number;
-  min: number;
-  max: number;
-  onCommit: (n: number) => void;
-}) {
-  const [draft, setDraft] = React.useState(String(value));
-  React.useEffect(() => setDraft(String(value)), [value]);
-
-  const commit = () => {
-    const n = Math.min(max, Math.max(min, parseInt(draft, 10) || min));
-    setDraft(String(n));
-    if (n !== value) onCommit(n);
-  };
-
-  return (
-    <Input
-      type="number"
-      min={min}
-      max={max}
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-      }}
-    />
-  );
-}
-
-/** One catalog card. Memoized so typing in search doesn't re-render all of them. */
-const WeaponCard = React.memo(function WeaponCard({
-  weapon: w,
-  copies,
-  onSelect,
-}: {
-  weapon: SharedWeaponSummary;
-  copies: OwnedWeapon[];
-  onSelect: (w: SharedWeaponSummary) => void;
-}) {
-  const equippedCopy = copies.find((c) => c.equippedTo);
-
-  return (
-    <Card
-      onClick={() => onSelect(w)}
-      className="cursor-pointer hover:border-amber-500/50 transition-colors flex flex-col justify-between"
-    >
-      <CardContent className="p-4 space-y-3">
-        <div className="flex items-start gap-3">
-          <WeaponIcon
-            src={w.iconUrl}
-            alt={w.name}
-            className="w-16 h-16 rounded-xl"
-            iconClassName="w-7 h-7"
-          />
-          <div className="min-w-0 flex-1">
-            <h3 className="font-semibold text-base text-foreground leading-snug line-clamp-2">
-              {w.name}
-            </h3>
-            <div className="flex items-center gap-1.5 mt-1 text-xs text-muted-foreground">
-              <span className="text-amber-400 font-medium flex items-center gap-0.5">
-                {w.rarity}
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-              </span>
-              <span>·</span>
-              <span>{w.weaponType}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-xs text-muted-foreground space-y-1 pt-1 border-t border-border/50">
-          <div className="flex justify-between">
-            <span>Base ATK</span>
-            <span className="font-mono text-foreground">{w.baseAtk ?? "—"}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>{w.secondaryStatType || "Secondary"}</span>
-            <span className="font-mono text-foreground">{w.secondaryStatValue || "—"}</span>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between pt-2">
-          {copies.length > 0 ? (
-            <Badge variant="secondary" className="text-xs">
-              Owned ({copies.length}){equippedCopy ? ` · Equipped` : ""}
-            </Badge>
-          ) : (
-            <span className="text-xs text-muted-foreground">Unowned</span>
-          )}
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 text-xs gap-1"
-            onClick={(e) => {
-              e.stopPropagation();
-              playerWeaponRepo.addWeapon({ weaponId: w.id, level: 1, ascension: 0, refinement: 1 });
-            }}
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Add
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-});
-
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
 
 export default function WeaponsPage() {
-  const { weapons: ownedWeapons } = usePlayerWeapons();
+  const { weapons: ownedWeapons, isLoading: loadingOwned } = usePlayerWeapons();
+  const { characters: dexieCharacters } = usePlayerCharacters();
 
-  // Computed once instead of on every render.
-  const characters = React.useMemo(() => getDemoData().characters, []);
-
-  // Cached catalog fetch: revisiting the page is instant.
-  const { data, isLoading: loading } = useQuery({
+  const { data, isLoading: loadingCatalog } = useQuery({
     queryKey: ["weapon-catalog"],
     queryFn: () => weaponCatalogRepo.getWeapons(),
     staleTime: 5 * 60_000,
@@ -194,328 +54,525 @@ export default function WeaponsPage() {
   const catalog = data?.weapons ?? EMPTY_CATALOG;
   const catalogSource = data?.source ?? "builtin";
 
-  const [search, setSearch] = React.useState("");
-  const deferredSearch = React.useDeferredValue(search);
-  const [typeFilter, setTypeFilter] = React.useState<string>("All");
-  const [rarityFilter, setRarityFilter] = React.useState<string>("All");
-  const [ownershipFilter, setOwnershipFilter] = React.useState<"All" | "Owned" | "Unowned">("All");
-  const [sortBy, setSortBy] = React.useState<"rarity" | "name" | "atk">("rarity");
+  // Build unified character roster (demo + Dexie owned characters) for equipment compatibility
+  const characters = React.useMemo<CharacterSummaryForWeapon[]>(() => {
+    const byId = new Map<string, CharacterSummaryForWeapon>();
+    for (const c of getDemoData().characters) {
+      byId.set(c.characterId, {
+        characterId: c.characterId,
+        name: c.name,
+        element: c.element,
+        weaponType: c.weaponType,
+        rarity: c.rarity,
+      });
+    }
+    for (const dc of dexieCharacters) {
+      if (!byId.has(dc.characterId)) {
+        const def =
+          CANONICAL_CHARACTERS.find((c) => c.id === dc.characterId) ??
+          GENSHIN_DB_CHARACTERS.find((c) => c.id === dc.characterId);
+        if (def) {
+          byId.set(dc.characterId, {
+            characterId: def.id,
+            name: def.name,
+            element: def.element,
+            weaponType: def.weaponType,
+            rarity: def.rarity,
+          });
+        }
+      }
+    }
+    return Array.from(byId.values());
+  }, [dexieCharacters]);
 
-  const [selectedWeapon, setSelectedWeapon] = React.useState<SharedWeaponSummary | null>(null);
-  const [page, setPage] = React.useState(0);
+  const charNameById = React.useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of GENSHIN_DB_CHARACTERS) map.set(c.id, c.name);
+    for (const c of CANONICAL_CHARACTERS) map.set(c.id, c.name);
+    for (const c of characters) map.set(c.characterId, c.name);
+    return map;
+  }, [characters]);
 
-  // Filter handlers reset to page 0 directly (no extra effect + re-render).
-  const onSearch = (v: string) => { setSearch(v); setPage(0); };
-  const onType = (v: string) => { setTypeFilter(v); setPage(0); };
-  const onRarity = (v: string) => { setRarityFilter(v); setPage(0); };
-  const onOwnership = (v: "All" | "Owned" | "Unowned") => { setOwnershipFilter(v); setPage(0); };
-  const onSort = (v: "rarity" | "name" | "atk") => { setSortBy(v); setPage(0); };
+  // Filters & Pagination (strictly applied to owned weapon instances)
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const deferredSearch = React.useDeferredValue(searchQuery);
+  const [selectedType, setSelectedType] = React.useState<string>("All");
+  const [selectedRarity, setSelectedRarity] = React.useState<string>("All");
+  const [equippedFilter, setEquippedFilter] = React.useState<"All" | "Equipped" | "Unequipped">("All");
+  const [only3D, setOnly3D] = React.useState(false);
+  const [sortBy, setSortBy] = React.useState<"rarity" | "level" | "atk" | "name">("rarity");
+  const { has3DModel } = useWeaponModelManifest();
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(12);
 
-  const ownedByWeaponId = React.useMemo(() => {
-    const map = new Map<string, OwnedWeapon[]>();
+  // Modal states
+  const [showAddModal, setShowAddModal] = React.useState(false);
+  const [activeModalTarget, setActiveModalTarget] = React.useState<{
+    catalogId: string;
+    instanceId: string;
+    initialEditing?: boolean;
+  } | null>(null);
+
+  const catalogById = React.useMemo(
+    () => new Map(catalog.map((w) => [w.id, w])),
+    [catalog]
+  );
+
+  const ownedCountsByWeaponId = React.useMemo(() => {
+    const map = new Map<string, number>();
     for (const w of ownedWeapons) {
-      const list = map.get(w.weaponId) ?? [];
-      list.push(w);
-      map.set(w.weaponId, list);
+      map.set(w.weaponId, (map.get(w.weaponId) ?? 0) + 1);
     }
     return map;
   }, [ownedWeapons]);
 
-  const filteredCatalog = React.useMemo(() => {
+  // Resolve each owned Dexie weapon instance against its shared catalog definition
+  const ownedItems = React.useMemo<OwnedWeaponViewItem[]>(() => {
+    return ownedWeapons.map((inst) => ({
+      key: inst.id,
+      catalog: catalogById.get(inst.weaponId) ?? {
+        id: inst.weaponId,
+        name: inst.name,
+        weaponType: "Sword",
+        rarity: 4,
+      },
+      instance: inst,
+    }));
+  }, [ownedWeapons, catalogById]);
+
+  // Ownership statistics (reflects actual player ownership)
+  const uniqueOwnedCount = ownedCountsByWeaponId.size;
+  const equippedCount = React.useMemo(
+    () => ownedWeapons.filter((w) => Boolean(w.equippedTo)).length,
+    [ownedWeapons]
+  );
+  const completionPct =
+    catalog.length > 0 ? Math.round((uniqueOwnedCount / catalog.length) * 100) : 0;
+
+  const ownedByRarity = React.useMemo(() => {
+    const counts = { 5: 0, 4: 0, 3: 0 };
+    for (const item of ownedItems) {
+      if (item.catalog.rarity >= 5) counts[5]++;
+      else if (item.catalog.rarity === 4) counts[4]++;
+      else counts[3]++;
+    }
+    return counts;
+  }, [ownedItems]);
+
+  const ownedByType = React.useMemo(() => {
+    const counts: Record<string, number> = {
+      Sword: 0,
+      Claymore: 0,
+      Polearm: 0,
+      Bow: 0,
+      Catalyst: 0,
+    };
+    for (const item of ownedItems) {
+      const t = String(item.catalog.weaponType);
+      if (t in counts) counts[t]++;
+    }
+    return counts;
+  }, [ownedItems]);
+
+  // Filter & sort ONLY owned weapon instances
+  const filteredOwnedItems = React.useMemo(() => {
     const q = deferredSearch.trim().toLowerCase();
-    return catalog
-      .filter((w) => {
-        if (typeFilter !== "All" && w.weaponType !== typeFilter) return false;
-        if (rarityFilter !== "All" && String(w.rarity) !== rarityFilter) return false;
-        const ownedCount = ownedByWeaponId.get(w.id)?.length ?? 0;
-        if (ownershipFilter === "Owned" && ownedCount === 0) return false;
-        if (ownershipFilter === "Unowned" && ownedCount > 0) return false;
-        if (q && !w.name.toLowerCase().includes(q)) return false;
+    return ownedItems
+      .filter((item) => {
+        if (selectedType !== "All" && String(item.catalog.weaponType) !== selectedType) {
+          return false;
+        }
+        if (selectedRarity !== "All" && String(item.catalog.rarity) !== selectedRarity) {
+          return false;
+        }
+        if (equippedFilter === "Equipped" && !item.instance.equippedTo) return false;
+        if (equippedFilter === "Unequipped" && item.instance.equippedTo) return false;
+        if (only3D && !has3DModel(item.catalog.id, item.catalog.name)) return false;
+        if (q) {
+          const matchesName = item.catalog.name.toLowerCase().includes(q);
+          const matchesSub = (item.catalog.secondaryStatType ?? "").toLowerCase().includes(q);
+          const matchesHolder =
+            item.instance.equippedTo &&
+            (charNameById.get(item.instance.equippedTo) ?? item.instance.equippedTo)
+              .toLowerCase()
+              .includes(q);
+          if (!matchesName && !matchesSub && !matchesHolder) return false;
+        }
         return true;
       })
       .sort((a, b) => {
-        if (sortBy === "rarity") return b.rarity - a.rarity || a.name.localeCompare(b.name);
-        if (sortBy === "atk") return (b.baseAtk ?? 0) - (a.baseAtk ?? 0);
-        return a.name.localeCompare(b.name);
+        if (sortBy === "level") {
+          if (b.instance.level !== a.instance.level) return b.instance.level - a.instance.level;
+        }
+        if (sortBy === "atk") {
+          const atkA = computeWeaponStatsAtLevel(a.catalog, a.instance.level, a.instance.ascension).baseAtk ?? 0;
+          const atkB = computeWeaponStatsAtLevel(b.catalog, b.instance.level, b.instance.ascension).baseAtk ?? 0;
+          if (atkB !== atkA) return atkB - atkA;
+        }
+        if (sortBy === "rarity") {
+          if (b.catalog.rarity !== a.catalog.rarity) {
+            return b.catalog.rarity - a.catalog.rarity;
+          }
+        }
+        const nameCmp = a.catalog.name.localeCompare(b.catalog.name);
+        if (nameCmp !== 0) return nameCmp;
+        return b.instance.level - a.instance.level || b.instance.refinement - a.instance.refinement;
       });
-  }, [catalog, typeFilter, rarityFilter, ownershipFilter, deferredSearch, sortBy, ownedByWeaponId]);
+  }, [
+    ownedItems,
+    selectedType,
+    selectedRarity,
+    equippedFilter,
+    only3D,
+    has3DModel,
+    deferredSearch,
+    sortBy,
+    charNameById,
+  ]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredCatalog.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages - 1);
-  const pagedCatalog = filteredCatalog.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(filteredOwnedItems.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedItems = filteredOwnedItems.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  const selectedOwnedCopies = selectedWeapon
-    ? ownedByWeaponId.get(selectedWeapon.id) ?? NO_COPIES
-    : NO_COPIES;
+  const resetToFirstPage = () => setPage(1);
 
-  // Same for every copy of the selected weapon, so compute once.
-  const compatibleChars = React.useMemo(
-    () =>
-      selectedWeapon
-        ? characters.filter((c) =>
-          WeaponCompatibilityService.isCompatible(c.weaponType, String(selectedWeapon.weaponType))
-        )
-        : [],
-    [characters, selectedWeapon]
-  );
+  const activeModalInstance = activeModalTarget
+    ? ownedWeapons.find((w) => w.id === activeModalTarget.instanceId) ?? null
+    : null;
+  const activeModalCatalog = activeModalTarget
+    ? catalogById.get(activeModalTarget.catalogId) ??
+      (activeModalInstance
+        ? {
+            id: activeModalInstance.weaponId,
+            name: activeModalInstance.name,
+            weaponType: "Sword",
+            rarity: 4,
+          }
+        : null)
+    : null;
+
+  async function handleAddFromModal(weapon: SharedWeaponSummary) {
+    await playerWeaponRepo.addWeapon({
+      weaponId: weapon.id,
+      name: weapon.name,
+      level: 1,
+      ascension: 0,
+      refinement: 1,
+    });
+    setShowAddModal(false);
+  }
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border/60">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2.5">
-              <Sword className="w-7 h-7 text-amber-400" />
-              Weapons
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {catalog.length} catalog weapons · {ownedWeapons.length} owned instances in local Dexie inventory
-            </p>
-          </div>
-          <Badge variant="outline" className="self-start sm:self-auto text-xs px-3 py-1">
-            {catalogSource === "firestore"
-              ? "Firestore Live"
-              : catalogSource === "cache"
-                ? "Offline Cache"
-                : "Built-in Fallback"}
-          </Badge>
+      {/* Header (mirrors CharactersPage — owned collection count + Add Weapon CTA) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5 flex-wrap">
+            Weapons Arsenal
+            <span className="text-base font-normal text-muted-foreground font-serif italic">
+              ({ownedWeapons.length} Owned)
+            </span>
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Manage your owned weapon instances, upgrade progression, and equip weapons to compatible characters.
+          </p>
         </div>
-
-        {/* Search & Filters */}
-        <Card className="p-4 space-y-3">
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => onSearch(e.target.value)}
-                placeholder="Search weapons by name..."
-                className="pl-9"
-              />
-            </div>
-            <select
-              value={ownershipFilter}
-              onChange={(e) => onOwnership(e.target.value as "All" | "Owned" | "Unowned")}
-              className="h-9 rounded-md border border-input dark:border-[#D7B66D]/25 bg-background dark:bg-[#101B35]/80 dark:text-[#EAEAF0] px-3 text-sm"
-            >
-              <option value="All">All Ownership</option>
-              <option value="Owned">Owned Only</option>
-              <option value="Unowned">Unowned Only</option>
-            </select>
-            <select
-              value={sortBy}
-              onChange={(e) => onSort(e.target.value as "rarity" | "name" | "atk")}
-              className="h-9 rounded-md border border-input dark:border-[#D7B66D]/25 bg-background dark:bg-[#101B35]/80 dark:text-[#EAEAF0] px-3 text-sm"
-            >
-              <option value="rarity">Sort: Rarity</option>
-              <option value="name">Sort: Name</option>
-              <option value="atk">Sort: Base ATK</option>
-            </select>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
-              {WEAPON_TYPES.map((t) => (
-                <Button
-                  key={t}
-                  size="sm"
-                  variant={typeFilter === t ? "default" : "outline"}
-                  onClick={() => onType(t)}
-                >
-                  {t}
-                </Button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {RARITIES.map((r) => (
-                <Button
-                  key={r}
-                  size="sm"
-                  variant={rarityFilter === r ? "default" : "outline"}
-                  onClick={() => onRarity(r)}
-                >
-                  {r === "All" ? "All ★" : `${r}★`}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </Card>
-
-        {/* Weapon Collection Grid */}
-        {loading ? (
-          <div className="py-16 text-center text-sm text-muted-foreground">
-            Loading shared weapon catalog...
-          </div>
-        ) : filteredCatalog.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center text-sm text-muted-foreground">
-              No weapons match your current filters.
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {pagedCatalog.map((w) => (
-                <WeaponCard
-                  key={w.id}
-                  weapon={w}
-                  copies={ownedByWeaponId.get(w.id) ?? NO_COPIES}
-                  onSelect={setSelectedWeapon}
-                />
-              ))}
-            </div>
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between gap-3 pt-2 text-xs text-muted-foreground">
-                <span>
-                  {safePage * PAGE_SIZE + 1}–{Math.min((safePage + 1) * PAGE_SIZE, filteredCatalog.length)} of{" "}
-                  {filteredCatalog.length}
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
-                    Prev
-                  </Button>
-                  <span>
-                    Page {safePage + 1} / {totalPages}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={safePage >= totalPages - 1}
-                    onClick={() => setPage(safePage + 1)}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
+        <Button onClick={() => setShowAddModal(true)} className="gap-1.5 shrink-0">
+          <Plus className="w-4 h-4" />
+          Add Weapon
+        </Button>
       </div>
 
-      {/* Weapon Detail & Owned Copies Modal */}
-      {selectedWeapon && (
-        <div
-          className="fixed inset-0 lg:left-64 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-          onClick={() => setSelectedWeapon(null)}
-        >
-          <div
-            className="genshin-modal w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+      {/* Ownership Statistics */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <StatCard
+          label="Owned Instances"
+          value={ownedWeapons.length}
+          subValue={`${uniqueOwnedCount} unique`}
+          icon={Sword}
+          highlight="gold"
+        />
+        <StatCard
+          label="By Rarity"
+          value={`${ownedByRarity[5]} · ${ownedByRarity[4]} · ${ownedByRarity[3]}`}
+          subValue="5★ / 4★ / 3★"
+          icon={Star}
+        />
+        <StatCard
+          label="Catalog Progress"
+          value={`${completionPct}%`}
+          subValue={`${uniqueOwnedCount}/${catalog.length}`}
+          icon={Trophy}
+        />
+        <StatCard
+          label="Equipped"
+          value={equippedCount}
+          subValue={`${Math.max(0, ownedWeapons.length - equippedCount)} idle`}
+          icon={Shield}
+        />
+      </div>
+
+      {/* Owned Counts by Weapon Type */}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-muted-foreground font-medium flex items-center gap-1 mr-1">
+          <Sparkles className="w-3.5 h-3.5 text-gold-500" />
+          Owned by Type:
+        </span>
+        {CONCRETE_WEAPON_TYPES.map((type) => (
+          <Badge
+            key={type}
+            variant={selectedType === type ? "gold" : "outline"}
+            className="cursor-pointer font-mono text-[11px]"
+            onClick={() => {
+              setSelectedType(selectedType === type ? "All" : type);
+              resetToFirstPage();
+            }}
           >
-            <div className="p-5 border-b border-border flex items-start justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <WeaponIcon
-                  src={selectedWeapon.iconUrl}
-                  alt={selectedWeapon.name}
-                  className="w-20 h-20 rounded-xl"
-                  iconClassName="w-8 h-8"
-                />
-                <div>
-                  <h2 className="text-xl font-bold text-foreground">{selectedWeapon.name}</h2>
-                  <p className="text-sm text-muted-foreground mt-0.5">
-                    {selectedWeapon.rarity}★ {selectedWeapon.weaponType} ·{" "}
-                    {selectedWeapon.secondaryStatType || "No secondary stat"}
-                  </p>
-                  {selectedWeapon.gameVersion && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Version {selectedWeapon.gameVersion} · {selectedWeapon.source}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <Button size="icon" variant="ghost" onClick={() => setSelectedWeapon(null)}>
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
+            {type}: {ownedByType[type]}
+          </Badge>
+        ))}
+      </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold">Your Owned Copies ({selectedOwnedCopies.length})</h3>
-                <Button
-                  size="sm"
-                  onClick={() =>
-                    playerWeaponRepo.addWeapon({
-                      weaponId: selectedWeapon.id,
-                      level: 1,
-                      ascension: 0,
-                      refinement: 1,
-                    })
-                  }
-                  className="gap-1.5"
+      {/* Filter and Search Bar (applied to owned weapons only) */}
+      <div className="flex flex-col gap-3 p-3 sm:p-4 rounded-xl bg-card border border-border/70 shadow-sm min-w-0">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          {/* Search */}
+          <div className="relative flex-1 w-full md:max-w-sm">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search owned weapons or holder..."
+              className="pl-9 text-xs w-full"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                resetToFirstPage();
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Equipment Filter */}
+            <div className="flex items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
+              {(["All", "Equipped", "Unequipped"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => {
+                    setEquippedFilter(status);
+                    resetToFirstPage();
+                  }}
+                  className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors ${
+                    equippedFilter === status
+                      ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
                 >
-                  <Plus className="w-4 h-4" />
-                  Add Copy to Inventory
-                </Button>
-              </div>
-
-              {selectedOwnedCopies.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4">
-                  You do not own any copies of {selectedWeapon.name} yet.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {selectedOwnedCopies.map((copy, idx) => (
-                    <Card key={copy.id} className="p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium text-sm">Copy #{idx + 1}</span>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7 text-destructive"
-                          onClick={() => playerWeaponRepo.deleteWeapon(copy.id)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                        <div>
-                          <label className="text-xs text-muted-foreground block mb-1">Level (1–90)</label>
-                          <NumberField
-                            value={copy.level}
-                            min={1}
-                            max={90}
-                            onCommit={(level) => playerWeaponRepo.updateWeapon(copy.id, { level })}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs text-muted-foreground block mb-1">Refinement (1–5)</label>
-                          <NumberField
-                            value={copy.refinement}
-                            min={1}
-                            max={5}
-                            onCommit={(refinement) => playerWeaponRepo.updateWeapon(copy.id, { refinement })}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
-                            <Shield className="w-3 h-3" /> Equipped By
-                          </label>
-                          <select
-                            value={copy.equippedTo ?? ""}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              if (!val) playerWeaponRepo.unequipWeapon(copy.id);
-                              else playerWeaponRepo.equipWeapon(copy.id, val);
-                            }}
-                            className="w-full h-9 rounded-md border border-input bg-background px-2 text-sm"
-                          >
-                            <option value="">Unequipped</option>
-                            {compatibleChars.map((c) => (
-                              <option key={c.id ?? c.name} value={c.id ?? c.name.toLowerCase()}>
-                                {c.name}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              )}
+                  {status}
+                </button>
+              ))}
             </div>
+
+            {/* 3D Model Available Toggle */}
+            <button
+              type="button"
+              aria-pressed={only3D}
+              onClick={() => {
+                setOnly3D((v) => !v);
+                resetToFirstPage();
+              }}
+              className={`inline-flex items-center gap-1.5 h-8 px-2.5 text-[11px] sm:text-xs font-medium rounded-lg border transition-colors ${
+                only3D
+                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 font-semibold"
+                  : "border-border/80 bg-muted/30 text-muted-foreground hover:text-foreground"
+              }`}
+              title="Show only weapons with a 3D model available"
+            >
+              <Box className="w-3.5 h-3.5" />
+              3D Only
+            </button>
+
+            {/* Sort Selector */}
+            <select
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as "rarity" | "level" | "atk" | "name");
+                resetToFirstPage();
+              }}
+              aria-label="Sort owned weapons"
+              className="h-8 rounded-lg border border-border/80 bg-muted/30 dark:bg-[#101B35]/80 dark:text-[#EAEAF0] px-2.5 text-xs font-medium"
+            >
+              <option value="rarity">Sort: Rarity</option>
+              <option value="level">Sort: Level</option>
+              <option value="atk">Sort: Base ATK</option>
+              <option value="name">Sort: Name</option>
+            </select>
           </div>
         </div>
+
+        {/* Weapon Type & Rarity Toggles */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
+            {WEAPON_TYPES.map((w) => (
+              <button
+                key={w}
+                type="button"
+                onClick={() => {
+                  setSelectedType(w);
+                  resetToFirstPage();
+                }}
+                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors ${
+                  selectedType === w
+                    ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {w}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
+            {RARITIES.map((r) => (
+              <button
+                key={r.value}
+                type="button"
+                onClick={() => {
+                  setSelectedRarity(r.value);
+                  resetToFirstPage();
+                }}
+                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-colors ${
+                  selectedRarity === r.value
+                    ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Owned Weapons Grid */}
+      {loadingOwned || (loadingCatalog && ownedWeapons.length > 0) ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-44 rounded-xl border border-border/60 bg-card/50 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : ownedWeapons.length === 0 ? (
+        <div className="text-center py-14 px-4 border border-dashed border-border rounded-xl space-y-3">
+          <div className="mx-auto w-12 h-12 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-500">
+            <Sword className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-foreground">
+              No weapons in your collection yet
+            </p>
+            <p className="text-xs text-muted-foreground max-w-md mx-auto">
+              Browse the complete shared weapon catalog ({catalog.length} weapons) to add your owned weapons and track their levels, refinements, and character equipment.
+            </p>
+          </div>
+          <Button onClick={() => setShowAddModal(true)} size="sm" className="gap-1.5">
+            <Plus className="w-4 h-4" />
+            Add Weapon from Catalog
+          </Button>
+        </div>
+      ) : filteredOwnedItems.length === 0 ? (
+        <div className="text-center py-12 border border-dashed border-border rounded-xl">
+          <p className="text-sm text-muted-foreground">
+            No owned weapons match your search filter.
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-2 text-xs text-gold-500"
+            onClick={() => {
+              setSelectedType("All");
+              setSelectedRarity("All");
+              setEquippedFilter("All");
+              setSearchQuery("");
+              resetToFirstPage();
+            }}
+          >
+            Clear Filters
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
+            {pagedItems.map((item) => {
+              const stats = computeWeaponStatsAtLevel(
+                item.catalog,
+                item.instance.level,
+                item.instance.ascension
+              );
+              const holderName = item.instance.equippedTo
+                ? charNameById.get(item.instance.equippedTo) ?? item.instance.equippedTo
+                : null;
+
+              return (
+                <WeaponCard
+                  key={item.key}
+                  name={item.catalog.name}
+                  weaponType={String(item.catalog.weaponType)}
+                  rarity={item.catalog.rarity}
+                  iconUrl={item.catalog.iconUrl}
+                  secondaryStatType={item.catalog.secondaryStatType}
+                  secondaryStatValue={stats.secondaryStatValue}
+                  baseAtk={stats.baseAtk}
+                  isOwned
+                  level={item.instance.level}
+                  ascension={item.instance.ascension}
+                  refinement={item.instance.refinement}
+                  equippedCharacterName={holderName}
+                  onClick={() =>
+                    setActiveModalTarget({
+                      catalogId: item.catalog.id,
+                      instanceId: item.instance.id,
+                      initialEditing: false,
+                    })
+                  }
+                />
+              );
+            })}
+          </div>
+
+          <Pagination
+            page={safePage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            totalItems={filteredOwnedItems.length}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        </>
+      )}
+
+      {/* Add Weapon Modal (Complete Global Shared Catalog) */}
+      <AddWeaponModal
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        catalog={catalog}
+        catalogSource={catalogSource}
+        ownedCountsByWeaponId={ownedCountsByWeaponId}
+        onAddWeapon={handleAddFromModal}
+      />
+
+      {/* Owned Weapon Instance Details Modal */}
+      {activeModalCatalog && activeModalInstance && (
+        <WeaponDetailsModal
+          open={Boolean(activeModalTarget)}
+          onClose={() => setActiveModalTarget(null)}
+          catalogWeapon={activeModalCatalog}
+          ownedInstance={activeModalInstance}
+          allOwnedWeapons={ownedWeapons}
+          characters={characters}
+          initialEditing={activeModalTarget?.initialEditing}
+        />
       )}
     </AppShell>
   );

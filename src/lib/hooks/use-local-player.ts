@@ -1,7 +1,9 @@
 import * as React from "react";
+import Dexie from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
-import { localDb } from "@/lib/db/indexed-db";
+import { localDb, LocalWishHistoryRecord } from "@/lib/db/indexed-db";
 import { localPlayerRepo, DEFAULT_PROFILE_ID } from "@/lib/repositories/LocalPlayerRepository";
+import { WISH_PLANNER_META_KEY, WishPlannerMeta } from "@/lib/repositories/WishPlannerRepository";
 
 /**
  * Initializes Dexie on mount (once) and returns reactive player profile.
@@ -61,6 +63,70 @@ export function useBannerTracking() {
     banners: banners ?? [],
     isLoading: banners === undefined,
     saveBannerTracking: localPlayerRepo.saveBannerTracking.bind(localPlayerRepo),
+  };
+}
+
+/**
+ * Reactive wish planner target metadata (selected target character, desired constellation, notes).
+ */
+export function useWishPlannerMeta() {
+  React.useEffect(() => {
+    localPlayerRepo.initialize().catch(console.error);
+  }, []);
+
+  const setting = useLiveQuery(
+    () => (localDb ? localDb.settings.get(WISH_PLANNER_META_KEY) : undefined),
+    []
+  );
+
+  const meta = (setting?.value as WishPlannerMeta | undefined) ?? null;
+
+  return {
+    meta,
+    isLoading: setting === undefined,
+  };
+}
+
+/**
+ * Reactive local wish history records from Dexie (newest first).
+ * Uses the V3 `[bannerType+timestamp]` compound index when filtered by banner type
+ * so tab switches stay instant even with thousands of logged wishes.
+ */
+export function useWishHistory(
+  bannerFilter: "ALL" | LocalWishHistoryRecord["bannerType"] = "ALL"
+) {
+  React.useEffect(() => {
+    localPlayerRepo.initialize().catch(console.error);
+  }, []);
+
+  const records = useLiveQuery(async () => {
+    if (!localDb) return [];
+    let rows: LocalWishHistoryRecord[];
+    if (bannerFilter === "ALL") {
+      rows = await localDb.wishHistory.orderBy("timestamp").reverse().toArray();
+    } else {
+      rows = await localDb.wishHistory
+        .where("[bannerType+timestamp]")
+        .between([bannerFilter, Dexie.minKey], [bannerFilter, Dexie.maxKey])
+        .reverse()
+        .toArray();
+    }
+    return rows.sort((a, b) => {
+      const dateCmp = (b.timestamp || "").localeCompare(a.timestamp || "");
+      if (dateCmp !== 0) return dateCmp;
+      return (b.id ?? 0) - (a.id ?? 0);
+    });
+  }, [bannerFilter]);
+
+  const totalCount = useLiveQuery(
+    () => (localDb ? localDb.wishHistory.count() : 0),
+    []
+  );
+
+  return {
+    records: records ?? [],
+    totalCount: totalCount ?? 0,
+    isLoading: records === undefined,
   };
 }
 

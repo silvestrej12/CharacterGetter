@@ -1,0 +1,32 @@
+name: Update Banner Radar Feed
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # Runs daily at 01:00 UTC (zero AI, stdlib Python only)
+  workflow_dispatch:    # Allows manual triggering
+
+permissions:
+  contents: write
+
+jobs:
+  sync-radar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run zero-AI Banner Radar sync
+        run: python scripts/sync_banner_radar.py
+
+      - name: Commit and push updated radar feed
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add public/data/banner-radar.json
+          git diff --staged --quiet || (git commit -m "chore: update automated banner radar feed" && git push)

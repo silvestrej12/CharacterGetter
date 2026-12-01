@@ -1,5 +1,6 @@
-import { localDb } from "@/lib/db/indexed-db";
+import { localDb, LocalWishHistoryRecord } from "@/lib/db/indexed-db";
 import { localPlayerRepo, DEFAULT_PROFILE_ID } from "@/lib/repositories/LocalPlayerRepository";
+import { DEMO_WISH_HISTORY } from "@/lib/radar/pull-history-data";
 
 export interface WishPlannerState {
   primogems: number;
@@ -17,7 +18,14 @@ export interface WishPlannerState {
   lastSavedAt?: string;
 }
 
-const WISH_PLANNER_META_KEY = "wish_planner_meta";
+export interface WishPlannerMeta {
+  targetCharacterId: string;
+  desiredConstellation: number;
+  notes?: string;
+  lastSavedAt?: string;
+}
+
+export const WISH_PLANNER_META_KEY = "wish_planner_meta";
 
 export class WishPlannerRepository {
   async saveAll(state: WishPlannerState): Promise<string> {
@@ -112,6 +120,45 @@ export class WishPlannerRepository {
   }
 
   /**
+   * Persists target character and desired constellation immediately so Dashboard
+   * and Pull Planner stay reactively synchronized without overwriting other vault data.
+   */
+  async saveTargetSelection(
+    targetCharacterId: string,
+    desiredConstellation: number
+  ): Promise<string> {
+    await localPlayerRepo.initialize();
+    const safeConstellation = Math.max(0, Math.min(6, Math.floor(Number(desiredConstellation) || 0)));
+    const now = new Date().toISOString();
+
+    await localDb.transaction("rw", [localDb.bannerTracking, localDb.settings], async () => {
+      const existingBanner = await localDb.bannerTracking.get("CHARACTER_EVENT");
+      await localDb.bannerTracking.put({
+        bannerType: "CHARACTER_EVENT",
+        currentPity: existingBanner?.currentPity ?? 0,
+        isGuaranteed: existingBanner?.isGuaranteed ?? false,
+        targetCharacterId,
+        updatedAt: now,
+      });
+
+      const existingSetting = await localDb.settings.get(WISH_PLANNER_META_KEY);
+      const prevMeta = (existingSetting?.value as Partial<WishPlannerMeta> | undefined) ?? {};
+      await localDb.settings.put({
+        key: WISH_PLANNER_META_KEY,
+        value: {
+          ...prevMeta,
+          targetCharacterId,
+          desiredConstellation: safeConstellation,
+          lastSavedAt: now,
+        },
+        updatedAt: now,
+      });
+    });
+
+    return now;
+  }
+
+  /**
    * Resets ONLY wish planner pity/targets/notes. Never touches Primogems, Fates, or Mora.
    */
   async resetWishPlannerOnly(): Promise<void> {
@@ -159,6 +206,118 @@ export class WishPlannerRepository {
         all.map((r) => ({ ...r, quantity: 0, updatedAt: now }))
       );
     });
+  }
+
+  /**
+   * Adds a player-logged wish entry to the canonical local wishHistory table.
+   */
+  async addWishRecord(record: Omit<LocalWishHistoryRecord, "id">): Promise<number> {
+    await localPlayerRepo.initialize();
+    const itemName = record.itemName.trim();
+    if (!itemName) {
+      throw new Error("Item name is required.");
+    }
+    const maxPity = record.bannerType === "WEAPON_EVENT" ? 80 : 90;
+    const pityAtPull = Math.max(1, Math.min(maxPity, Math.floor(Number(record.pityAtPull) || 1)));
+    const rarity: 3 | 4 | 5 = record.rarity === 5 ? 5 : record.rarity === 4 ? 4 : 3;
+
+    return localDb.wishHistory.add({
+      bannerType: record.bannerType,
+      itemName,
+      itemType: record.itemType,
+      characterId: record.characterId,
+      rarity,
+      pityAtPull,
+      isFeatured: record.isFeatured,
+      resultType: record.resultType,
+      timestamp: record.timestamp || new Date().toISOString().slice(0, 10),
+    });
+  }
+
+  /**
+   * Bulk-inserts imported wish records (UIGF / Paimon.moe / CSV / Backup JSON)
+   * inside a single Dexie transaction, deduplicating against existing entries.
+   */
+  async bulkAddWishRecords(records: Array<Omit<LocalWishHistoryRecord, "id">>): Promise<{
+    added: number;
+    skipped: number;
+  }> {
+    await localPlayerRepo.initialize();
+    const existing = await localDb.wishHistory.toArray();
+    const existingKeys = new Set(
+      existing.map((r) => `${r.bannerType}|${r.itemName.toLowerCase()}|${r.timestamp}|${r.pityAtPull}|${r.rarity}`)
+    );
+
+    const toInsert: Array<Omit<LocalWishHistoryRecord, "id">> = [];
+    let skipped = 0;
+
+    for (const rec of records) {
+      const itemName = (rec.itemName || "").trim();
+      if (!itemName) {
+        skipped++;
+        continue;
+      }
+      const maxPity = rec.bannerType === "WEAPON_EVENT" ? 80 : 90;
+      const pityAtPull = Math.max(1, Math.min(maxPity, Math.floor(Number(rec.pityAtPull) || 1)));
+      const rarity: 3 | 4 | 5 = rec.rarity === 5 ? 5 : rec.rarity === 4 ? 4 : 3;
+      const timestamp = rec.timestamp || new Date().toISOString().slice(0, 10);
+      const key = `${rec.bannerType}|${itemName.toLowerCase()}|${timestamp}|${pityAtPull}|${rarity}`;
+
+      if (existingKeys.has(key)) {
+        skipped++;
+        continue;
+      }
+      existingKeys.add(key);
+      toInsert.push({
+        bannerType: rec.bannerType,
+        itemName,
+        itemType: rec.itemType,
+        characterId: rec.characterId,
+        rarity,
+        pityAtPull,
+        isFeatured: rec.isFeatured,
+        resultType: rec.resultType,
+        timestamp,
+      });
+    }
+
+    if (toInsert.length > 0) {
+      await localDb.wishHistory.bulkAdd(toInsert);
+    }
+
+    return { added: toInsert.length, skipped };
+  }
+
+  /**
+   * Deletes a single local wish record by its auto-increment ID.
+   */
+  async deleteWishRecord(id: number): Promise<void> {
+    await localPlayerRepo.initialize();
+    await localDb.wishHistory.delete(id);
+  }
+
+  /**
+   * Clears all local wish history entries (does not touch resources or pity counters).
+   */
+  async clearWishHistory(): Promise<void> {
+    await localPlayerRepo.initialize();
+    await localDb.wishHistory.clear();
+  }
+
+  /**
+   * Optional helper to seed sample wish records into local wishHistory when user requests it.
+   */
+  async importSampleWishHistory(): Promise<void> {
+    await localPlayerRepo.initialize();
+    const records: Omit<LocalWishHistoryRecord, "id">[] = DEMO_WISH_HISTORY.map((item) => ({
+      bannerType: item.bannerType,
+      itemName: item.name,
+      rarity: item.rarity,
+      pityAtPull: item.pityCount,
+      isFeatured: item.won5050,
+      timestamp: item.date,
+    }));
+    await localDb.wishHistory.bulkAdd(records);
   }
 }
 

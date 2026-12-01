@@ -1,18 +1,24 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ElementIcon } from "@/components/ui/element-icon";
+import { PrimogemIcon, IntertwinedFateIcon } from "@/components/ui/primogem-icon";
 import { ChatEmojiImg } from "@/components/theme/chat-emoji-context";
 import { getDemoData } from "@/lib/data/demo-provider";
 import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
+import { GENSHIN_DB_CHARACTERS } from "@/lib/data/genshin-db-catalog";
+import { characterCatalogRepo } from "@/lib/repositories/CharacterCatalogRepository";
 import {
   usePlayerProfile,
   useBannerTracking,
   usePlayerCharacters,
   usePlayerWeapons,
+  useWishPlannerMeta,
 } from "@/lib/hooks/use-local-player";
+import { resolveTargetCharacter } from "@/lib/utils/target-character";
 import { CalculationService } from "@/lib/services/calculation-service";
 import { CalculationDetailsTrigger } from "@/components/ui/calculation-details";
 import {
@@ -38,33 +44,59 @@ export default function DashboardPage() {
   const { banners } = useBannerTracking();
   const { characters: localCharacters } = usePlayerCharacters();
   const { weapons: localWeapons } = usePlayerWeapons();
+  const { meta: wishPlannerMeta } = useWishPlannerMeta();
+  const [targetPortraitError, setTargetPortraitError] = React.useState(false);
+
+  const { data: charCatalogData } = useQuery({
+    queryKey: ["character-catalog"],
+    queryFn: () => characterCatalogRepo.getCharacters(),
+    staleTime: 5 * 60_000,
+  });
+
+  const catalogById = React.useMemo(() => {
+    const map = new Map<string, (typeof CANONICAL_CHARACTERS)[number]>();
+    for (const c of GENSHIN_DB_CHARACTERS) map.set(c.id.toLowerCase(), c);
+    for (const c of CANONICAL_CHARACTERS) map.set(c.id.toLowerCase(), c);
+    for (const c of charCatalogData?.characters ?? []) map.set(c.id.toLowerCase(), c);
+    return map;
+  }, [charCatalogData]);
 
   const profile = localProfile ?? demo.profile;
 
   const characters = React.useMemo(() => {
     if (localCharacters.length > 0) {
       return localCharacters.map((c) => {
-        const def = CANONICAL_CHARACTERS.find((d) => d.id === c.characterId);
+        const def = catalogById.get(c.characterId.toLowerCase());
         return {
           characterId: c.characterId,
           name: def?.name ?? c.characterId,
           title: def?.title ?? "",
-          element: def?.element ?? "Anemo",
+          element: def?.element ?? "None",
           weaponType: def?.weaponType ?? "Sword",
           rarity: def?.rarity ?? 5,
           level: c.level,
           ascension: c.ascension,
           constellation: c.constellation,
           friendshipLevel: c.friendshipLevel,
+          updatedAt: c.updatedAt,
         };
       });
     }
     return demo.characters;
-  }, [localCharacters, demo.characters]);
+  }, [localCharacters, catalogById, demo.characters]);
 
-  const characterEventPity =
-    banners.find((b) => b.bannerType === "CHARACTER_EVENT") ?? demo.characterEventPity;
-  const nextTarget = demo.nextTarget;
+  const characterEventPity = banners.find((b) => b.bannerType === "CHARACTER_EVENT");
+  const savedTargetId =
+    wishPlannerMeta?.targetCharacterId || characterEventPity?.targetCharacterId || "";
+  const targetCharacter = React.useMemo(
+    () => resolveTargetCharacter(savedTargetId),
+    [savedTargetId]
+  );
+  const targetConstellation = wishPlannerMeta?.desiredConstellation ?? 0;
+
+  React.useEffect(() => {
+    setTargetPortraitError(false);
+  }, [targetCharacter?.characterId]);
 
   // Centralized calculations with authoritative sources and evidence
   const wishCalc = React.useMemo(
@@ -87,6 +119,18 @@ export default function DashboardPage() {
   const rosterStats = rosterCalc.value;
   const pityPct = pityPercentage(currentPity, 90);
   const targetWishes = wishesToTarget(currentPity, isGuaranteed, 90);
+  const ownedTargetChar = targetCharacter
+    ? localCharacters.find((c) => c.characterId === targetCharacter.characterId)
+    : undefined;
+  const targetCopiesNeeded = targetCharacter
+    ? ownedTargetChar
+      ? Math.max(0, targetConstellation - ownedTargetChar.constellation)
+      : targetConstellation + 1
+    : 1;
+  const guaranteedBudgetForConstellation =
+    targetCopiesNeeded === 0
+      ? 0
+      : targetWishes.wishesToGuaranteedTarget + (targetCopiesNeeded - 1) * 180;
 
   const level90Count = React.useMemo(
     () => characters.filter((c) => c.level === 90).length,
@@ -161,13 +205,15 @@ export default function DashboardPage() {
               )}
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-muted-foreground">
-                <span>
+                <span className="inline-flex items-center gap-1">
+                  <PrimogemIcon className="w-4 h-4 shrink-0" />
                   <strong className="text-[#F2D38A] font-mono">
                     {profile.primogems.toLocaleString()}
                   </strong>{" "}
                   Primogems
                 </span>
-                <span>
+                <span className="inline-flex items-center gap-1">
+                  <IntertwinedFateIcon className="w-4 h-4 shrink-0" />
                   <strong className="text-foreground font-mono">
                     {profile.intertwinedFates}
                   </strong>{" "}
@@ -210,71 +256,71 @@ export default function DashboardPage() {
         </div>
       </section>
 
-        {/* Row 1: 4 Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-          {/* Card 1: Available Wishes */}
-          <div className="genshin-card filigree-corners p-3.5 sm:p-4 flex items-start justify-between min-w-0">
-            <div className="space-y-1 min-w-0 flex-1 mr-2">
-              <div className="flex items-center justify-between gap-1">
-                <p className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/80 truncate">Available Wishes</p>
-                <CalculationDetailsTrigger meta={wishCalc.meta} explanation={wishCalc.explanation} triggerLabel="Method" />
-              </div>
-              <div className="flex items-baseline gap-1.5 flex-wrap">
-                <span className="text-xl sm:text-2xl font-black font-mono text-foreground leading-none">{totalWishes}</span>
-                <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">({wishesFromPrimos} Primos + {profile.intertwinedFates} Fates)</span>
-              </div>
-              <p className="text-[11px] text-emerald-400 font-medium pt-0.5">Ready to pull</p>
+      {/* Row 1: 4 Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+        {/* Card 1: Available Wishes */}
+        <div className="genshin-card filigree-corners p-3.5 sm:p-4 flex items-start justify-between min-w-0">
+          <div className="space-y-1 min-w-0 flex-1 mr-2">
+            <div className="flex items-center justify-between gap-1">
+              <p className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/80 truncate">Available Wishes</p>
+              <CalculationDetailsTrigger meta={wishCalc.meta} explanation={wishCalc.explanation} triggerLabel="Method" />
             </div>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm shrink-0">
-              <Sparkles className="w-4 h-4 fill-current" />
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-xl sm:text-2xl font-black font-mono text-foreground leading-none">{totalWishes}</span>
+              <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">({wishesFromPrimos} Primos + {profile.intertwinedFates} Intertwined Fates)</span>
             </div>
+            <p className="text-[11px] text-emerald-400 font-medium pt-0.5">Ready to pull</p>
           </div>
-
-          {/* Card 2: Primogem Balance */}
-          <div className="genshin-card filigree-corners p-3.5 sm:p-4 flex items-start justify-between min-w-0">
-            <div className="space-y-1 min-w-0 flex-1 mr-2">
-              <p className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/80 truncate">Primogem Balance</p>
-              <div className="flex items-baseline gap-1.5 flex-wrap">
-                <span className="text-xl sm:text-2xl font-black font-mono text-foreground leading-none">{profile.primogems.toLocaleString()}</span>
-                <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">(+{wishesFromPrimos} Wishes)</span>
-              </div>
-              <p className="text-[11px] text-amber-400 font-medium pt-0.5">+60 Daily Commissions</p>
-            </div>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm shrink-0">
-              <Star className="w-4 h-4 fill-current" />
-            </div>
-          </div>
-
-          {/* Card 3: Character Pity */}
-          <div className="genshin-card filigree-corners p-3.5 sm:p-4 flex items-start justify-between min-w-0">
-            <div className="space-y-1 min-w-0 flex-1 mr-2">
-              <p className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/80 truncate">Character Pity</p>
-              <div className="flex items-baseline gap-1.5 flex-wrap">
-                <span className="text-xl sm:text-2xl font-black font-mono text-amber-300 leading-none">{currentPity}/90</span>
-                <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">({isGuaranteed ? "Guaranteed" : "50/50 Active"})</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground pt-0.5">{Math.max(0, 74 - currentPity)} pulls to soft</p>
-            </div>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm shrink-0">
-              <Target className="w-4 h-4" />
-            </div>
-          </div>
-
-          {/* Card 4: Owned Characters */}
-          <div className="genshin-card filigree-corners p-3.5 sm:p-4 flex items-start justify-between min-w-0">
-            <div className="space-y-1 min-w-0 flex-1 mr-2">
-              <p className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/80 truncate">Owned Characters</p>
-              <div className="flex items-baseline gap-1.5 flex-wrap">
-                <span className="text-xl sm:text-2xl font-black font-mono text-foreground leading-none">{rosterStats.totalOwned}</span>
-                <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">({rosterStats.fiveStars} 5★ • {rosterStats.fourStars} 4★)</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground pt-0.5">{rosterStats.maxLevelCount} at Max Lv. 90</p>
-            </div>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm shrink-0">
-              <Users className="w-4 h-4" />
-            </div>
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-500/15 border border-purple-400/35 flex items-center justify-center shadow-sm shrink-0">
+            <IntertwinedFateIcon className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
         </div>
+
+        {/* Card 2: Primogem Balance */}
+        <div className="genshin-card filigree-corners p-3.5 sm:p-4 flex items-start justify-between min-w-0">
+          <div className="space-y-1 min-w-0 flex-1 mr-2">
+            <p className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/80 truncate">Primogem Balance</p>
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-xl sm:text-2xl font-black font-mono text-foreground leading-none">{profile.primogems.toLocaleString()}</span>
+              <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">(+{wishesFromPrimos} Wishes)</span>
+            </div>
+            <p className="text-[11px] text-amber-400 font-medium pt-0.5">+60 Daily Commissions</p>
+          </div>
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center shadow-sm shrink-0">
+            <PrimogemIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+          </div>
+        </div>
+
+        {/* Card 3: Character Pity */}
+        <div className="genshin-card filigree-corners p-3.5 sm:p-4 flex items-start justify-between min-w-0">
+          <div className="space-y-1 min-w-0 flex-1 mr-2">
+            <p className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/80 truncate">Character Pity</p>
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-xl sm:text-2xl font-black font-mono text-amber-300 leading-none">{currentPity}/90</span>
+              <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">({isGuaranteed ? "Guaranteed" : "50/50 Active"})</span>
+            </div>
+            <p className="text-[11px] text-muted-foreground pt-0.5">{Math.max(0, 74 - currentPity)} pulls to soft</p>
+          </div>
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm shrink-0">
+            <Target className="w-4 h-4" />
+          </div>
+        </div>
+
+        {/* Card 4: Owned Characters */}
+        <div className="genshin-card filigree-corners p-3.5 sm:p-4 flex items-start justify-between min-w-0">
+          <div className="space-y-1 min-w-0 flex-1 mr-2">
+            <p className="text-[10px] font-bold tracking-wider uppercase text-muted-foreground/80 truncate">Owned Characters</p>
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-xl sm:text-2xl font-black font-mono text-foreground leading-none">{rosterStats.totalOwned}</span>
+              <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium">({rosterStats.fiveStars} 5★ • {rosterStats.fourStars} 4★)</span>
+            </div>
+            <p className="text-[11px] text-muted-foreground pt-0.5">{rosterStats.maxLevelCount} at Max Lv. 90</p>
+          </div>
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm shrink-0">
+            <Users className="w-4 h-4" />
+          </div>
+        </div>
+      </div>
 
       {/* Row 2: Target Character + Roster Progression */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
@@ -282,9 +328,13 @@ export default function DashboardPage() {
         <div className="lg:col-span-7 xl:col-span-8 genshin-card filigree-corners p-4 sm:p-5 space-y-4 relative overflow-hidden min-w-0">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center shrink-0">
-                <Flame className="w-3.5 h-3.5 fill-current" />
-              </div>
+              {targetCharacter ? (
+                <ElementIcon element={targetCharacter.element} size="sm" showBg className="shrink-0" />
+              ) : (
+                <div className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                  <Target className="w-3.5 h-3.5" />
+                </div>
+              )}
               <div>
                 <h3 className="font-bold text-sm text-foreground">Active Target Character</h3>
                 <p className="text-[11px] text-muted-foreground hidden sm:block">Target priority for wishing and pull allocation analysis</p>
@@ -295,37 +345,87 @@ export default function DashboardPage() {
             </span>
           </div>
 
-          {/* Character Banner */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-[#111a2f]/90 border border-amber-500/25 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
-            <div className="flex items-center gap-3 sm:gap-4 relative z-10 min-w-0">
-              <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl bg-gradient-to-br from-amber-500/25 via-red-500/20 to-purple-500/20 border border-amber-400/40 p-2 sm:p-2.5 flex items-center justify-center text-amber-300 font-black text-xs sm:text-sm shadow-inner shrink-0">
-                5★
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                  <h4 className="text-sm sm:text-base font-bold text-foreground truncate">{nextTarget?.name ?? "Hu Tao"}</h4>
-                  <Badge variant="pyro" className="text-[10px] px-2 py-0">Pyro</Badge>
-                  <span className="text-xs text-muted-foreground font-mono">Polearm</span>
+          {/* Character Banner (Live from Pull Planner) */}
+          {targetCharacter ? (
+            <div className="p-3.5 sm:p-4 rounded-xl bg-[#111a2f]/90 border border-amber-500/25 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
+              <div className="flex items-center gap-3 sm:gap-4 relative z-10 min-w-0">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-br from-amber-500/25 via-red-500/20 to-purple-500/20 border border-amber-400/40 overflow-hidden flex items-center justify-center text-amber-300 font-black text-xs sm:text-sm shadow-inner shrink-0">
+                  {targetCharacter.portraitUrl && !targetPortraitError ? (
+                    <img
+                      src={targetCharacter.portraitUrl}
+                      alt={targetCharacter.name}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={() => setTargetPortraitError(true)}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <span>{targetCharacter.rarity}★</span>
+                  )}
                 </div>
-                <p className="text-xs text-muted-foreground italic mt-0.5 truncate">
-                  {nextTarget?.title ?? "Fragrance in Thaw"} — {nextTarget?.region ?? "Liyue"}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <h4 className="text-sm sm:text-base font-bold text-foreground truncate">
+                      {targetCharacter.name}
+                    </h4>
+                    <Badge
+                      variant={targetCharacter.element.toLowerCase() as any}
+                      className="text-[10px] px-2 py-0 flex items-center gap-1"
+                    >
+                      <ElementIcon element={targetCharacter.element} size="xs" />
+                      <span>{targetCharacter.element}</span>
+                    </Badge>
+                    <Badge variant={targetCharacter.rarity >= 5 ? "rarity-5" : "rarity-4"} className="text-[10px] px-1.5 py-0">
+                      {targetCharacter.rarity}★
+                    </Badge>
+                    <Badge variant="gold" className="text-[10px] px-1.5 py-0 font-mono">
+                      Target C{targetConstellation}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground font-mono">
+                      {targetCharacter.weaponType}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground italic mt-0.5 truncate">
+                    {targetCharacter.title ? `${targetCharacter.title} — ` : ""}
+                    {targetCharacter.region}
+                    {targetCharacter.estimatedVersion
+                      ? ` · v${targetCharacter.estimatedVersion} Phase ${targetCharacter.estimatedPhase}`
+                      : ""}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground mt-1 font-mono">
+                    {profile.primogems.toLocaleString()} Primos · {profile.intertwinedFates} Intertwined Fates · {totalWishes} Wishes Ready
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-left sm:text-right relative z-10 shrink-0 space-y-0.5">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Status</p>
+                <p className="text-xs font-bold text-amber-400">
+                  {isGuaranteed ? "Guaranteed Rate-Up" : "On 50/50"}
+                </p>
+                <p className="text-[10px] text-muted-foreground font-mono">
+                  {totalWishes >= guaranteedBudgetForConstellation
+                    ? "Guarantee Covered"
+                    : `${Math.max(0, guaranteedBudgetForConstellation - totalWishes)} wishes short`}
                 </p>
               </div>
             </div>
-
-            <div className="text-left sm:text-right relative z-10 shrink-0">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Status</p>
-              <p className="text-xs font-bold text-amber-400">{isGuaranteed ? "Guaranteed Rate-Up" : "On 50/50"}</p>
+          ) : (
+            <div className="p-5 rounded-xl bg-[#111a2f]/80 border border-dashed border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <h4 className="text-sm font-bold text-foreground">No Target Character Selected</h4>
+                <p className="text-xs text-muted-foreground">
+                  Choose a target character and constellation in the Pull Planner to track your wishing progress here.
+                </p>
+              </div>
+              <Link to="/pull-planner" className="shrink-0">
+                <Button size="sm" variant="outline-gold" className="text-xs gap-1.5">
+                  <Target className="w-3.5 h-3.5" />
+                  Open Pull Planner
+                </Button>
+              </Link>
             </div>
-
-            {/* Chat emoji companion decoration */}
-            <div className="hidden sm:block absolute right-24 -top-2 pointer-events-none opacity-85">
-              <ChatEmojiImg slot="dashboard_target" size={36} animate={false} />
-            </div>
-            <div className="hidden sm:block absolute right-6 top-5 pointer-events-none opacity-60">
-              <ChatEmojiImg slot="dashboard_target_ghost" size={28} animate={false} />
-            </div>
-          </div>
+          )}
 
           {/* Pity Progress Gauge */}
           <div className="space-y-2 pt-1 min-w-0">
@@ -357,12 +457,16 @@ export default function DashboardPage() {
             </div>
             <div className="p-3 rounded-lg bg-[#0c1424]/80 border border-border/70 space-y-0.5 min-w-0">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] uppercase font-semibold text-muted-foreground">Guaranteed Target Budget:</p>
+                <p className="text-[10px] uppercase font-semibold text-muted-foreground">
+                  Guaranteed Target Budget{targetCharacter ? ` (C${targetConstellation})` : ""}:
+                </p>
                 <CalculationDetailsTrigger meta={pityCalc.meta} explanation={pityCalc.explanation} triggerLabel="Method" />
               </div>
               <p className="font-bold text-sm text-foreground font-mono">
-                {targetWishes.wishesToGuaranteedTarget} Pulls{" "}
-                <span className="text-xs text-muted-foreground font-normal">(Worst Case)</span>
+                {guaranteedBudgetForConstellation} Pulls{" "}
+                <span className="text-xs text-muted-foreground font-normal">
+                  ({targetCopiesNeeded} {targetCopiesNeeded === 1 ? "copy" : "copies"} · Worst Case)
+                </span>
               </p>
             </div>
           </div>
@@ -476,8 +580,10 @@ export default function DashboardPage() {
               </div>
 
               {/* Middle: Stars + Weapon */}
-              <div className="flex items-center justify-between text-[10px] text-amber-400 font-mono">
-                <span>★★★★★</span>
+              <div className="flex items-center justify-between text-[10px] font-mono">
+                <span className={char.rarity >= 5 ? "text-amber-400" : "text-purple-400"}>
+                  {"★".repeat(Math.min(5, Math.max(1, char.rarity)))}
+                </span>
                 <span className="text-[10px] text-muted-foreground">{char.weaponType}</span>
               </div>
 

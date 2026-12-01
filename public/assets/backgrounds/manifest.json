@@ -1,0 +1,26 @@
+{
+  "game": "hk4e_global",
+  "source": "HoYoPlay Launcher API (Wish Banners)",
+  "apiUrl": "https://sg-hyp-api.hoyoverse.com/hyp/hyp-connect/api/getAllGameBasicInfo?launcher_id=VYTpXlbWo8&language=en-us",
+  "uigfArchiveUrl": "https://github.com/UIGF-org/HoYoPlay-Launcher-Background",
+  "updatedAt": "2026-11-29T10:27:05Z",
+  "backgrounds": [
+    {
+      "id": "U9vVcHtGwn",
+      "biz": "hk4e_global",
+      "type": "BACKGROUND_TYPE_UNSPECIFIED",
+      "filename": "b84ebf1d8aee4cab929395c3379af262_4973967156223102248.webp",
+      "localPath": "/assets/backgrounds/b84ebf1d8aee4cab929395c3379af262_4973967156223102248.webp",
+      "remoteUrl": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/11/23/b84ebf1d8aee4cab929395c3379af262_4973967156223102248.webp",
+      "iconLocalPath": "/assets/backgrounds/11645e174e0f92bcff78cb76d48f71ab_7035262126513945164.png",
+      "iconRemoteUrl": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/11/23/11645e174e0f92bcff78cb76d48f71ab_7035262126513945164.png",
+      "videoUrl": null,
+      "themeUrl": null,
+      "isWishBanner": true,
+      "isCurrent": true,
+      "publishedDate": "2026-11-23",
+      "firstSeenAt": "2026-11-29T10:27:05Z",
+      "lastSeenAt": "2026-11-29T10:27:05Z"
+    }
+  ]
+}

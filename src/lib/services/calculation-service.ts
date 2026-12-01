@@ -414,13 +414,23 @@ export const CalculationService = {
     eventsPrimos: number;
     abyssPrimos: number;
     starglitterFates: number;
+    stardustFates?: number;
   }): CalculationResult<{
     projectedPrimos: number;
     projectedFates: number;
     totalProjectedWishes: number;
     dailyIncome: number;
   }> {
-    const { daysRemaining, dailyCommissions, welkinActive, battlePassActive, eventsPrimos, abyssPrimos, starglitterFates } = options;
+    const {
+      daysRemaining,
+      dailyCommissions,
+      welkinActive,
+      battlePassActive,
+      eventsPrimos,
+      abyssPrimos,
+      starglitterFates,
+      stardustFates = 0,
+    } = options;
 
     const welkinDaily = welkinActive ? 90 : 0;
     const dailyIncome = dailyCommissions + welkinDaily;
@@ -431,7 +441,7 @@ export const CalculationService = {
     const bpFates = battlePassActive ? 4 : 0;
 
     const totalPrimos = baseDaily + eventsPrimos + abyssPrimos + bpPrimos;
-    const totalFates = starglitterFates + bpFates;
+    const totalFates = Math.max(0, starglitterFates) + Math.max(0, stardustFates) + bpFates;
     const wishesFromPrimos = Math.floor(totalPrimos / 160);
     const totalProjectedWishes = wishesFromPrimos + totalFates;
 
@@ -447,18 +457,19 @@ export const CalculationService = {
         methodId: "m3-savings-forecast",
         methodName: "Banner Savings Linear Progression Model",
         module: "M3_PULL_PLANNER",
-        version: "v1.0.0",
-        formula: "totalWishes = floor((days * (60 + welkin) + events + abyss + bpPrimos) / 160) + bpFates + shopFates",
-        underlyingMechanics: "Daily commissions grant 60 Primos; Welkin Moon grants 90 Primos daily upon login; Spiral Abyss/Theater grant fixed resets.",
+        version: "v1.1.0",
+        formula: "totalWishes = floor((days * (60 + welkin) + events + abyss + bpPrimos) / 160) + bpFates + stardustFates + starglitterFates",
+        underlyingMechanics: "Daily commissions grant 60 Primos; Welkin Moon grants 90 Primos daily; Spiral Abyss/Theater grant fixed resets; Paimon's Bargains Stardust Exchange grants 5 Intertwined Fates per monthly reset (375 Stardust).",
         assumptions: [
           "Player completes all 4 daily commissions every day without lapse.",
           "Player logs in daily to claim Welkin Moon if subscription is active.",
+          "Paimon's Bargains Stardust Exchange resets on the 1st of each month (5 Intertwined Fates at 75 Stardust each).",
           "Version patches are assumed to last 42 days unless stated otherwise.",
         ],
         sources: [SOURCES.hoyoverse, SOURCES.kqmStandards],
         evidence: [],
         verificationStatus: "CORROBORATED",
-        lastUpdated: "2026-11-24",
+        lastUpdated: "2026-11-29",
       },
     };
   },

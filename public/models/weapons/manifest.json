@@ -1,0 +1,446 @@
+{
+  "$comment": "Drop GIAssetLib-extracted weapon .glb/.gltf files in public/models/weapons/<weapon-id>.glb and run `npm run sync:weapon-models` to register them here.",
+  "generatedAt": "2026-11-29T14:40:17.558Z",
+  "models": {
+    "a-thousand-floating-dreams": {
+      "url": "/models/weapons/a-thousand-floating-dreams.glb",
+      "fileName": "a-thousand-floating-dreams.glb"
+    },
+    "akuoumaru": {
+      "url": "/models/weapons/akuoumaru.glb",
+      "fileName": "akuoumaru.glb"
+    },
+    "amenoma-kageuchi": {
+      "url": "/models/weapons/amenoma-kageuchi.glb",
+      "fileName": "amenoma-kageuchi.glb"
+    },
+    "amos-bow": {
+      "url": "/models/weapons/amos-bow.glb",
+      "fileName": "amos-bow.glb"
+    },
+    "aquila-favonia": {
+      "url": "/models/weapons/aquila-favonia.glb",
+      "fileName": "aquila-favonia.glb"
+    },
+    "ballad-of-the-boundless-blue": {
+      "url": "/models/weapons/ballad-of-the-boundless-blue.glb",
+      "fileName": "ballad-of-the-boundless-blue.glb"
+    },
+    "ballad-of-the-fjords": {
+      "url": "/models/weapons/ballad-of-the-fjords.glb",
+      "fileName": "ballad-of-the-fjords.glb"
+    },
+    "beacon-of-the-reed-sea": {
+      "url": "/models/weapons/beacon-of-the-reed-sea.glb",
+      "fileName": "beacon-of-the-reed-sea.glb"
+    },
+    "beginners-protector": {
+      "url": "/models/weapons/beginners-protector.glb",
+      "fileName": "beginners-protector.glb"
+    },
+    "blackcliff-longsword": {
+      "url": "/models/weapons/blackcliff-longsword.glb",
+      "fileName": "blackcliff-longsword.glb"
+    },
+    "blackcliff-warbow": {
+      "url": "/models/weapons/blackcliff-warbow.glb",
+      "fileName": "blackcliff-warbow.glb"
+    },
+    "cinnabar-spindle": {
+      "url": "/models/weapons/cinnabar-spindle.glb",
+      "fileName": "cinnabar-spindle.glb"
+    },
+    "compound-bow": {
+      "url": "/models/weapons/compound-bow.glb",
+      "fileName": "compound-bow.glb"
+    },
+    "crescent-pike": {
+      "url": "/models/weapons/crescent-pike.glb",
+      "fileName": "crescent-pike.glb"
+    },
+    "crimson-moons-semblance": {
+      "url": "/models/weapons/crimson-moons-semblance.glb",
+      "fileName": "crimson-moons-semblance.glb"
+    },
+    "dark-iron-sword": {
+      "url": "/models/weapons/dark-iron-sword.glb",
+      "fileName": "dark-iron-sword.glb"
+    },
+    "deathmatch": {
+      "url": "/models/weapons/deathmatch.glb",
+      "fileName": "deathmatch.glb"
+    },
+    "debate-club": {
+      "url": "/models/weapons/debate-club.glb",
+      "fileName": "debate-club.glb"
+    },
+    "dialogues-of-the-desert-sages": {
+      "url": "/models/weapons/dialogues-of-the-desert-sages.glb",
+      "fileName": "dialogues-of-the-desert-sages.glb"
+    },
+    "dragons-bane": {
+      "url": "/models/weapons/dragons-bane.glb",
+      "fileName": "dragons-bane.glb"
+    },
+    "dragonspine-spear": {
+      "url": "/models/weapons/dragonspine-spear.glb",
+      "fileName": "dragonspine-spear.glb"
+    },
+    "elegy-for-the-end": {
+      "url": "/models/weapons/elegy-for-the-end.glb",
+      "fileName": "elegy-for-the-end.glb"
+    },
+    "emerald-orb": {
+      "url": "/models/weapons/emerald-orb.glb",
+      "fileName": "emerald-orb.glb"
+    },
+    "end-of-the-line": {
+      "url": "/models/weapons/end-of-the-line.glb",
+      "fileName": "end-of-the-line.glb"
+    },
+    "everlasting-moonglow": {
+      "url": "/models/weapons/everlasting-moonglow.glb",
+      "fileName": "everlasting-moonglow.glb"
+    },
+    "fading-twilight": {
+      "url": "/models/weapons/fading-twilight.glb",
+      "fileName": "fading-twilight.glb"
+    },
+    "favonius-lance": {
+      "url": "/models/weapons/favonius-lance.glb",
+      "fileName": "favonius-lance.glb"
+    },
+    "favonius-warbow": {
+      "url": "/models/weapons/favonius-warbow.glb",
+      "fileName": "favonius-warbow.glb"
+    },
+    "ferrous-shadow": {
+      "url": "/models/weapons/ferrous-shadow.glb",
+      "fileName": "ferrous-shadow.glb"
+    },
+    "festering-desire": {
+      "url": "/models/weapons/festering-desire.glb",
+      "fileName": "festering-desire.glb"
+    },
+    "fillet-blade": {
+      "url": "/models/weapons/fillet-blade.glb",
+      "fileName": "fillet-blade.glb"
+    },
+    "fleuve-cendre-ferryman": {
+      "url": "/models/weapons/fleuve-cendre-ferryman.glb",
+      "fileName": "fleuve-cendre-ferryman.glb"
+    },
+    "forest-regalia": {
+      "url": "/models/weapons/forest-regalia.glb",
+      "fileName": "forest-regalia.glb"
+    },
+    "frostbearer": {
+      "url": "/models/weapons/frostbearer.glb",
+      "fileName": "frostbearer.glb"
+    },
+    "fruit-of-fulfillment": {
+      "url": "/models/weapons/fruit-of-fulfillment.glb",
+      "fileName": "fruit-of-fulfillment.glb"
+    },
+    "hakushin-ring": {
+      "url": "/models/weapons/hakushin-ring.glb",
+      "fileName": "hakushin-ring.glb"
+    },
+    "halberd": {
+      "url": "/models/weapons/halberd.glb",
+      "fileName": "halberd.glb"
+    },
+    "haran-geppaku-futsu": {
+      "url": "/models/weapons/haran-geppaku-futsu.glb",
+      "fileName": "haran-geppaku-futsu.glb"
+    },
+    "hunters-bow": {
+      "url": "/models/weapons/hunters-bow.glb",
+      "fileName": "hunters-bow.glb"
+    },
+    "ibis-piercer": {
+      "url": "/models/weapons/ibis-piercer.glb",
+      "fileName": "ibis-piercer.glb"
+    },
+    "iron-sting": {
+      "url": "/models/weapons/iron-sting.glb",
+      "fileName": "iron-sting.glb"
+    },
+    "katsuragikiri-nagamasa": {
+      "url": "/models/weapons/katsuragikiri-nagamasa.glb",
+      "fileName": "katsuragikiri-nagamasa.glb"
+    },
+    "key-of-khaj-nisut": {
+      "url": "/models/weapons/key-of-khaj-nisut.glb",
+      "fileName": "key-of-khaj-nisut.glb"
+    },
+    "kings-squire": {
+      "url": "/models/weapons/kings-squire.glb",
+      "fileName": "kings-squire.glb"
+    },
+    "kitain-cross-spear": {
+      "url": "/models/weapons/kitain-cross-spear.glb",
+      "fileName": "kitain-cross-spear.glb"
+    },
+    "light-of-foliar-incision": {
+      "url": "/models/weapons/light-of-foliar-incision.glb",
+      "fileName": "light-of-foliar-incision.glb"
+    },
+    "lions-roar": {
+      "url": "/models/weapons/lions-roar.glb",
+      "fileName": "lions-roar.glb"
+    },
+    "lost-prayer-to-the-sacred-winds": {
+      "url": "/models/weapons/lost-prayer-to-the-sacred-winds.glb",
+      "fileName": "lost-prayer-to-the-sacred-winds.glb"
+    },
+    "luxurious-sea-lord": {
+      "url": "/models/weapons/luxurious-sea-lord.glb",
+      "fileName": "luxurious-sea-lord.glb"
+    },
+    "magic-guide": {
+      "url": "/models/weapons/magic-guide.glb",
+      "fileName": "magic-guide.glb"
+    },
+    "mailed-flower": {
+      "url": "/models/weapons/mailed-flower.glb",
+      "fileName": "mailed-flower.glb"
+    },
+    "makhaira-aquamarine": {
+      "url": "/models/weapons/makhaira-aquamarine.glb",
+      "fileName": "makhaira-aquamarine.glb"
+    },
+    "mappa-mare": {
+      "url": "/models/weapons/mappa-mare.glb",
+      "fileName": "mappa-mare.glb"
+    },
+    "memory-of-dust": {
+      "url": "/models/weapons/memory-of-dust.glb",
+      "fileName": "memory-of-dust.glb"
+    },
+    "messenger": {
+      "url": "/models/weapons/messenger.glb",
+      "fileName": "messenger.glb"
+    },
+    "missive-windspear": {
+      "url": "/models/weapons/missive-windspear.glb",
+      "fileName": "missive-windspear.glb"
+    },
+    "mistsplitter-reforged": {
+      "url": "/models/weapons/mistsplitter-reforged.glb",
+      "fileName": "mistsplitter-reforged.glb"
+    },
+    "mitternachts-waltz": {
+      "url": "/models/weapons/mitternachts-waltz.glb",
+      "fileName": "mitternachts-waltz.glb"
+    },
+    "moonpiercer": {
+      "url": "/models/weapons/moonpiercer.glb",
+      "fileName": "moonpiercer.glb"
+    },
+    "mouuns-moon": {
+      "url": "/models/weapons/mouuns-moon.glb",
+      "fileName": "mouuns-moon.glb"
+    },
+    "oathsworn-eye": {
+      "url": "/models/weapons/oathsworn-eye.glb",
+      "fileName": "oathsworn-eye.glb"
+    },
+    "predator": {
+      "url": "/models/weapons/predator.glb",
+      "fileName": "predator.glb"
+    },
+    "primordial-jade-cutter": {
+      "url": "/models/weapons/primordial-jade-cutter.glb",
+      "fileName": "primordial-jade-cutter.glb"
+    },
+    "prototype-amber": {
+      "url": "/models/weapons/prototype-amber.glb",
+      "fileName": "prototype-amber.glb"
+    },
+    "prototype-archaic": {
+      "url": "/models/weapons/prototype-archaic.glb",
+      "fileName": "prototype-archaic.glb"
+    },
+    "prototype-starglitter": {
+      "url": "/models/weapons/prototype-starglitter.glb",
+      "fileName": "prototype-starglitter.glb"
+    },
+    "rainslasher": {
+      "url": "/models/weapons/rainslasher.glb",
+      "fileName": "rainslasher.glb"
+    },
+    "range-gauge": {
+      "url": "/models/weapons/range-gauge.glb",
+      "fileName": "range-gauge.glb"
+    },
+    "raven-bow": {
+      "url": "/models/weapons/raven-bow.glb",
+      "fileName": "raven-bow.glb"
+    },
+    "redhorn-stonethresher": {
+      "url": "/models/weapons/redhorn-stonethresher.glb",
+      "fileName": "redhorn-stonethresher.glb"
+    },
+    "royal-bow": {
+      "url": "/models/weapons/royal-bow.glb",
+      "fileName": "royal-bow.glb"
+    },
+    "royal-grimoire": {
+      "url": "/models/weapons/royal-grimoire.glb",
+      "fileName": "royal-grimoire.glb"
+    },
+    "royal-spear": {
+      "url": "/models/weapons/royal-spear.glb",
+      "fileName": "royal-spear.glb"
+    },
+    "rust": {
+      "url": "/models/weapons/rust.glb",
+      "fileName": "rust.glb"
+    },
+    "sacrificial-greatsword": {
+      "url": "/models/weapons/sacrificial-greatsword.glb",
+      "fileName": "sacrificial-greatsword.glb"
+    },
+    "sacrificial-sword": {
+      "url": "/models/weapons/sacrificial-sword.glb",
+      "fileName": "sacrificial-sword.glb"
+    },
+    "sapwood-blade": {
+      "url": "/models/weapons/sapwood-blade.glb",
+      "fileName": "sapwood-blade.glb"
+    },
+    "scion-of-the-blazing-sun": {
+      "url": "/models/weapons/scion-of-the-blazing-sun.glb",
+      "fileName": "scion-of-the-blazing-sun.glb"
+    },
+    "serpent-spine": {
+      "url": "/models/weapons/serpent-spine.glb",
+      "fileName": "serpent-spine.glb"
+    },
+    "skyward-atlas": {
+      "url": "/models/weapons/skyward-atlas.glb",
+      "fileName": "skyward-atlas.glb"
+    },
+    "skyward-blade": {
+      "url": "/models/weapons/skyward-blade.glb",
+      "fileName": "skyward-blade.glb"
+    },
+    "skyward-harp": {
+      "url": "/models/weapons/skyward-harp.glb",
+      "fileName": "skyward-harp.glb"
+    },
+    "skyward-pride": {
+      "url": "/models/weapons/skyward-pride.glb",
+      "fileName": "skyward-pride.glb"
+    },
+    "skyward-spine": {
+      "url": "/models/weapons/skyward-spine.glb",
+      "fileName": "skyward-spine.glb"
+    },
+    "snow-tombed-starsilver": {
+      "url": "/models/weapons/snow-tombed-starsilver.glb",
+      "fileName": "snow-tombed-starsilver.glb"
+    },
+    "solar-pearl": {
+      "url": "/models/weapons/solar-pearl.glb",
+      "fileName": "solar-pearl.glb"
+    },
+    "song-of-stillness": {
+      "url": "/models/weapons/song-of-stillness.glb",
+      "fileName": "song-of-stillness.glb"
+    },
+    "staff-of-homa": {
+      "url": "/models/weapons/staff-of-homa.glb",
+      "fileName": "staff-of-homa.glb"
+    },
+    "summit-shaper": {
+      "url": "/models/weapons/summit-shaper.glb",
+      "fileName": "summit-shaper.glb"
+    },
+    "sword-of-descension": {
+      "url": "/models/weapons/sword-of-descension.glb",
+      "fileName": "sword-of-descension.glb"
+    },
+    "sword-of-narzissenkreuz": {
+      "url": "/models/weapons/sword-of-narzissenkreuz.glb",
+      "fileName": "sword-of-narzissenkreuz.glb"
+    },
+    "talking-stick": {
+      "url": "/models/weapons/talking-stick.glb",
+      "fileName": "talking-stick.glb"
+    },
+    "the-bell": {
+      "url": "/models/weapons/the-bell.glb",
+      "fileName": "the-bell.glb"
+    },
+    "the-black-sword": {
+      "url": "/models/weapons/the-black-sword.glb",
+      "fileName": "the-black-sword.glb"
+    },
+    "the-catch": {
+      "url": "/models/weapons/the-catch.glb",
+      "fileName": "the-catch.glb"
+    },
+    "the-stringless": {
+      "url": "/models/weapons/the-stringless.glb",
+      "fileName": "the-stringless.glb"
+    },
+    "the-unforged": {
+      "url": "/models/weapons/the-unforged.glb",
+      "fileName": "the-unforged.glb"
+    },
+    "the-viridescent-hunt": {
+      "url": "/models/weapons/the-viridescent-hunt.glb",
+      "fileName": "the-viridescent-hunt.glb"
+    },
+    "thundering-pulse": {
+      "url": "/models/weapons/thundering-pulse.glb",
+      "fileName": "thundering-pulse.glb"
+    },
+    "tome-of-the-eternal-flow": {
+      "url": "/models/weapons/tome-of-the-eternal-flow.glb",
+      "fileName": "tome-of-the-eternal-flow.glb"
+    },
+    "tulaytullahs-remembrance": {
+      "url": "/models/weapons/tulaytullahs-remembrance.glb",
+      "fileName": "tulaytullahs-remembrance.glb"
+    },
+    "ultimate-overlords-mega-magic-sword": {
+      "url": "/models/weapons/ultimate-overlords-mega-magic-sword.glb",
+      "fileName": "ultimate-overlords-mega-magic-sword.glb"
+    },
+    "uraku-misugiri": {
+      "url": "/models/weapons/uraku-misugiri.glb",
+      "fileName": "uraku-misugiri.glb"
+    },
+    "vortex-vanquisher": {
+      "url": "/models/weapons/vortex-vanquisher.glb",
+      "fileName": "vortex-vanquisher.glb"
+    },
+    "wavebreakers-fin": {
+      "url": "/models/weapons/wavebreakers-fin.glb",
+      "fileName": "wavebreakers-fin.glb"
+    },
+    "white-iron-greatsword": {
+      "url": "/models/weapons/white-iron-greatsword.glb",
+      "fileName": "white-iron-greatsword.glb"
+    },
+    "whiteblind": {
+      "url": "/models/weapons/whiteblind.glb",
+      "fileName": "whiteblind.glb"
+    },
+    "wolf-fang": {
+      "url": "/models/weapons/wolf-fang.glb",
+      "fileName": "wolf-fang.glb"
+    },
+    "wolfs-gravestone": {
+      "url": "/models/weapons/wolfs-gravestone.glb",
+      "fileName": "wolfs-gravestone.glb"
+    },
+    "xiphos-moonlight": {
+      "url": "/models/weapons/xiphos-moonlight.glb",
+      "fileName": "xiphos-moonlight.glb"
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import { localDb, LocalWeaponRecord } from "@/lib/db/indexed-db";
 import { localPlayerRepo } from "@/lib/repositories/LocalPlayerRepository";
 import { WEAPON_CATALOG } from "@/lib/data/weapon-catalog";
+import { GENSHIN_DB_WEAPONS } from "@/lib/data/genshin-db-catalog";
+import { clamp, normalizeLevelAndAscension } from "@/lib/utils/progression";
 
 export class PlayerWeaponRepository {
   async getAll(): Promise<LocalWeaponRecord[]> {
@@ -15,53 +17,62 @@ export class PlayerWeaponRepository {
     ascension?: number;
     refinement?: number;
     equippedTo?: string;
+    notes?: string;
   }): Promise<LocalWeaponRecord> {
     await localPlayerRepo.initialize();
-    const def = WEAPON_CATALOG.find((w) => w.id === input.weaponId);
+    const def =
+      WEAPON_CATALOG.find((w) => w.id === input.weaponId) ??
+      GENSHIN_DB_WEAPONS.find((w) => w.id === input.weaponId);
     const weaponName = input.name || def?.name || input.weaponId;
+    const { level, ascension } = normalizeLevelAndAscension(input.level ?? 1, input.ascension ?? 0);
 
     const now = new Date().toISOString();
     const instance: LocalWeaponRecord = {
       id: `wpn_${input.weaponId}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       weaponId: input.weaponId,
       name: weaponName,
-      level: Math.max(1, Math.min(90, Math.floor(input.level ?? 1))),
-      ascension: Math.max(0, Math.min(6, Math.floor(input.ascension ?? 0))),
-      refinement: Math.max(1, Math.min(5, Math.floor(input.refinement ?? 1))),
+      level,
+      ascension,
+      refinement: clamp(Math.floor(input.refinement ?? 1), 1, 5),
       equippedTo: input.equippedTo,
+      notes: input.notes?.trim() ? input.notes.trim() : undefined,
       updatedAt: now,
     };
 
-    if (instance.equippedTo) {
-      await this.unequipCharacter(instance.equippedTo);
-    }
+    await localDb.transaction("rw", localDb.weapons, async () => {
+      if (instance.equippedTo) {
+        await this.unequipCharacter(instance.equippedTo);
+      }
+      await localDb.weapons.put(instance);
+    });
 
-    await localDb.weapons.put(instance);
     return instance;
   }
 
   async updateWeapon(
     instanceId: string,
-    updates: Partial<Pick<LocalWeaponRecord, "level" | "ascension" | "refinement">>
+    updates: Partial<Pick<LocalWeaponRecord, "level" | "ascension" | "refinement" | "notes">>
   ): Promise<LocalWeaponRecord> {
     await localPlayerRepo.initialize();
     const existing = await localDb.weapons.get(instanceId);
     if (!existing) throw new Error(`Weapon instance not found: ${instanceId}`);
 
+    const targetLevel = updates.level !== undefined ? updates.level : existing.level;
+    const targetAsc = updates.ascension !== undefined ? updates.ascension : existing.ascension;
+    const { level, ascension } = normalizeLevelAndAscension(targetLevel, targetAsc);
+
     const next: LocalWeaponRecord = {
       ...existing,
-      level:
-        updates.level !== undefined
-          ? Math.max(1, Math.min(90, Math.floor(updates.level)))
-          : existing.level,
-      ascension:
-        updates.ascension !== undefined
-          ? Math.max(0, Math.min(6, Math.floor(updates.ascension)))
-          : existing.ascension,
+      level,
+      ascension,
       refinement:
         updates.refinement !== undefined
-          ? Math.max(1, Math.min(5, Math.floor(updates.refinement)))
+          ? clamp(Math.floor(updates.refinement), 1, 5)
           : existing.refinement,
+      notes:
+        updates.notes !== undefined
+          ? updates.notes.trim() || undefined
+          : existing.notes,
       updatedAt: new Date().toISOString(),
     };
     await localDb.weapons.put(next);

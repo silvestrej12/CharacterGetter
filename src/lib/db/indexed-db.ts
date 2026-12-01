@@ -117,6 +117,7 @@ export interface LocalWeaponRecord {
   ascension: number;
   refinement: number;
   equippedTo?: string;
+  notes?: string;
   updatedAt: string;
 }
 
@@ -131,14 +132,26 @@ export interface LocalArtifactRecord {
   updatedAt: string;
 }
 
+export type WishResultType =
+  | "won"
+  | "lost"
+  | "guaranteed"
+  | "capturing_radiance"
+  | "won_75_25"
+  | "other_featured"
+  | "lost_75_25"
+  | "fate_point";
+
 export interface LocalWishHistoryRecord {
   id?: number;
   bannerType: "CHARACTER_EVENT" | "WEAPON_EVENT" | "STANDARD" | "CHRONICLED";
   itemName: string;
+  itemType?: "character" | "weapon";
   characterId?: string;
   rarity: 3 | 4 | 5;
   pityAtPull: number;
   isFeatured?: boolean;
+  resultType?: WishResultType;
   timestamp: string;
 }
 
@@ -216,6 +229,29 @@ export class CharacterGetterLocalDB extends Dexie {
       weapons: "id, weaponId, equippedTo, updatedAt",
       artifacts: "id, setName, slot, equippedTo, updatedAt",
       wishHistory: "++id, bannerType, timestamp, characterId, rarity",
+      bannerTracking: "bannerType, updatedAt",
+      pullTargets: "++id, characterId, priority, targetVersion",
+      builds: "++id, characterId, playstyleId, updatedAt",
+      teams: "++id, name, updatedAt",
+      settings: "key, updatedAt",
+    });
+
+    // V3: Add compound indexes [bannerType+timestamp] & [bannerType+rarity] on wishHistory
+    // for instant filtered tab queries across thousands of logged pulls (preserves all data).
+    this.version(3).stores({
+      player_profiles: "id, updatedAt",
+      player_targets: "++id, characterId, priority, targetVersion",
+      player_inventory: "++id, itemId, category",
+      player_equipped_builds: "++id, characterId, playstyleId",
+      player_pity: "++id, bannerType",
+      radar_watchlists: "++id, characterId",
+      profiles: "id, updatedAt",
+      resources: "itemId, category, updatedAt",
+      characters: "characterId, owned, updatedAt",
+      characterProgression: "characterId, updatedAt",
+      weapons: "id, weaponId, equippedTo, updatedAt",
+      artifacts: "id, setName, slot, equippedTo, updatedAt",
+      wishHistory: "++id, bannerType, timestamp, [bannerType+timestamp], characterId, rarity, [bannerType+rarity]",
       bannerTracking: "bannerType, updatedAt",
       pullTargets: "++id, characterId, priority, targetVersion",
       builds: "++id, characterId, playstyleId, updatedAt",

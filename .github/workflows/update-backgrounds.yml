@@ -1,0 +1,32 @@
+name: Update Genshin Backgrounds
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Runs daily at 00:00 UTC (stdlib Python only)
+  workflow_dispatch:     # Allows manual triggering
+
+permissions:
+  contents: write        # Required to push new commits
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run fetcher script
+        run: python scripts/fetch_banners.py
+
+      - name: Commit and push new images
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add public/assets/backgrounds/
+          git diff --staged --quiet || (git commit -m "chore: update launcher backgrounds" && git push)

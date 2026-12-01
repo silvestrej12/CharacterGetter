@@ -1,9 +1,9 @@
 import { collection, getDocs } from "firebase/firestore";
 import { firestoreDb, isFirebaseConfigured } from "@/lib/firebase/client";
-import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
+import { GENSHIN_DB_CHARACTERS } from "@/lib/data/genshin-db-catalog";
 import type { GameCharacterType } from "@/lib/data/schemas";
 
-const CACHE_KEY = "cg_shared_character_catalog_v1";
+const CACHE_KEY = "cg_shared_character_catalog_v2";
 
 export interface CatalogFetchResult {
   characters: GameCharacterType[];
@@ -73,7 +73,7 @@ export class CharacterCatalogRepository {
     }
 
     const result: CatalogFetchResult = {
-      characters: CANONICAL_CHARACTERS,
+      characters: GENSHIN_DB_CHARACTERS,
       source: "builtin",
     };
     this.memoryCache = result;

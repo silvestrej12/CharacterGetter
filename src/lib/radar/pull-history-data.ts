@@ -5,13 +5,22 @@
 
 export interface WishLogItem {
   id: string;
-  bannerType: "CHARACTER_EVENT" | "WEAPON_EVENT" | "STANDARD";
+  bannerType: "CHARACTER_EVENT" | "WEAPON_EVENT" | "STANDARD" | "CHRONICLED";
   name: string;
   itemType: "character" | "weapon";
   rarity: 3 | 4 | 5;
   pityCount: number;
   date: string;
   won5050?: boolean;
+  resultType?:
+    | "won"
+    | "lost"
+    | "guaranteed"
+    | "capturing_radiance"
+    | "won_75_25"
+    | "other_featured"
+    | "lost_75_25"
+    | "fate_point";
 }
 
 export interface SavingsProjectionPlan {
@@ -134,10 +143,11 @@ export function calculateSavingsProjection(plan: SavingsProjectionPlan): {
 
 /**
  * Calculates historical 5-star summary from wish history.
+ * Returns `winRate: null` when no 50/50 (or 75/25) pulls exist so UI displays `—` instead of a misleading 50%.
+ * Accounts for Genshin v5.0+ Capturing Radiance pulls cleanly.
  */
 export function summarizeWishHistory(history: WishLogItem[]) {
   const fiveStars = history.filter((w) => w.rarity === 5);
-  const characterEvent5Stars = fiveStars.filter((w) => w.bannerType === "CHARACTER_EVENT");
 
   const total5Stars = fiveStars.length;
   const avgPity =
@@ -145,16 +155,43 @@ export function summarizeWishHistory(history: WishLogItem[]) {
       ? Math.round(fiveStars.reduce((acc, curr) => acc + curr.pityCount, 0) / total5Stars)
       : 0;
 
-  const fiftyFiftyPulls = characterEvent5Stars.filter((w) => w.won5050 !== undefined);
-  const wonCount = fiftyFiftyPulls.filter((w) => w.won5050 === true).length;
+  const capturingRadianceCount = fiveStars.filter(
+    (w) => w.resultType === "capturing_radiance"
+  ).length;
+
+  // Evaluate 50/50 (or Weapon 75/25) outcomes across event banners, excluding guaranteed/fate-point pulls
+  const evaluatedPulls = fiveStars.filter((w) => {
+    if (w.bannerType === "STANDARD") return false;
+    if (w.resultType === "guaranteed" || w.resultType === "fate_point") return false;
+    if (w.resultType) return true;
+    return w.won5050 !== undefined;
+  });
+
+  const wonCount = evaluatedPulls.filter((w) => {
+    if (
+      w.resultType === "won" ||
+      w.resultType === "capturing_radiance" ||
+      w.resultType === "won_75_25" ||
+      w.resultType === "other_featured"
+    ) {
+      return true;
+    }
+    if (w.resultType === "lost" || w.resultType === "lost_75_25") {
+      return false;
+    }
+    return w.won5050 === true;
+  }).length;
+
+  const lostCount = evaluatedPulls.length - wonCount;
   const winRate =
-    fiftyFiftyPulls.length > 0 ? Math.round((wonCount / fiftyFiftyPulls.length) * 100) : 50;
+    evaluatedPulls.length > 0 ? Math.round((wonCount / evaluatedPulls.length) * 100) : null;
 
   return {
     total5Stars,
     avgPity,
     wonCount,
-    lostCount: fiftyFiftyPulls.length - wonCount,
+    lostCount,
+    capturingRadianceCount,
     winRate,
     history,
   };
