@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:00:00Z",
+  "generatedAt": "2026-12-02T00:00:00Z",
   "currentVersion": "7.2",
   "activeCharacters": [
     "astral-vultures-crimson-plumage",
@@ -38,15 +38,15 @@
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-02T00:00:00Z",
       "droughtStats": {
         "lastVersion": "6.4",
         "lastEndDate": "2026-03-17",
-        "daysSinceLastRun": 256,
-        "patchesSinceLastRun": 6.1,
+        "daysSinceLastRun": 260,
+        "patchesSinceLastRun": 6.2,
         "runCount": 1
       },
-      "probabilityOverride": 80,
+      "probabilityOverride": 81,
       "evidence": [
         {
           "id": "ev-drought-varka",
@@ -54,9 +54,9 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-11-29T00:00:00Z",
+          "publishedAt": "2026-12-02T00:00:00Z",
           "claimType": "Event Leak",
-          "credibilityScore": 0.8
+          "credibilityScore": 0.81
         }
       ]
     },
@@ -72,12 +72,12 @@
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-02T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.1",
         "lastEndDate": "2024-11-19",
-        "daysSinceLastRun": 739,
-        "patchesSinceLastRun": 17.6,
+        "daysSinceLastRun": 743,
+        "patchesSinceLastRun": 17.7,
         "runCount": 5
       },
       "probabilityOverride": 77,
@@ -88,7 +88,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-11-29T00:00:00Z",
+          "publishedAt": "2026-12-02T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.77
         }
@@ -106,12 +106,12 @@
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-02T00:00:00Z",
       "droughtStats": {
         "lastVersion": "6.0",
         "lastEndDate": "2025-09-30",
-        "daysSinceLastRun": 424,
-        "patchesSinceLastRun": 10.1,
+        "daysSinceLastRun": 428,
+        "patchesSinceLastRun": 10.2,
         "runCount": 5
       },
       "probabilityOverride": 76,
@@ -122,7 +122,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-11-29T00:00:00Z",
+          "publishedAt": "2026-12-02T00:00:00Z",
           "claimType": "Event Leak",
           "credibilityScore": 0.76
         }
@@ -140,12 +140,12 @@
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-02T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 655,
-        "patchesSinceLastRun": 15.6,
+        "daysSinceLastRun": 659,
+        "patchesSinceLastRun": 15.7,
         "runCount": 6
       },
       "probabilityOverride": 75,
@@ -156,7 +156,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-11-29T00:00:00Z",
+          "publishedAt": "2026-12-02T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.75
         }
@@ -174,12 +174,12 @@
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-02T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 655,
-        "patchesSinceLastRun": 15.6,
+        "daysSinceLastRun": 659,
+        "patchesSinceLastRun": 15.7,
         "runCount": 5
       },
       "probabilityOverride": 75,
@@ -190,7 +190,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-11-29T00:00:00Z",
+          "publishedAt": "2026-12-02T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.75
         }
@@ -208,12 +208,12 @@
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-02T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.6",
         "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 529,
-        "patchesSinceLastRun": 12.6,
+        "daysSinceLastRun": 533,
+        "patchesSinceLastRun": 12.7,
         "runCount": 6
       },
       "probabilityOverride": 73,
@@ -224,7 +224,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-11-29T00:00:00Z",
+          "publishedAt": "2026-12-02T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.73
         }
@@ -242,12 +242,12 @@
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-02T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.6",
         "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 529,
-        "patchesSinceLastRun": 12.6,
+        "daysSinceLastRun": 533,
+        "patchesSinceLastRun": 12.7,
         "runCount": 5
       },
       "probabilityOverride": 73,
@@ -258,7 +258,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-11-29T00:00:00Z",
+          "publishedAt": "2026-12-02T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.73
         }
@@ -276,12 +276,12 @@
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-02T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.6",
         "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 529,
-        "patchesSinceLastRun": 12.6,
+        "daysSinceLastRun": 533,
+        "patchesSinceLastRun": 12.7,
         "runCount": 6
       },
       "probabilityOverride": 73,
@@ -292,7 +292,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-11-29T00:00:00Z",
+          "publishedAt": "2026-12-02T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.73
         }
