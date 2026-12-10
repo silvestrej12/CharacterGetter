@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T00:00:00Z",
+  "generatedAt": "2026-12-10T00:00:00Z",
   "currentVersion": "7.2",
   "activeCharacters": [
     "astral-vultures-crimson-plumage",
@@ -38,15 +38,15 @@
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "lastUpdated": "2026-12-10T00:00:00Z",
       "droughtStats": {
         "lastVersion": "6.4",
         "lastEndDate": "2026-03-17",
-        "daysSinceLastRun": 266,
-        "patchesSinceLastRun": 6.3,
+        "daysSinceLastRun": 267,
+        "patchesSinceLastRun": 6.4,
         "runCount": 1
       },
-      "probabilityOverride": 81,
+      "probabilityOverride": 82,
       "evidence": [
         {
           "id": "ev-drought-varka",
@@ -54,9 +54,9 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-09T00:00:00Z",
+          "publishedAt": "2026-12-10T00:00:00Z",
           "claimType": "Event Leak",
-          "credibilityScore": 0.81
+          "credibilityScore": 0.82
         }
       ]
     },
@@ -72,12 +72,12 @@
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "lastUpdated": "2026-12-10T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.1",
         "lastEndDate": "2024-11-19",
-        "daysSinceLastRun": 749,
-        "patchesSinceLastRun": 17.8,
+        "daysSinceLastRun": 751,
+        "patchesSinceLastRun": 17.9,
         "runCount": 5
       },
       "probabilityOverride": 77,
@@ -88,8 +88,42 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-09T00:00:00Z",
+          "publishedAt": "2026-12-10T00:00:00Z",
           "claimType": "Speculation",
+          "credibilityScore": 0.77
+        }
+      ]
+    },
+    {
+      "id": "feed-drought-nahida-7-3",
+      "characterId": "nahida",
+      "characterName": "Nahida",
+      "rarity": 5,
+      "element": "Dendro",
+      "weaponType": "Catalyst",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 1,
+      "bannerType": "CHARACTER_EVENT",
+      "isRerun": true,
+      "automationSource": "drought-engine",
+      "lastUpdated": "2026-12-10T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "6.0",
+        "lastEndDate": "2025-09-30",
+        "daysSinceLastRun": 435,
+        "patchesSinceLastRun": 10.4,
+        "runCount": 5
+      },
+      "probabilityOverride": 77,
+      "evidence": [
+        {
+          "id": "ev-drought-nahida",
+          "sourceName": "Archon Cycle (v6.0 \u00b7 10 patches ago)",
+          "platform": "Community",
+          "isOfficial": false,
+          "url": "https://paimon.moe/wish/tally",
+          "publishedAt": "2026-12-10T00:00:00Z",
+          "claimType": "Event Leak",
           "credibilityScore": 0.77
         }
       ]
@@ -102,16 +136,16 @@
       "element": "Hydro",
       "weaponType": "Bow",
       "estimatedVersion": "7.3",
-      "estimatedPhase": 1,
+      "estimatedPhase": 2,
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "lastUpdated": "2026-12-10T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 665,
-        "patchesSinceLastRun": 15.8,
+        "daysSinceLastRun": 667,
+        "patchesSinceLastRun": 15.9,
         "runCount": 6
       },
       "probabilityOverride": 76,
@@ -122,30 +156,30 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-09T00:00:00Z",
+          "publishedAt": "2026-12-10T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.76
         }
       ]
     },
     {
-      "id": "feed-drought-ganyu-7-3",
+      "id": "feed-drought-ganyu-7-4",
       "characterId": "ganyu",
       "characterName": "Ganyu",
       "rarity": 5,
       "element": "Cryo",
       "weaponType": "Bow",
-      "estimatedVersion": "7.3",
-      "estimatedPhase": 2,
+      "estimatedVersion": "7.4",
+      "estimatedPhase": 1,
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "lastUpdated": "2026-12-10T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 665,
-        "patchesSinceLastRun": 15.8,
+        "daysSinceLastRun": 667,
+        "patchesSinceLastRun": 15.9,
         "runCount": 5
       },
       "probabilityOverride": 76,
@@ -156,43 +190,43 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-09T00:00:00Z",
+          "publishedAt": "2026-12-10T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.76
         }
       ]
     },
     {
-      "id": "feed-drought-nahida-7-4",
-      "characterId": "nahida",
-      "characterName": "Nahida",
+      "id": "feed-drought-nicole-7-4",
+      "characterId": "nicole",
+      "characterName": "Nicole",
       "rarity": 5,
-      "element": "Dendro",
+      "element": "Pyro",
       "weaponType": "Catalyst",
       "estimatedVersion": "7.4",
-      "estimatedPhase": 1,
+      "estimatedPhase": 2,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "lastUpdated": "2026-12-10T00:00:00Z",
       "droughtStats": {
-        "lastVersion": "6.0",
-        "lastEndDate": "2025-09-30",
-        "daysSinceLastRun": 434,
-        "patchesSinceLastRun": 10.3,
-        "runCount": 5
+        "lastVersion": "6.6",
+        "lastEndDate": "2026-06-09",
+        "daysSinceLastRun": 183,
+        "patchesSinceLastRun": 4.4,
+        "runCount": 1
       },
-      "probabilityOverride": 76,
+      "probabilityOverride": 74,
       "evidence": [
         {
-          "id": "ev-drought-nahida",
-          "sourceName": "Archon Cycle (v6.0 \u00b7 10 patches ago)",
+          "id": "ev-drought-nicole",
+          "sourceName": "First Rerun Window (v6.6 \u00b7 4 patches ago)",
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-09T00:00:00Z",
+          "publishedAt": "2026-12-10T00:00:00Z",
           "claimType": "Event Leak",
-          "credibilityScore": 0.76
+          "credibilityScore": 0.74
         }
       ]
     },
@@ -204,16 +238,16 @@
       "element": "Anemo",
       "weaponType": "Sword",
       "estimatedVersion": "7.4",
-      "estimatedPhase": 2,
+      "estimatedPhase": 1,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "lastUpdated": "2026-12-10T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.6",
         "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 539,
-        "patchesSinceLastRun": 12.8,
+        "daysSinceLastRun": 541,
+        "patchesSinceLastRun": 12.9,
         "runCount": 6
       },
       "probabilityOverride": 73,
@@ -224,7 +258,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-09T00:00:00Z",
+          "publishedAt": "2026-12-10T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.73
         }
@@ -238,16 +272,16 @@
       "element": "Cryo",
       "weaponType": "Sword",
       "estimatedVersion": "7.4",
-      "estimatedPhase": 1,
+      "estimatedPhase": 2,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "lastUpdated": "2026-12-10T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.6",
         "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 539,
-        "patchesSinceLastRun": 12.8,
+        "daysSinceLastRun": 541,
+        "patchesSinceLastRun": 12.9,
         "runCount": 5
       },
       "probabilityOverride": 73,
@@ -258,41 +292,7 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-09T00:00:00Z",
-          "claimType": "Speculation",
-          "credibilityScore": 0.73
-        }
-      ]
-    },
-    {
-      "id": "feed-drought-yoimiya-7-4",
-      "characterId": "yoimiya",
-      "characterName": "Yoimiya",
-      "rarity": 5,
-      "element": "Pyro",
-      "weaponType": "Bow",
-      "estimatedVersion": "7.4",
-      "estimatedPhase": 2,
-      "bannerType": "CHARACTER_EVENT",
-      "isRerun": true,
-      "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-09T00:00:00Z",
-      "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 539,
-        "patchesSinceLastRun": 12.8,
-        "runCount": 6
-      },
-      "probabilityOverride": 73,
-      "evidence": [
-        {
-          "id": "ev-drought-yoimiya",
-          "sourceName": "Rerun Drought Model (v5.6 \u00b7 13 patches ago)",
-          "platform": "Community",
-          "isOfficial": false,
-          "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-09T00:00:00Z",
+          "publishedAt": "2026-12-10T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.73
         }
