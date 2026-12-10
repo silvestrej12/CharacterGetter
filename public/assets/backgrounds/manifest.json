@@ -3,7 +3,7 @@
   "source": "HoYoPlay Launcher API (Wish Banners)",
   "apiUrl": "https://sg-hyp-api.hoyoverse.com/hyp/hyp-connect/api/getAllGameBasicInfo?launcher_id=VYTpXlbWo8&language=en-us",
   "uigfArchiveUrl": "https://github.com/UIGF-org/HoYoPlay-Launcher-Background",
-  "updatedAt": "2026-12-09T10:04:17Z",
+  "updatedAt": "2026-12-10T13:24:51Z",
   "backgrounds": [
     {
       "id": "U9vVcHtGwn",
@@ -20,7 +20,7 @@
       "isCurrent": true,
       "publishedDate": "2026-11-23",
       "firstSeenAt": "2026-11-29T10:27:05Z",
-      "lastSeenAt": "2026-12-09T10:04:17Z"
+      "lastSeenAt": "2026-12-10T13:24:51Z"
     }
   ]
 }
