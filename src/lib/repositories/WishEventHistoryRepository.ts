@@ -1,3 +1,5 @@
+import { SERVER_REGIONS, ServerRegion } from "../utils/reset-schedule";
+
 export interface WishEventBanner {
   id: string;
   version: string;
@@ -15,7 +17,25 @@ export interface WishEventBanner {
   featuredFourStars: number[];
   featuredNames?: string[];
   featuredFourStarNames?: string[];
+  timezoneDependent?: boolean;
 }
+
+export interface SerializedFeedBanner {
+  id: string;
+  name: string;
+  shortName?: string;
+  version: string;
+  start: string;
+  end: string;
+  featured5Star: string[];
+  featured4Star: string[];
+  timezoneDependent?: boolean;
+  color?: string;
+  bannerImage?: string;
+  bannerImageBackup?: string;
+}
+
+export type BannerLiveStatus = "active" | "upcoming" | "ended";
 
 interface PaimonMoeBannerEntry {
   name: string;
@@ -244,6 +264,7 @@ export function parsePaimonMoeBannersJs(source: string): WishEventBanner[] {
         featuredFourStars: featuredFourStarNames.map((_, i) => i + 1),
         featuredNames,
         featuredFourStarNames,
+        timezoneDependent: entry.timezoneDependent === true ? true : undefined,
       });
     });
   };
@@ -262,9 +283,130 @@ export function parsePaimonMoeBannersJs(source: string): WishEventBanner[] {
 }
 
 /**
- * Returns banners currently running at `now` (excluding permanent Standard Wish).
+ * Converts a Genshin banner timestamp (`YYYY-MM-DD HH:mm:ss` or ISO string) into UTC epoch ms.
+ * - If `timezoneDependent` is true (Phase 2), interprets local time in `serverRegion`'s UTC offset.
+ * - Otherwise (Phase 1 global patch launch), interprets in HoYoverse release time (UTC+8).
  */
-export function getActiveWishBanners(banners: WishEventBanner[], now: Date = new Date()): WishEventBanner[] {
+export function parseBannerTimestampMs(
+  dateStr: string,
+  timezoneDependent = false,
+  serverRegion: ServerRegion = "ASIA"
+): number {
+  if (!dateStr) return NaN;
+  const trimmed = dateStr.trim();
+  // Explicit timezone already provided (Z or ±HH:MM)
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
+    return Date.parse(trimmed.replace(" ", "T"));
+  }
+  const offsetHours = timezoneDependent
+    ? (SERVER_REGIONS[serverRegion]?.utcOffsetHours ?? 8)
+    : 8;
+  const sign = offsetHours >= 0 ? "+" : "-";
+  const absH = String(Math.abs(offsetHours)).padStart(2, "0");
+  const iso = `${trimmed.replace(" ", "T")}${sign}${absH}:00`;
+  return Date.parse(iso);
+}
+
+/**
+ * Classifies a Wish Event banner in real time against `now` and the user's `serverRegion`.
+ */
+export function classifyBannerStatus(
+  banner: Pick<WishEventBanner, "bannerCategory" | "startTime" | "endTime" | "timezoneDependent">,
+  now: Date = new Date(),
+  serverRegion: ServerRegion = "ASIA"
+): BannerLiveStatus {
+  if (banner.bannerCategory === "Standard") return "active";
+  if (!banner.startTime || !banner.endTime) return "ended";
+  const startMs = parseBannerTimestampMs(banner.startTime, Boolean(banner.timezoneDependent), serverRegion);
+  const endMs = parseBannerTimestampMs(banner.endTime, Boolean(banner.timezoneDependent), serverRegion);
+  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return "ended";
+  const nowMs = now.getTime();
+  if (nowMs < startMs) return "upcoming";
+  if (nowMs <= endMs) return "active";
+  return "ended";
+}
+
+/** Returns remaining time in ms until an active banner ends (or until an upcoming banner starts). */
+export function getBannerRemainingMs(
+  banner: Pick<WishEventBanner, "startTime" | "endTime" | "timezoneDependent">,
+  now: Date = new Date(),
+  serverRegion: ServerRegion = "ASIA"
+): number {
+  const endMs = parseBannerTimestampMs(banner.endTime, Boolean(banner.timezoneDependent), serverRegion);
+  if (Number.isNaN(endMs)) return 0;
+  return Math.max(0, endMs - now.getTime());
+}
+
+/** Formats a positive duration in milliseconds into compact countdown text (e.g., "8d 4h" or "3h 22m"). */
+export function formatBannerCountdown(ms: number): string {
+  if (ms <= 0) return "Ended";
+  const totalMinutes = Math.floor(ms / 60_000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0) return `${days}d ${hours}h`;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  return `${Math.max(1, minutes)}m`;
+}
+
+/** Hydrates serialized `banner-radar.json` character/weapon/chronicled arrays into `WishEventBanner[]`. */
+export function mapFeedBannersToWishEventBanners(feed: {
+  characterBanners?: SerializedFeedBanner[];
+  weaponBanners?: SerializedFeedBanner[];
+  chronicledBanners?: SerializedFeedBanner[];
+}): WishEventBanner[] {
+  const results: WishEventBanner[] = [];
+  const push = (
+    list: SerializedFeedBanner[] | undefined,
+    category: WishEventBanner["bannerCategory"],
+    uigfType: number
+  ) => {
+    if (!Array.isArray(list)) return;
+    list.forEach((b, idx) => {
+      if (!b?.name) return;
+      results.push({
+        id: b.id || `feed-${uigfType}-${b.version}-${idx}`,
+        version: b.version || "Unknown",
+        startTime: b.start || "",
+        endTime: b.end || "",
+        uigfType,
+        bannerCategory: category,
+        order: idx + 1,
+        title: b.name,
+        shortName: b.shortName,
+        color: b.color,
+        bannerImage: b.bannerImage,
+        bannerImageBackup: b.bannerImageBackup,
+        featuredFiveStars: (b.featured5Star ?? []).map((_, i) => i + 1),
+        featuredFourStars: (b.featured4Star ?? []).map((_, i) => i + 1),
+        featuredNames: b.featured5Star ?? [],
+        featuredFourStarNames: b.featured4Star ?? [],
+        timezoneDependent: b.timezoneDependent === true ? true : undefined,
+      });
+    });
+  };
+
+  push(feed.characterBanners, "Character Event", 301);
+  push(feed.weaponBanners, "Weapon Event", 302);
+  push(feed.chronicledBanners, "Chronicled Wish", 500);
+
+  return results.sort((a, b) => b.startTime.localeCompare(a.startTime));
+}
+
+/**
+ * Returns banners currently running at `now` (excluding permanent Standard Wish).
+ * When `serverRegion` is provided, classifies precisely against that region's server time.
+ */
+export function getActiveWishBanners(
+  banners: WishEventBanner[],
+  now: Date = new Date(),
+  serverRegion?: ServerRegion
+): WishEventBanner[] {
+  if (serverRegion) {
+    return banners.filter(
+      (b) => b.bannerCategory !== "Standard" && classifyBannerStatus(b, now, serverRegion) === "active"
+    );
+  }
   const nowMs = now.getTime();
   return banners.filter((b) => {
     if (b.bannerCategory === "Standard") return false;
@@ -272,17 +414,39 @@ export function getActiveWishBanners(banners: WishEventBanner[], now: Date = new
     const startMs = Date.parse(b.startTime.replace(" ", "T") + "Z");
     const endMs = Date.parse(b.endTime.replace(" ", "T") + "Z");
     if (Number.isNaN(startMs) || Number.isNaN(endMs)) return false;
-    // Allow 18h timezone cushion across NA/EU/Asia servers
+    // Allow 18h timezone cushion across NA/EU/Asia servers when no region is specified
     const tzPadMs = 18 * 60 * 60 * 1000;
     return nowMs >= startMs - tzPadMs && nowMs <= endMs + tzPadMs;
   });
 }
 
 /**
+ * Returns upcoming banners scheduled to start after `now`.
+ */
+export function getUpcomingWishBanners(
+  banners: WishEventBanner[],
+  now: Date = new Date(),
+  serverRegion: ServerRegion = "ASIA"
+): WishEventBanner[] {
+  return banners.filter(
+    (b) => b.bannerCategory !== "Standard" && classifyBannerStatus(b, now, serverRegion) === "upcoming"
+  );
+}
+
+/**
  * Returns only completed historical banners whose duration has already ended (`endTime < now`).
  * Currently active banners stay out of History until their end time passes, then move here automatically.
  */
-export function getPastWishBanners(banners: WishEventBanner[], now: Date = new Date()): WishEventBanner[] {
+export function getPastWishBanners(
+  banners: WishEventBanner[],
+  now: Date = new Date(),
+  serverRegion?: ServerRegion
+): WishEventBanner[] {
+  if (serverRegion) {
+    return banners.filter(
+      (b) => b.bannerCategory !== "Standard" && classifyBannerStatus(b, now, serverRegion) === "ended"
+    );
+  }
   const nowMs = now.getTime();
   const activeIds = new Set(getActiveWishBanners(banners, now).map((b) => b.id));
   return banners.filter((b) => {
@@ -340,7 +504,7 @@ function normalizeMasterainPool(raw: RawPoolEntry[]): WishEventBanner[] {
 
 export type WishHistoryFetchResult = {
   banners: WishEventBanner[];
-  source: "paimon-moe" | "github" | "cache" | "empty";
+  source: "radar-feed" | "paimon-moe" | "github" | "cache" | "empty";
 };
 
 export class WishEventHistoryRepository {

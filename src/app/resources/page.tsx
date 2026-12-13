@@ -11,23 +11,16 @@ import {
   Coins, Package, Gem, Sparkles, BookOpen, Crown,
   TrendingUp, Minus, Plus, RefreshCw, AlertCircle,
 } from "lucide-react";
-import { RESOURCE_CATALOGUE, ResourceDefinition } from "@/lib/data/resources";
+import {
+  RESOURCE_CATALOGUE,
+  RESOURCE_CATEGORY_LABELS,
+  ResourceEntry,
+} from "@/lib/data/resources";
 import { usePlayerResources } from "@/lib/hooks/use-local-player";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { Pagination } from "@/components/ui/pagination";
 
-// Demo resource quantities (M2 uses live DB in future; here we show interactive client state)
-type ResourceEntry = ResourceDefinition & { quantity: number; target: number };
-
-const CATEGORY_LABELS: Record<string, string> = {
-  currency: "Currency",
-  exp: "EXP Books",
-  ascension_gem: "Ascension Gems",
-  talent_book: "Talent Books",
-  talent_boss: "Boss Materials & Crowns",
-  boss_material: "Boss Materials",
-  common_material: "Common Materials",
-};
+const CATEGORY_LABELS: Record<string, string> = RESOURCE_CATEGORY_LABELS;
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Coins, Package, Gem, Sparkles, BookOpen, Crown,

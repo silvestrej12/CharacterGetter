@@ -4,6 +4,8 @@ import {
   parsePaimonMoeBannersJs,
   getActiveWishBanners,
   getPastWishBanners,
+  classifyBannerStatus,
+  formatBannerCountdown,
 } from "./WishEventHistoryRepository";
 
 const SAMPLE_PAIMON_MOE_JS = `
@@ -94,5 +96,29 @@ describe("WishEventHistoryRepository paimon.moe parser", () => {
       "Harmonious Abundance",
       "Names Forged Beneath Blazing Skies",
     ]);
+  });
+
+  it("classifies timezone-dependent Phase 2 banners accurately across Asia, EU, and NA servers", () => {
+    const phase2Banner = {
+      bannerCategory: "Weapon Event" as const,
+      startTime: "2026-11-24 18:00:00",
+      endTime: "2026-12-15 14:59:59",
+      timezoneDependent: true,
+    };
+
+    // 2026-11-24 12:00:00 UTC = 20:00 Asia (active!), 13:00 EU (upcoming), 07:00 NA (upcoming)
+    const launchMidUtc = new Date("2026-11-24T12:00:00Z");
+    expect(classifyBannerStatus(phase2Banner, launchMidUtc, "ASIA")).toBe("active");
+    expect(classifyBannerStatus(phase2Banner, launchMidUtc, "EUROPE")).toBe("upcoming");
+    expect(classifyBannerStatus(phase2Banner, launchMidUtc, "AMERICA")).toBe("upcoming");
+
+    // 2026-12-15 10:00:00 UTC = 18:00 Asia (ended!), 11:00 EU (active!), 05:00 NA (active!)
+    const endDayUtc = new Date("2026-12-15T10:00:00Z");
+    expect(classifyBannerStatus(phase2Banner, endDayUtc, "ASIA")).toBe("ended");
+    expect(classifyBannerStatus(phase2Banner, endDayUtc, "EUROPE")).toBe("active");
+    expect(classifyBannerStatus(phase2Banner, endDayUtc, "AMERICA")).toBe("active");
+
+    expect(formatBannerCountdown(2 * 86_400_000 + 5 * 3_600_000)).toBe("2d 5h");
+    expect(formatBannerCountdown(0)).toBe("Ended");
   });
 });

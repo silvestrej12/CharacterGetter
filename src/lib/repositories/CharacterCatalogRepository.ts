@@ -81,4 +81,15 @@ export class CharacterCatalogRepository {
   }
 }
 
+export function mergeUpcomingRadarCharacters(
+  baseCatalog: GameCharacterType[],
+  upcomingCharacters: GameCharacterType[]
+): GameCharacterType[] {
+  if (!upcomingCharacters || upcomingCharacters.length === 0) return baseCatalog;
+  const existingIds = new Set(baseCatalog.map((c) => c.id.toLowerCase()));
+  const additions = upcomingCharacters.filter((u) => !existingIds.has(u.id.toLowerCase()));
+  if (additions.length === 0) return baseCatalog;
+  return [...additions, ...baseCatalog];
+}
+
 export const characterCatalogRepo = new CharacterCatalogRepository();

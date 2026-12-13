@@ -2,8 +2,8 @@ name: Update Banner Radar Feed
 
 on:
   schedule:
-    - cron: '0 1 * * *' # Runs daily at 01:00 UTC (zero AI, stdlib Python only)
-  workflow_dispatch:    # Allows manual triggering
+    - cron: '0 1 * * *' # Runs daily at 01:00 UTC (zero AI, stdlib Python only — lean & resource-efficient)
+  workflow_dispatch:    # Allows instant manual triggering on patch/phase-flip days
 
 permissions:
   contents: write
@@ -21,12 +21,23 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run zero-AI Banner Radar sync
+      - name: Run zero-AI Character & Weapon Banner Radar sync
         run: python scripts/sync_banner_radar.py
 
-      - name: Commit and push updated radar feed
+      - name: Commit and push updated radar feed (only when banner data changed)
         run: |
+          if git diff --quiet public/data/banner-radar.json; then
+            echo "No changes to public/data/banner-radar.json — skipping commit."
+            exit 0
+          fi
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add public/data/banner-radar.json
-          git diff --staged --quiet || (git commit -m "chore: update automated banner radar feed" && git push)
+          git commit -m "chore(radar): sync character & weapon banner radar"
+          git push
+
+      # Note: The frontend fetches the latest public/data/banner-radar.json directly from
+      # raw.githubusercontent.com (with fallback to bundled /data/banner-radar.json), so
+      # banner updates go live without requiring a site redeploy. If you also want pushes
+      # here to trigger a downstream deploy workflow, replace the checkout token with a PAT
+      # or call a deploy webhook step below.

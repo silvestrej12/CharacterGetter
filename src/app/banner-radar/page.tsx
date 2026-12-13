@@ -10,19 +10,23 @@ import { Input } from "@/components/ui/input";
 import {
   Radar, Sparkles, AlertTriangle, ShieldCheck, ExternalLink,
   ChevronLeft, ChevronRight, Info, PlusCircle, CheckCircle2, History,
-  TrendingUp, Users, Clock, AlertCircle, Bookmark, Compass, RefreshCw, Image as ImageIcon
+  TrendingUp, Users, Clock, AlertCircle, Bookmark, Compass, RefreshCw, Image as ImageIcon, Swords, Globe, X
 } from "lucide-react";
 import {
   BannerPrediction,
   estimateDaysUntilVersionPhase,
 } from "@/lib/data/banner-radar-data";
 import { getDemoData } from "@/lib/data/demo-provider";
+import { localDb } from "@/lib/db/indexed-db";
 import { usePlayerProfile, useBannerTracking } from "@/lib/hooks/use-local-player";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import {
   getActiveWishBanners,
   getPastWishBanners,
+  getBannerRemainingMs,
+  formatBannerCountdown,
 } from "@/lib/repositories/WishEventHistoryRepository";
+import { SERVER_REGIONS, ServerRegion } from "@/lib/utils/reset-schedule";
 import { UIGF_LAUNCHER_ARCHIVE_URL } from "@/lib/repositories/LauncherBackgroundRepository";
 import { useHybridBannerRadar } from "@/lib/repositories/BannerRadarRepository";
 import { Pagination } from "@/components/ui/pagination";
@@ -45,16 +49,46 @@ export default function BannerRadarPage() {
   const characterEventPity =
     trackedBanners.find((b) => b.bannerType === "CHARACTER_EVENT") ?? demo.characterEventPity;
 
-  // Tab: Rerun Radar vs Historical Wish Event Data (paimon.moe v1.0–latest)
+  // Server region (synced with Dexie savings_assumptions) + 1-minute live clock (zero network polling)
+  const [serverRegion, setServerRegion] = React.useState<ServerRegion>("ASIA");
+  const [nowTick, setNowTick] = React.useState<number>(() => Date.now());
+
+  React.useEffect(() => {
+    let cancelled = false;
+    localDb.settings
+      .get("savings_assumptions")
+      .then((rec) => {
+        if (cancelled) return;
+        const saved = rec?.value as { serverRegion?: ServerRegion } | undefined;
+        if (saved?.serverRegion && saved.serverRegion in SERVER_REGIONS) {
+          setServerRegion(saved.serverRegion);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const id = window.setInterval(() => setNowTick(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const nowDate = React.useMemo(() => new Date(nowTick), [nowTick]);
+
+  // Tab: Rerun Radar vs Historical Wish Event Data (v1.0–latest)
   const [activeTab, setActiveTab] = React.useState<"radar" | "history">("radar");
+  const [radarEntityTab, setRadarEntityTab] = React.useState<"characters" | "weapons">("characters");
   const {
     radar: hybridRadar,
     predictions,
+    weaponPredictions,
     historyBanners,
     historySource,
     isRefreshing: radarRefreshing,
     refresh: loadAutomatedRadar,
-  } = useHybridBannerRadar();
+  } = useHybridBannerRadar(serverRegion);
   const historyLoading = radarRefreshing && historyBanners.length === 0;
   const loadHistory = loadAutomatedRadar;
   const [historySearch, setHistorySearch] = React.useState("");
@@ -66,17 +100,17 @@ export default function BannerRadarPage() {
   const [activeBgIndex, setActiveBgIndex] = React.useState(0);
 
   const activeWishBanners = React.useMemo(
-    () => getActiveWishBanners(historyBanners),
-    [historyBanners]
+    () => getActiveWishBanners(historyBanners, nowDate, serverRegion),
+    [historyBanners, nowDate, serverRegion]
   );
 
   // Exclude currently running banners from Wish Event History until their duration ends
   const pastHistoryBanners = React.useMemo(
-    () => getPastWishBanners(historyBanners),
-    [historyBanners]
+    () => getPastWishBanners(historyBanners, nowDate, serverRegion),
+    [historyBanners, nowDate, serverRegion]
   );
 
-  // Live active Wish Event banners only (Character, Weapon, Chronicled)
+  // Live active Wish Event banners only (Character, Weapon, Chronicled) with live server-time countdowns
   const wishShowcaseSlides = React.useMemo(() => {
     return activeWishBanners
       .filter((b) => Boolean(b.bannerImage))
@@ -86,6 +120,8 @@ export default function BannerRadarPage() {
             ? b.featuredNames.slice(0, 3).join(", ") +
               (b.featuredNames.length > 3 ? ` +${b.featuredNames.length - 3}` : "")
             : b.shortName || b.bannerCategory;
+        const remainingMs = getBannerRemainingMs(b, nowDate, serverRegion);
+        const countdown = formatBannerCountdown(remainingMs);
         return {
           id: `wish-${b.id}`,
           title: b.title,
@@ -93,10 +129,10 @@ export default function BannerRadarPage() {
           badge: b.bannerCategory.replace(" Event", "").replace(" Wish", ""),
           image: b.bannerImage!,
           fallbackImage: b.bannerImageBackup,
-          dateLabel: `Ends ${b.endTime.slice(0, 10)}`,
+          dateLabel: `Ends in ${countdown} (${b.endTime.slice(0, 10)})`,
         };
       });
-  }, [activeWishBanners]);
+  }, [activeWishBanners, nowDate, serverRegion]);
 
   const activeSlide = wishShowcaseSlides[activeBgIndex] ?? wishShowcaseSlides[0] ?? null;
 
@@ -133,6 +169,7 @@ export default function BannerRadarPage() {
   // Community submission modal state
   const [submissionOpen, setSubmissionOpen] = React.useState<boolean>(false);
   const [submissionSuccess, setSubmissionSuccess] = React.useState<boolean>(false);
+  const submissionTimerRef = React.useRef<number | null>(null);
   const [submissionData, setSubmissionData] = React.useState({
     characterName: "",
     version: "7.3",
@@ -140,6 +177,46 @@ export default function BannerRadarPage() {
     sourceUrl: "",
     evidenceNotes: "",
   });
+
+  const closeSubmissionModal = React.useCallback(() => {
+    if (submissionTimerRef.current !== null) {
+      window.clearTimeout(submissionTimerRef.current);
+      submissionTimerRef.current = null;
+    }
+    setSubmissionOpen(false);
+    setSubmissionSuccess(false);
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (submissionTimerRef.current !== null) {
+        window.clearTimeout(submissionTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Escape key close & body scroll lock whenever either modal is open
+  const anyModalOpen = Boolean(selectedPrediction) || submissionOpen;
+  React.useEffect(() => {
+    if (!anyModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setSelectedPrediction(null);
+        closeSubmissionModal();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [anyModalOpen, closeSubmissionModal]);
 
   const versions = React.useMemo(
     () => [
@@ -165,6 +242,31 @@ export default function BannerRadarPage() {
       }),
     [predictions, filterVersion, filterStatus, searchQuery]
   );
+
+  const filteredWeaponPredictions = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return weaponPredictions.filter((w) => {
+      const matchVer = filterVersion === "all" || w.estimatedVersion === filterVersion;
+      const matchSearch =
+        !q ||
+        w.weaponName.toLowerCase().includes(q) ||
+        w.weaponType.toLowerCase().includes(q) ||
+        (w.secondaryStatType?.toLowerCase().includes(q) ?? false);
+      return matchVer && matchSearch;
+    });
+  }, [weaponPredictions, filterVersion, searchQuery]);
+
+  const lastSyncedLabel = React.useMemo(() => {
+    if (!hybridRadar.generatedAt) return null;
+    const parsed = Date.parse(hybridRadar.generatedAt);
+    if (Number.isNaN(parsed)) return hybridRadar.generatedAt.slice(0, 10);
+    return new Date(parsed).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }, [hybridRadar.generatedAt]);
 
   const filteredHistory = React.useMemo(() => {
     const q = debouncedHistorySearch.trim().toLowerCase();
@@ -194,16 +296,20 @@ export default function BannerRadarPage() {
   function handleSubmittal(e: React.FormEvent) {
     e.preventDefault();
     setSubmissionSuccess(true);
-    setTimeout(() => {
+    setSubmissionData({
+      characterName: "",
+      version: "7.3",
+      sourcePlatform: "Reddit",
+      sourceUrl: "",
+      evidenceNotes: "",
+    });
+    if (submissionTimerRef.current !== null) {
+      window.clearTimeout(submissionTimerRef.current);
+    }
+    submissionTimerRef.current = window.setTimeout(() => {
+      submissionTimerRef.current = null;
       setSubmissionSuccess(false);
       setSubmissionOpen(false);
-      setSubmissionData({
-        characterName: "",
-        version: "5.4",
-        sourcePlatform: "Reddit",
-        sourceUrl: "",
-        evidenceNotes: "",
-      });
     }, 2000);
   }
 
@@ -223,7 +329,22 @@ export default function BannerRadarPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/40 border border-border/60 rounded-lg px-2 py-1">
+            <Globe className="w-3.5 h-3.5 text-gold-500" />
+            <select
+              aria-label="Server region timezone"
+              value={serverRegion}
+              onChange={(e) => setServerRegion(e.target.value as ServerRegion)}
+              className="bg-transparent text-xs font-medium text-foreground outline-none cursor-pointer"
+            >
+              {(Object.keys(SERVER_REGIONS) as ServerRegion[]).map((key) => (
+                <option key={key} value={key} className="bg-card text-foreground">
+                  {SERVER_REGIONS[key].label}
+                </option>
+              ))}
+            </select>
+          </label>
           <Button
             variant="outline-gold"
             size="sm"
@@ -287,10 +408,15 @@ export default function BannerRadarPage() {
         </div>
 
         {activeTab === "radar" && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {lastSyncedLabel && (
+              <span className="text-[11px] text-muted-foreground font-mono">
+                Last synced: {lastSyncedLabel}
+              </span>
+            )}
             <Badge variant="outline" className="text-[10px] font-mono">
               {hybridRadar.mode === "hybrid"
-                ? `Auto-Radar · Hybrid${hybridRadar.generatedAt ? ` (${hybridRadar.generatedAt.slice(0, 10)})` : ""}`
+                ? `Auto-Radar · ${hybridRadar.feedOrigin === "remote" ? "Live GitHub" : "Hybrid"}`
                 : hybridRadar.mode === "drought-only"
                   ? "Auto-Radar · Drought Engine"
                   : hybridRadar.mode === "feed-only"
@@ -311,15 +437,22 @@ export default function BannerRadarPage() {
         )}
 
         {activeTab === "history" && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {lastSyncedLabel && (
+              <span className="text-[11px] text-muted-foreground font-mono">
+                Last synced: {lastSyncedLabel}
+              </span>
+            )}
             <Badge variant="outline" className="text-[10px] font-mono">
-              {historySource === "paimon-moe"
-                ? `paimon.moe Live${latestPastHistoryVersion ? ` · v1.0–v${latestPastHistoryVersion}` : ""}`
-                : historySource === "github"
-                  ? "GitHub Archive"
-                  : historySource === "cache"
-                    ? `Cached${latestPastHistoryVersion ? ` · v1.0–v${latestPastHistoryVersion}` : ""}`
-                    : "Not Loaded"}
+              {historySource === "radar-feed"
+                ? `Unified Feed${latestPastHistoryVersion ? ` · v1.0–v${latestPastHistoryVersion}` : ""}`
+                : historySource === "paimon-moe"
+                  ? `paimon.moe Live${latestPastHistoryVersion ? ` · v1.0–v${latestPastHistoryVersion}` : ""}`
+                  : historySource === "github"
+                    ? "GitHub Archive"
+                    : historySource === "cache"
+                      ? `Cached${latestPastHistoryVersion ? ` · v1.0–v${latestPastHistoryVersion}` : ""}`
+                      : "Not Loaded"}
             </Badge>
             <Button
               variant="outline"
@@ -482,11 +615,39 @@ export default function BannerRadarPage() {
         </Card>
       )}
 
-      {/* Filters Bar */}
+      {/* Filters Bar + Characters / Weapons Radar Toggle */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="flex flex-wrap gap-2 items-center">
+          {/* Characters | Weapons Segmented Toggle */}
+          <div className="flex gap-1 p-0.5 bg-muted/40 rounded-md border border-border/60">
+            <button
+              type="button"
+              onClick={() => setRadarEntityTab("characters")}
+              className={`text-xs px-2.5 py-1 rounded transition-colors inline-flex items-center gap-1.5 ${
+                radarEntityTab === "characters"
+                  ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Users className="w-3 h-3" />
+              Characters ({predictions.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setRadarEntityTab("weapons")}
+              className={`text-xs px-2.5 py-1 rounded transition-colors inline-flex items-center gap-1.5 ${
+                radarEntityTab === "weapons"
+                  ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Swords className="w-3 h-3" />
+              Weapons ({weaponPredictions.length})
+            </button>
+          </div>
+
           <Input
-            placeholder="Filter by character..."
+            placeholder={radarEntityTab === "weapons" ? "Filter by weapon..." : "Filter by character..."}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="h-8 text-xs sm:w-48"
@@ -508,29 +669,174 @@ export default function BannerRadarPage() {
             ))}
           </div>
 
-          {/* Status Filter */}
-          <div className="flex gap-1 p-0.5 bg-muted/40 rounded-md border border-border/60">
-            {statuses.map((s) => (
-              <button
-                key={s}
-                onClick={() => setFilterStatus(s)}
-                className={`text-xs px-2.5 py-1 rounded transition-colors ${filterStatus === s
-                    ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
-                  }`}
-              >
-                {s === "all" ? "All Statuses" : s}
-              </button>
-            ))}
-          </div>
+          {/* Status Filter (Characters tab) */}
+          {radarEntityTab === "characters" && (
+            <div className="flex gap-1 p-0.5 bg-muted/40 rounded-md border border-border/60">
+              {statuses.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setFilterStatus(s)}
+                  className={`text-xs px-2.5 py-1 rounded transition-colors ${filterStatus === s
+                      ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  {s === "all" ? "All Statuses" : s}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <p className="text-xs text-muted-foreground font-mono">
-          Showing {filteredPredictions.length} prediction(s)
+          Showing {radarEntityTab === "weapons" ? filteredWeaponPredictions.length : filteredPredictions.length} prediction(s)
         </p>
       </div>
 
-      {/* Predictions Grid */}
+      {/* Weapon Rerun Drought Grid */}
+      {radarEntityTab === "weapons" ? (
+        filteredWeaponPredictions.length === 0 ? (
+          <Card className="p-8 text-center border-dashed border-border">
+            <p className="text-sm font-medium text-foreground">No limited 5★ weapon drought predictions match your filter.</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Standard-pool 5★ weapons and currently running Weapon Event weapons are automatically excluded.
+            </p>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredWeaponPredictions.map((wp) => {
+              const tierLabel =
+                wp.isOfficial || wp.tier === "official"
+                  ? "Official"
+                  : wp.tier === "first-rerun"
+                    ? "First Rerun Window"
+                    : wp.tier === "chronicled"
+                      ? "Chronicled Drought"
+                      : "Overdue Rerun";
+              return (
+                <Card
+                  key={wp.id}
+                  className={`border-border/70 overflow-hidden flex flex-col justify-between transition-all hover:border-gold-500/40 ${
+                    wp.isOfficial ? "ring-1 ring-emerald-500/30 bg-emerald-500/5" : ""
+                  }`}
+                >
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge variant="rarity-5" className="text-xs">
+                        {"★".repeat(wp.rarity)}
+                      </Badge>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-muted/60 border border-border/60 text-foreground font-semibold">
+                          v{wp.estimatedVersion} Phase {wp.estimatedPhase}
+                        </span>
+                        <span
+                          className={`text-xs font-semibold px-2 py-0.5 rounded border ${
+                            wp.isOfficial || wp.tier === "official"
+                              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                              : wp.tier === "first-rerun"
+                                ? "bg-gold-500/15 text-gold-600 dark:text-gold-400 border-gold-500/30"
+                                : wp.tier === "chronicled"
+                                  ? "bg-violet-500/15 text-violet-400 border-violet-500/30"
+                                  : "bg-blue-500/15 text-blue-400 border-blue-500/30"
+                          }`}
+                        >
+                          {tierLabel}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center shrink-0 text-gold-400">
+                        <Swords className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-base font-bold text-foreground leading-tight truncate">
+                          {wp.weaponName}
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {wp.weaponType}
+                          {wp.secondaryStatType ? ` · ${wp.secondaryStatType}` : ""}
+                          {" · "}
+                          {wp.bannerType === "CHRONICLED_WISH" ? "Chronicled Wish" : "Weapon Event"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">
+                          {wp.isOfficial || wp.tier === "official" ? "Official Confirmation" : "Rerun Likelihood"}
+                        </span>
+                        <span
+                          className={`font-mono font-bold ${
+                            wp.isOfficial || wp.tier === "official"
+                              ? "text-emerald-500 dark:text-emerald-400"
+                              : "text-gold-500"
+                          }`}
+                        >
+                          {wp.probabilityPercentage}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            wp.isOfficial || wp.tier === "official"
+                              ? "bg-gradient-to-r from-emerald-500 to-teal-400"
+                              : "bg-gradient-to-r from-amber-500 to-gold-400"
+                          }`}
+                          style={{ width: `${wp.probabilityPercentage}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] bg-muted/20 rounded-lg p-2.5 border border-border/50">
+                      <div>
+                        <span className="text-muted-foreground block text-[10px]">Last Seen</span>
+                        <span className="font-mono font-semibold text-foreground">
+                          {wp.droughtStats.runCount === 0
+                            ? "New Debut"
+                            : `v${wp.droughtStats.lastVersion}`}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground block text-[10px]">
+                          {wp.droughtStats.runCount === 0 ? "Release" : "Drought"}
+                        </span>
+                        <span className="font-mono font-semibold text-foreground">
+                          {wp.droughtStats.runCount === 0
+                            ? `v${wp.estimatedVersion} P${wp.estimatedPhase}`
+                            : `~${Math.round(wp.droughtStats.patchesSinceLastRun)}p (${wp.droughtStats.daysSinceLastRun}d)`}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground block text-[10px]">Total Runs</span>
+                        <span className="font-mono font-semibold text-foreground">
+                          {wp.droughtStats.runCount === 0 ? "Debut" : wp.droughtStats.runCount}
+                        </span>
+                      </div>
+                    </div>
+
+                    {wp.officialUrl && (
+                      <a
+                        href={wp.officialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 hover:underline"
+                      >
+                        {wp.officialUrl.includes("hoyolab.com")
+                          ? "Official HoYoLAB Notice"
+                          : "Official HoYoverse Notice"}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        )
+      ) : (
+      /* Predictions Grid */
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredPredictions.map((pred) => {
           const evalRes = pred.evaluation;
@@ -664,6 +970,7 @@ export default function BannerRadarPage() {
           );
         })}
       </div>
+      )}
       </>
       )}
 
@@ -784,16 +1091,30 @@ export default function BannerRadarPage() {
 
       {/* "Why this percentage?" Explanation Modal */}
       {selectedPrediction && (
-        <div className="fixed inset-0 lg:left-64 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200">
-          <Card className="genshin-modal max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-border/60 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-xl font-bold text-foreground">
+        <div
+          className="!mt-0 fixed inset-x-0 bottom-0 top-14 lg:left-64 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedPrediction(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedPrediction.characterName} score breakdown`}
+            className="genshin-modal max-w-2xl w-full max-h-full flex flex-col rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Header */}
+            <div className="shrink-0 flex items-start justify-between gap-3 px-5 py-4 border-b border-border/60 bg-muted/20">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-lg sm:text-xl font-bold text-foreground truncate">
                     {selectedPrediction.characterName} (v{selectedPrediction.estimatedVersion})
                   </h3>
-                  <Badge variant="gold">
-                    {selectedPrediction.evaluation.isOfficiallyConfirmed ? "100% Official" : `${selectedPrediction.evaluation.probabilityPercentage}% Estimated`}
+                  <Badge variant={selectedPrediction.evaluation.isOfficiallyConfirmed ? "default" : "gold"}>
+                    {selectedPrediction.evaluation.isOfficiallyConfirmed
+                      ? "100% Official"
+                      : `${selectedPrediction.evaluation.probabilityPercentage}% Estimated`}
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -802,192 +1123,240 @@ export default function BannerRadarPage() {
               </div>
 
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
+                aria-label="Close"
                 onClick={() => setSelectedPrediction(null)}
-                className="text-xs"
+                className="h-8 w-8 p-0 shrink-0"
               >
-                Close
+                <X className="w-4 h-4" />
               </Button>
             </div>
 
-            {/* Explanation Summary */}
-            <div className="p-3.5 rounded-lg bg-gold-500/10 border border-gold-500/20 text-xs text-foreground leading-relaxed">
-              <p className="font-semibold text-gold-700 dark:text-gold-300 mb-1 flex items-center gap-1.5">
-                <Info className="w-4 h-4" />
-                Algorithm Assessment:
-              </p>
-              {selectedPrediction.evaluation.summaryExplanation}
-            </div>
+            {/* Scrollable Body */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-5">
+              {/* Explanation Summary */}
+              <div className="p-3.5 rounded-lg bg-gold-500/10 border border-gold-500/20 text-xs text-foreground leading-relaxed">
+                <p className="font-semibold text-gold-700 dark:text-gold-300 mb-1 flex items-center gap-1.5">
+                  <Info className="w-4 h-4 shrink-0" />
+                  Algorithm Assessment:
+                </p>
+                {selectedPrediction.evaluation.summaryExplanation}
+              </div>
 
-            {/* 5-Factor Score Breakdown */}
-            <div className="space-y-3">
-              <h4 className="text-sm font-semibold text-foreground">5-Factor Weight Breakdown:</h4>
+              {/* 5-Factor Score Breakdown */}
+              <div className="space-y-2.5">
+                <h4 className="text-sm font-semibold text-foreground">5-Factor Weight Breakdown:</h4>
 
-              {[
-                {
-                  name: "Historical Source Accuracy (30%)",
-                  factor: selectedPrediction.evaluation.breakdown.historicalSourceAccuracy,
-                },
-                {
-                  name: "Independent Source Agreement (25%)",
-                  factor: selectedPrediction.evaluation.breakdown.independentSourceAgreement,
-                },
-                {
-                  name: "Evidence Credibility (20%)",
-                  factor: selectedPrediction.evaluation.breakdown.evidenceCredibility,
-                },
-                {
-                  name: "Evidence Freshness (15%)",
-                  factor: selectedPrediction.evaluation.breakdown.evidenceFreshness,
-                },
-                {
-                  name: "Consistency & Lack of Contradiction (10%)",
-                  factor: selectedPrediction.evaluation.breakdown.consistencyWithOtherEvidence,
-                },
-              ].map(({ name, factor }) => (
-                <div key={name} className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-foreground">{name}</span>
-                    <span className="font-mono font-bold text-gold-600 dark:text-gold-400">
-                      +{factor.weightedScore}% (raw: {factor.rawScore}%)
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{factor.explanation}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Evidence Citation List */}
-            <div className="space-y-3">
-              <h4 className="text-sm font-semibold text-foreground">Attributed Primary Evidence:</h4>
-              <div className="space-y-2">
-                {selectedPrediction.evidence.map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="p-3 rounded-lg border border-border/60 bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-foreground">{ev.source.name}</span>
-                        <Badge variant="outline" className="text-[10px]">
-                          {ev.source.platform}
-                        </Badge>
-                        <Badge variant={ev.stance === "Contradicts" ? "destructive" : "default"} className="text-[10px]">
-                          {ev.stance}
-                        </Badge>
-                      </div>
-                      <p className="text-muted-foreground mt-0.5">
-                        Claim: {ev.claimType} · Historical Accuracy: {Math.round(ev.source.historicalAccuracy * 100)}%
-                      </p>
+                {[
+                  {
+                    name: "Historical Source Accuracy (30%)",
+                    factor: selectedPrediction.evaluation.breakdown.historicalSourceAccuracy,
+                  },
+                  {
+                    name: "Independent Source Agreement (25%)",
+                    factor: selectedPrediction.evaluation.breakdown.independentSourceAgreement,
+                  },
+                  {
+                    name: "Evidence Credibility (20%)",
+                    factor: selectedPrediction.evaluation.breakdown.evidenceCredibility,
+                  },
+                  {
+                    name: "Evidence Freshness (15%)",
+                    factor: selectedPrediction.evaluation.breakdown.evidenceFreshness,
+                  },
+                  {
+                    name: "Consistency & Lack of Contradiction (10%)",
+                    factor: selectedPrediction.evaluation.breakdown.consistencyWithOtherEvidence,
+                  },
+                ].map(({ name, factor }) => (
+                  <div key={name} className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-foreground">{name}</span>
+                      <span className="font-mono font-bold text-gold-600 dark:text-gold-400 shrink-0">
+                        +{factor.weightedScore}% (raw: {factor.rawScore}%)
+                      </span>
                     </div>
-
-                    <a
-                      href={ev.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-gold-600 dark:text-gold-400 hover:underline shrink-0"
-                    >
-                      Original Post <ExternalLink className="w-3 h-3" />
-                    </a>
+                    <p className="text-xs text-muted-foreground">{factor.explanation}</p>
                   </div>
                 ))}
               </div>
+
+              {/* Evidence Citation List */}
+              <div className="space-y-2.5">
+                <h4 className="text-sm font-semibold text-foreground">Attributed Primary Evidence:</h4>
+                <div className="space-y-2">
+                  {selectedPrediction.evidence.map((ev) => (
+                    <div
+                      key={ev.id}
+                      className="p-3 rounded-lg border border-border/60 bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-foreground">{ev.source.name}</span>
+                          <Badge variant="outline" className="text-[10px]">
+                            {ev.source.platform}
+                          </Badge>
+                          <Badge variant={ev.stance === "Contradicts" ? "destructive" : "default"} className="text-[10px]">
+                            {ev.stance}
+                          </Badge>
+                        </div>
+                        <p className="text-muted-foreground mt-0.5">
+                          Claim: {ev.claimType} · Historical Accuracy: {Math.round(ev.source.historicalAccuracy * 100)}%
+                        </p>
+                      </div>
+
+                      <a
+                        href={ev.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-gold-600 dark:text-gold-400 hover:underline shrink-0"
+                      >
+                        Original Post <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </Card>
+          </div>
         </div>
       )}
 
       {/* Community Evidence Link Submission Modal */}
       {submissionOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <Card className="max-w-md w-full border-gold-500/40 p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
-              <h3 className="font-bold text-base text-foreground flex items-center gap-2">
-                <PlusCircle className="w-4 h-4 text-gold-500" />
+        <div
+          className="!mt-0 fixed inset-x-0 bottom-0 top-14 lg:left-64 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeSubmissionModal();
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Submit Banner Prediction Evidence"
+            className="genshin-modal max-w-md w-full max-h-full flex flex-col rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Sticky Header */}
+            <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-3.5 border-b border-border/60 bg-muted/20">
+              <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <PlusCircle className="w-4 h-4 text-gold-500 shrink-0" />
                 Submit Banner Prediction Evidence
               </h3>
-              <Button variant="ghost" size="sm" onClick={() => setSubmissionOpen(false)} className="text-xs">
-                Cancel
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label="Close"
+                onClick={closeSubmissionModal}
+                className="h-8 w-8 p-0 shrink-0"
+              >
+                <X className="w-4 h-4" />
               </Button>
             </div>
 
-            {submissionSuccess ? (
-              <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
-                <span>Evidence submitted to the community verification queue!</span>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmittal} className="space-y-3 text-xs">
-                <div className="space-y-1">
-                  <label className="font-semibold text-muted-foreground uppercase">Character</label>
-                  <Input
-                    required
-                    placeholder="e.g. Mavuika, Capitano, Furina"
-                    value={submissionData.characterName}
-                    onChange={(e) => setSubmissionData({ ...submissionData, characterName: e.target.value })}
-                    className="h-8 text-xs"
-                  />
+            {/* Scrollable Form Body */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5">
+              {submissionSuccess ? (
+                <div className="p-4 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2.5">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <span>Evidence submitted to the community verification queue!</span>
                 </div>
-
-                <div className="grid grid-cols-2 gap-2">
+              ) : (
+                <form onSubmit={handleSubmittal} className="space-y-3.5 text-xs">
                   <div className="space-y-1">
-                    <label className="font-semibold text-muted-foreground uppercase">Estimated Version</label>
+                    <label className="text-[11px] font-semibold text-muted-foreground uppercase block">
+                      Character or Weapon
+                    </label>
                     <Input
                       required
-                      placeholder="e.g. 5.4"
-                      value={submissionData.version}
-                      onChange={(e) => setSubmissionData({ ...submissionData, version: e.target.value })}
-                      className="h-8 text-xs"
+                      placeholder="e.g. Anastasya, Danica, Staff of Homa"
+                      value={submissionData.characterName}
+                      onChange={(e) => setSubmissionData({ ...submissionData, characterName: e.target.value })}
+                      className="h-9 text-xs"
                     />
                   </div>
-                  <div className="space-y-1">
-                    <label className="font-semibold text-muted-foreground uppercase">Source Platform</label>
-                    <select
-                      className="w-full h-8 px-2 rounded-md border border-border/70 bg-card text-xs text-foreground"
-                      value={submissionData.sourcePlatform}
-                      onChange={(e) => setSubmissionData({ ...submissionData, sourcePlatform: e.target.value })}
-                    >
-                      <option value="Reddit">Reddit</option>
-                      <option value="Discord">Discord</option>
-                      <option value="X">X (Twitter)</option>
-                      <option value="Bilibili">Bilibili</option>
-                      <option value="YouTube">YouTube</option>
-                      <option value="Official">Official Source</option>
-                    </select>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-muted-foreground uppercase block">
+                        Estimated Version
+                      </label>
+                      <Input
+                        required
+                        placeholder="e.g. 7.3"
+                        value={submissionData.version}
+                        onChange={(e) => setSubmissionData({ ...submissionData, version: e.target.value })}
+                        className="h-9 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-muted-foreground uppercase block">
+                        Source Platform
+                      </label>
+                      <select
+                        className="w-full h-9 px-2.5 rounded-md border border-border bg-background/60 text-xs text-foreground outline-none focus:border-gold-500"
+                        value={submissionData.sourcePlatform}
+                        onChange={(e) => setSubmissionData({ ...submissionData, sourcePlatform: e.target.value })}
+                      >
+                        <option value="Official" className="bg-card">Official (HoYoLAB / HoYoverse)</option>
+                        <option value="Reddit" className="bg-card">Reddit</option>
+                        <option value="Discord" className="bg-card">Discord</option>
+                        <option value="X" className="bg-card">X (Twitter)</option>
+                        <option value="Bilibili" className="bg-card">Bilibili</option>
+                        <option value="YouTube" className="bg-card">YouTube</option>
+                      </select>
+                    </div>
                   </div>
-                </div>
 
-                <div className="space-y-1">
-                  <label className="font-semibold text-muted-foreground uppercase">Original Post URL</label>
-                  <Input
-                    required
-                    type="url"
-                    placeholder="https://reddit.com/r/Genshin_Impact_Leaks/..."
-                    value={submissionData.sourceUrl}
-                    onChange={(e) => setSubmissionData({ ...submissionData, sourceUrl: e.target.value })}
-                    className="h-8 text-xs"
-                  />
-                </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-muted-foreground uppercase block">
+                      Original Post URL
+                    </label>
+                    <Input
+                      required
+                      type="url"
+                      placeholder="https://www.hoyolab.com/article/..."
+                      value={submissionData.sourceUrl}
+                      onChange={(e) => setSubmissionData({ ...submissionData, sourceUrl: e.target.value })}
+                      className="h-9 text-xs"
+                    />
+                  </div>
 
-                <div className="space-y-1">
-                  <label className="font-semibold text-muted-foreground uppercase">Evidence Summary & Attribution</label>
-                  <textarea
-                    required
-                    rows={3}
-                    placeholder="Describe datamined files, leaker attribution, or livestream timestamps..."
-                    value={submissionData.evidenceNotes}
-                    onChange={(e) => setSubmissionData({ ...submissionData, evidenceNotes: e.target.value })}
-                    className="w-full p-2 rounded-md border border-border/70 bg-card text-xs focus:ring-1 focus:ring-gold-500"
-                  />
-                </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-muted-foreground uppercase block">
+                      Evidence Summary &amp; Attribution
+                    </label>
+                    <textarea
+                      required
+                      rows={3}
+                      placeholder="Describe datamined files, official notice details, or livestream timestamps..."
+                      value={submissionData.evidenceNotes}
+                      onChange={(e) => setSubmissionData({ ...submissionData, evidenceNotes: e.target.value })}
+                      className="w-full p-2.5 rounded-md border border-border bg-background/60 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-gold-500"
+                    />
+                  </div>
 
-                <Button type="submit" variant="fantasy" size="sm" className="w-full text-xs">
-                  Submit for Verification
-                </Button>
-              </form>
-            )}
-          </Card>
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={closeSubmissionModal}
+                      className="text-xs h-8 px-3"
+                    >
+                      Cancel
+                    </Button>
+                    <Button type="submit" variant="fantasy" size="sm" className="text-xs h-8 px-4">
+                      Submit for Verification
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </AppShell>

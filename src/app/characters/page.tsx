@@ -7,11 +7,17 @@ import { CharacterCard } from "@/components/ui/character-card";
 import { ModalCharacterPortrait } from "@/components/characters/modal-character-portrait";
 import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
 import { GENSHIN_DB_CHARACTERS } from "@/lib/data/genshin-db-catalog";
-import { characterCatalogRepo } from "@/lib/repositories/CharacterCatalogRepository";
+import { characterCatalogRepo, mergeUpcomingRadarCharacters } from "@/lib/repositories/CharacterCatalogRepository";
+import { useHybridBannerRadar } from "@/lib/repositories/BannerRadarRepository";
 import { playerCharacterRepo } from "@/lib/repositories/PlayerCharacterRepository";
 import { weaponCatalogRepo, SharedWeaponSummary } from "@/lib/repositories/WeaponCatalogRepository";
 import { playerWeaponRepo } from "@/lib/repositories/PlayerWeaponRepository";
-import { usePlayerCharacters, usePlayerWeapons } from "@/lib/hooks/use-local-player";
+import { usePlayerCharacters, usePlayerResources, usePlayerWeapons } from "@/lib/hooks/use-local-player";
+import {
+  buildCharacterMaterialProgressionEntries,
+  RESOURCE_CATEGORY_LABELS,
+  ResourceEntry,
+} from "@/lib/data/resources";
 import { getCharacterPortrait } from "@/lib/data/character-portraits";
 import type { GameCharacterType } from "@/lib/data/schemas";
 import { Button } from "@/components/ui/button";
@@ -29,7 +35,7 @@ import {
   getValidAscensionsForLevel,
 } from "@/lib/utils/progression";
 import {
-  Plus, Search, Sparkles, Swords, X, Pencil, Save, CheckCircle2, AlertTriangle, Sword, Shield, Minus, Check, SlidersHorizontal, ChevronDown, ChevronUp,
+  Plus, Search, Sparkles, Swords, X, Pencil, Save, CheckCircle2, AlertTriangle, Sword, Shield, Minus, Check, SlidersHorizontal, ChevronDown, ChevronUp, Radar, Calendar, ExternalLink, Package, Coins, Gem, BookOpen, Crown, Zap, Wind,
 } from "lucide-react";
 
 const ELEMENTS = ["All", "Pyro", "Hydro", "Anemo", "Electro", "Dendro", "Cryo", "Geo"];
@@ -113,11 +119,26 @@ const SIGNATURE_WEAPONS_BY_CHAR: Record<string, string[]> = {
   xilonen: ["Peak Patrol Song"],
   chasca: ["Astral Vulture's Crimson Plumage"],
   citlali: ["Starcaller's Watch"],
+  anastasya: ["Silverdawn"],
+  danica: ["Torrents of Spring"],
+  varka: ["Gest of the Mighty Wolf"],
+  nicole: ["Angelos' Heptades"],
 };
 
 const TAB_BASE = "text-xs px-3.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5";
 const TAB_ACTIVE = "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold";
 const TAB_IDLE = "text-muted-foreground hover:text-foreground";
+
+const RESOURCE_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Coins,
+  Package,
+  Gem,
+  Sparkles,
+  BookOpen,
+  Crown,
+  Zap,
+  Wind,
+};
 
 function Portrait({ urls, name, element }: { urls: (string | undefined)[]; name: string; element: string }) {
   const list = urls.filter(Boolean) as string[];
@@ -147,6 +168,7 @@ function Portrait({ urls, name, element }: { urls: (string | undefined)[]; name:
 export default function CharactersPage() {
   const { characters: dexieCharacters } = usePlayerCharacters();
   const { weapons: ownedWeapons } = usePlayerWeapons();
+  const { resources: storedResources, upsertResource } = usePlayerResources();
   const [weaponCatalog, setWeaponCatalog] = React.useState<SharedWeaponSummary[]>([]);
   const [showWeaponPicker, setShowWeaponPicker] = React.useState(false);
   const [weaponPickerSearch, setWeaponPickerSearch] = React.useState("");
@@ -204,9 +226,11 @@ export default function CharactersPage() {
   // Modal State
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeModalChar, setActiveModalChar] = React.useState<OwnedCharacter | null>(null);
-  const [modalTab, setModalTab] = React.useState<"overview" | "playstyles">("overview");
+  const [modalTab, setModalTab] = React.useState<"overview" | "materials" | "playstyles">("overview");
   const [selectedPlaystyleId, setSelectedPlaystyleId] = React.useState<string | null>(null);
   const [selectedRecSubstat, setSelectedRecSubstat] = React.useState<string>("All");
+  const [materialTargetAsc, setMaterialTargetAsc] = React.useState<number>(6);
+  const [materialTargetTalents, setMaterialTargetTalents] = React.useState<[number, number, number]>([9, 9, 9]);
 
   React.useEffect(() => {
     setPortraitError(false);
@@ -214,7 +238,54 @@ export default function CharactersPage() {
     setSelectedRecSubstat("All");
     setSaveMessage(null);
     setSaveError(null);
+    if (activeModalChar) {
+      const curAsc = activeModalChar.ascension ?? getAscension(activeModalChar.level);
+      setMaterialTargetAsc(Math.max(curAsc, 6));
+      setMaterialTargetTalents([
+        Math.max(activeModalChar.talentNormal, 9),
+        Math.max(activeModalChar.talentSkill, 9),
+        Math.max(activeModalChar.talentBurst, 9),
+      ]);
+    }
   }, [activeModalChar?.characterId]);
+
+  const modalMaterialEntries = React.useMemo<ResourceEntry[]>(() => {
+    if (!activeModalChar) return [];
+    const currentAsc = isEditing
+      ? draft.ascension
+      : activeModalChar.ascension ?? getAscension(activeModalChar.level);
+    const currentTalents: [number, number, number] = isEditing
+      ? [draft.talentNormal, draft.talentSkill, draft.talentBurst]
+      : [activeModalChar.talentNormal, activeModalChar.talentSkill, activeModalChar.talentBurst];
+    return buildCharacterMaterialProgressionEntries({
+      element: activeModalChar.element,
+      rarity: activeModalChar.rarity === 4 ? 4 : 5,
+      currentAscension: currentAsc,
+      targetAscension: Math.max(currentAsc, materialTargetAsc),
+      currentTalents,
+      targetTalents: [
+        Math.max(currentTalents[0], materialTargetTalents[0]),
+        Math.max(currentTalents[1], materialTargetTalents[1]),
+        Math.max(currentTalents[2], materialTargetTalents[2]),
+      ],
+      storedResources,
+    });
+  }, [activeModalChar, isEditing, draft, materialTargetAsc, materialTargetTalents, storedResources]);
+
+  const handleModalResourceQuantity = React.useCallback(
+    (entry: ResourceEntry, nextVal: number) => {
+      if (!Number.isFinite(nextVal)) return;
+      const saved = storedResources.find((r) => r.itemId === entry.id);
+      upsertResource({
+        itemId: entry.id,
+        name: entry.name,
+        category: entry.category,
+        quantity: Math.max(0, Math.floor(nextVal)),
+        targetQuantity: saved?.targetQuantity ?? entry.target,
+      }).catch(console.error);
+    },
+    [storedResources, upsertResource]
+  );
 
   const characterPlaystyles = React.useMemo(
     () => (activeModalChar ? getPlaystylesForCharacter(activeModalChar.characterId) : []),
@@ -351,6 +422,12 @@ export default function CharactersPage() {
 
   const [sharedCatalog, setSharedCatalog] = React.useState<GameCharacterType[]>(GENSHIN_DB_CHARACTERS);
   const [catalogSource, setCatalogSource] = React.useState<"firestore" | "cache" | "builtin">("builtin");
+  const { upcomingCharacters } = useHybridBannerRadar();
+
+  const mergedSharedCatalog = React.useMemo(
+    () => mergeUpcomingRadarCharacters(sharedCatalog, upcomingCharacters),
+    [sharedCatalog, upcomingCharacters]
+  );
 
   // Merge Dexie persisted character progression into the characters state
   React.useEffect(() => {
@@ -360,7 +437,7 @@ export default function CharactersPage() {
       for (const dc of dexieCharacters) {
         const existing = byId.get(dc.characterId);
         const def =
-          sharedCatalog.find((s) => s.id === dc.characterId) ??
+          mergedSharedCatalog.find((s) => s.id === dc.characterId) ??
           CANONICAL_CHARACTERS.find((s) => s.id === dc.characterId);
         if (existing) {
           byId.set(dc.characterId, {
@@ -396,7 +473,7 @@ export default function CharactersPage() {
       }
       return Array.from(byId.values());
     });
-  }, [dexieCharacters, sharedCatalog]);
+  }, [dexieCharacters, mergedSharedCatalog]);
 
   const weaponCatalogMap = React.useMemo(
     () => new Map(weaponCatalog.map((w) => [w.id, w])),
@@ -463,16 +540,40 @@ export default function CharactersPage() {
 
   const addableCharacters = React.useMemo(() => {
     const q = addSearch.trim().toLowerCase();
-    return sharedCatalog.filter((c) => {
+    return mergedSharedCatalog.filter((c) => {
       if (ownedIdSet.has(c.id)) return false;
       if (!q) return true;
       return (
         c.name.toLowerCase().includes(q) ||
         c.element.toLowerCase().includes(q) ||
-        c.weaponType.toLowerCase().includes(q)
+        c.weaponType.toLowerCase().includes(q) ||
+        (c.estimatedVersion ?? c.releaseVersion ?? "").toLowerCase().includes(q) ||
+        (c.isUpcoming && ("upcoming".includes(q) || (c.upcomingSource ?? "").includes(q)))
       );
     });
-  }, [sharedCatalog, ownedIdSet, addSearch]);
+  }, [mergedSharedCatalog, ownedIdSet, addSearch]);
+
+  const filteredUpcomingCharacters = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return upcomingCharacters.filter((char) => {
+      const matchesElement = selectedElement === "All" || char.element === selectedElement;
+      const matchesRarity =
+        selectedRarity === "All" ||
+        (selectedRarity === "5-Star" && char.rarity === 5) ||
+        (selectedRarity === "4-Star" && char.rarity === 4);
+      const matchesWeapon = selectedWeaponType === "All" || char.weaponType === selectedWeaponType;
+      const matchesSearch =
+        !q ||
+        char.name.toLowerCase().includes(q) ||
+        (char.title ?? "").toLowerCase().includes(q) ||
+        char.element.toLowerCase().includes(q) ||
+        char.weaponType.toLowerCase().includes(q) ||
+        (char.estimatedVersion ?? "").toLowerCase().includes(q) ||
+        "upcoming".includes(q) ||
+        (char.upcomingSource ?? "").includes(q);
+      return matchesElement && matchesRarity && matchesWeapon && matchesSearch;
+    });
+  }, [upcomingCharacters, selectedElement, selectedRarity, selectedWeaponType, searchQuery]);
 
   const ADD_PAGE_SIZE = 12;
   const [addPage, setAddPage] = React.useState(0);
@@ -536,7 +637,7 @@ export default function CharactersPage() {
       const createdList: OwnedCharacter[] = [];
       for (const base of bases) {
         try {
-          await playerCharacterRepo.addCharacter(base.id);
+          await playerCharacterRepo.addCharacter(base.id, { name: base.name });
         } catch {
           // ignore if already in Dexie
         }
@@ -978,6 +1079,164 @@ return (
       </div>
     )}
 
+    {/* Upcoming Characters from Banner Radar (Official Announcements & Reliable Leaks) */}
+    {filteredUpcomingCharacters.length > 0 && (
+      <section aria-label="Upcoming Characters from Banner Radar" className="space-y-3 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-border/60">
+          <div className="flex items-center gap-2 min-w-0">
+            <Radar className="w-4 h-4 text-gold-500 shrink-0" />
+            <h3 className="text-base font-bold text-foreground">
+              Upcoming Characters
+            </h3>
+            <Badge variant="gold" className="text-[10px]">
+              {filteredUpcomingCharacters.length} Pre-Release
+            </Badge>
+            <span className="hidden sm:inline text-xs text-muted-foreground">
+              Synced from Banner Radar official announcements &amp; leaks — add early to plan builds &amp; pulls.
+            </span>
+          </div>
+          <Link
+            to="/banner-radar"
+            className="text-xs font-medium text-gold-500 hover:text-gold-400 inline-flex items-center gap-1 shrink-0"
+          >
+            <span>Banner Radar</span>
+            <ExternalLink className="w-3 h-3" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          {filteredUpcomingCharacters.map((char) => {
+            const isRegistered = ownedIdSet.has(char.id);
+            const isOfficial = char.upcomingSource === "official";
+            const registeredEntry = isRegistered
+              ? characters.find((c) => c.characterId === char.id)
+              : undefined;
+            const elemVariant = char.element.toLowerCase() as
+              | "pyro"
+              | "hydro"
+              | "anemo"
+              | "electro"
+              | "dendro"
+              | "cryo"
+              | "geo";
+
+            return (
+              <div
+                key={char.id}
+                className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-all bg-card/85 ${
+                  isOfficial
+                    ? "border-emerald-500/35 hover:border-emerald-400/60"
+                    : "border-amber-500/30 hover:border-amber-400/55"
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <Badge
+                          variant={isOfficial ? "default" : "outline"}
+                          className={`text-[10px] px-1.5 py-0 ${
+                            isOfficial
+                              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                              : "border-amber-500/40 text-amber-300 bg-amber-500/10"
+                          }`}
+                        >
+                          {isOfficial
+                            ? "Official"
+                            : `Leak · ${char.probabilityPercentage ?? 70}%`}
+                        </Badge>
+                        {char.estimatedVersion && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground">
+                            <Calendar className="w-2.5 h-2.5" />
+                            v{char.estimatedVersion}
+                            {char.estimatedPhase ? ` P${char.estimatedPhase}` : ""}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="font-bold text-sm text-foreground mt-1.5 truncate">
+                        {char.name}
+                      </h4>
+                      {char.title && (
+                        <p className="text-[11px] text-muted-foreground italic truncate" title={char.title}>
+                          {char.title}
+                        </p>
+                      )}
+                    </div>
+                    <Badge
+                      variant={elemVariant}
+                      className="text-[10px] capitalize flex items-center gap-1 pl-1.5 pr-2 py-0.5 shrink-0"
+                    >
+                      <ElementIcon element={char.element} size="xs" />
+                      <span>{char.element}</span>
+                    </Badge>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                    <span className="font-semibold text-amber-400">{char.rarity}★</span>
+                    <span>·</span>
+                    <span>{char.weaponType}</span>
+                    {char.region && char.region !== "Other" && (
+                      <>
+                        <span>·</span>
+                        <span>{char.region}</span>
+                      </>
+                    )}
+                  </div>
+
+                  {(char.signatureWeapon || char.roleHint) && (
+                    <div className="text-[11px] text-muted-foreground space-y-0.5 pt-1 border-t border-border/50">
+                      {char.signatureWeapon && (
+                        <p className="truncate">
+                          <span className="text-foreground/80 font-medium">Sig:</span> {char.signatureWeapon}
+                        </p>
+                      )}
+                      {char.roleHint && <p className="truncate">{char.roleHint}</p>}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 pt-2 border-t border-border/60">
+                  {isRegistered && registeredEntry ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setActiveModalChar(registeredEntry);
+                        setModalTab("overview");
+                        setSelectedPlaystyleId(null);
+                      }}
+                      className="flex-1 h-8 text-xs gap-1.5 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Open Build Plan
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={addingChar}
+                      onClick={() => addCharacters([char])}
+                      className="flex-1 h-8 text-xs gap-1.5 bg-[#D7B66D] text-[#101B35] hover:bg-[#F2D38A] font-semibold"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Pre-Plan Character
+                    </Button>
+                  )}
+                  <Link
+                    to="/pull-planner"
+                    className="inline-flex items-center justify-center h-8 px-2.5 rounded-md border border-border/80 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-gold-500/40 transition-colors shrink-0"
+                  >
+                    Pulls
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
     {/* Character Detail Modal: responsive layout, keeps sidebar and fixed header visible */}
     {activeModalChar && (
       <div
@@ -1065,6 +1324,13 @@ return (
                   className={`${TAB_BASE} ${modalTab === "overview" ? TAB_ACTIVE : TAB_IDLE}`}
                 >
                   Overview
+                </button>
+                <button
+                  onClick={() => setModalTab("materials")}
+                  className={`${TAB_BASE} ${modalTab === "materials" ? TAB_ACTIVE : TAB_IDLE}`}
+                >
+                  <Package className="w-3.5 h-3.5" />
+                  Materials ({modalMaterialEntries.length})
                 </button>
                 <button
                   onClick={() => setModalTab("playstyles")}
@@ -1685,6 +1951,184 @@ return (
               )}
 
               {/* TAB 2: PLAYSTYLE ARCHETYPES */}
+              {modalTab === "materials" && (
+                <div className="space-y-4">
+                  {/* Target Ascension & Talents Controls */}
+                  <div className="p-4 rounded-xl border border-border/70 bg-card/80 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
+                          <Package className="w-4 h-4 text-gold-500" />
+                          Materials Progression
+                        </h4>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          Synced live with your Resource Inventory — adjust targets or owned quantities below.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {([
+                          { label: "8/8/8", val: [8, 8, 8] as [number, number, number] },
+                          { label: "9/9/9", val: [9, 9, 9] as [number, number, number] },
+                          { label: "10/10/10", val: [10, 10, 10] as [number, number, number] },
+                        ]).map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() => {
+                              setMaterialTargetAsc(6);
+                              setMaterialTargetTalents(preset.val);
+                            }}
+                            className="text-[10px] font-mono px-2 py-1 rounded border border-border/70 bg-muted/30 hover:border-gold-500/50 text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                        <Link
+                          to="/resources"
+                          className="text-[11px] font-medium text-gold-500 hover:text-gold-400 inline-flex items-center gap-1"
+                        >
+                          <span>Resources</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-border/60">
+                      <div className="space-y-1">
+                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                          Target Ascension
+                        </span>
+                        <AmountStepper
+                          id="mat-target-asc"
+                          ariaLabel="Target ascension"
+                          value={materialTargetAsc}
+                          min={activeModalChar.ascension ?? getAscension(activeModalChar.level)}
+                          max={6}
+                          step={1}
+                          fullWidth
+                          heightClass="h-8"
+                          onChange={(n) => setMaterialTargetAsc(clamp(n, 0, 6))}
+                        />
+                      </div>
+                      {(["Normal", "Skill", "Burst"] as const).map((slot, idx) => {
+                        const currentVal =
+                          idx === 0
+                            ? activeModalChar.talentNormal
+                            : idx === 1
+                              ? activeModalChar.talentSkill
+                              : activeModalChar.talentBurst;
+                        return (
+                          <div key={slot} className="space-y-1">
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                              Target {slot}
+                            </span>
+                            <AmountStepper
+                              id={`mat-target-${slot.toLowerCase()}`}
+                              ariaLabel={`Target ${slot} talent`}
+                              value={materialTargetTalents[idx]}
+                              min={currentVal}
+                              max={10}
+                              step={1}
+                              fullWidth
+                              heightClass="h-8"
+                              onChange={(n) =>
+                                setMaterialTargetTalents((prev) => {
+                                  const next: [number, number, number] = [...prev] as [number, number, number];
+                                  next[idx] = clamp(n, currentVal, 10);
+                                  return next;
+                                })
+                              }
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Resource Cards (same ResourceEntry type & layout as Resources page) */}
+                  {modalMaterialEntries.length === 0 ? (
+                    <div className="p-6 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-center space-y-1">
+                      <p className="text-sm font-semibold text-emerald-400">
+                        Target Progression Already Reached
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {activeModalChar.name} already meets or exceeds your selected ascension and talent targets.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between text-xs text-muted-foreground px-0.5">
+                        <span>
+                          {modalMaterialEntries.filter((r) => r.quantity >= r.target).length} / {modalMaterialEntries.length} material targets met
+                        </span>
+                        <span className="font-mono">
+                          Asc {activeModalChar.ascension ?? getAscension(activeModalChar.level)} → {materialTargetAsc} · Talents {activeModalChar.talentNormal}/{activeModalChar.talentSkill}/{activeModalChar.talentBurst} → {materialTargetTalents.join("/")}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                        {modalMaterialEntries.map((r) => {
+                          const Icon = RESOURCE_ICON_MAP[r.icon] ?? Package;
+                          const pct = r.target > 0 ? Math.min(100, Math.round((r.quantity / r.target) * 100)) : 100;
+                          const isMet = r.quantity >= r.target;
+                          const deficit = Math.max(0, r.target - r.quantity);
+
+                          return (
+                            <div
+                              key={r.id}
+                              className="p-4 rounded-xl border border-border/70 bg-card/85 space-y-3"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <div className={`p-2 rounded-lg bg-${r.color}-500/10 text-${r.color}-500 shrink-0`}>
+                                    <Icon className="w-4 h-4" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-foreground leading-tight truncate">
+                                      {r.name}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                      {RESOURCE_CATEGORY_LABELS[r.category] ?? r.category}
+                                    </p>
+                                  </div>
+                                </div>
+                                <Badge variant={isMet ? "default" : "secondary"} className="text-xs shrink-0">
+                                  {isMet ? "✓ Met" : `${pct}%`}
+                                </Badge>
+                              </div>
+
+                              <div className="space-y-1">
+                                <div className="h-1.5 w-full rounded-full bg-muted/60">
+                                  <div
+                                    className={`h-1.5 rounded-full transition-all ${isMet ? "bg-green-500" : "bg-gold-500"}`}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                                  <span>{isMet ? "Ready" : `Need ${deficit.toLocaleString()}`}</span>
+                                  <span>Target: {r.target.toLocaleString()}</span>
+                                </div>
+                              </div>
+
+                              <AmountStepper
+                                id={`char-mat-qty-${r.id}`}
+                                ariaLabel={`${r.name} owned quantity`}
+                                value={r.quantity}
+                                min={0}
+                                step={r.id === "mora" ? 10000 : 1}
+                                fullWidth
+                                heightClass="h-8"
+                                onChange={(n) => handleModalResourceQuantity(r, n)}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
               {modalTab === "playstyles" && (
                 <div className="space-y-4">
                   {characterPlaystyles.length === 0 ? (
@@ -1947,6 +2391,20 @@ return (
                       </div>
 
                       <div className="space-y-1 min-w-0 w-full text-center">
+                        {char.isUpcoming && (
+                          <div className="flex items-center justify-center gap-1">
+                            <span
+                              className={`text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full border ${
+                                char.upcomingSource === "official"
+                                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                                  : "bg-amber-500/15 text-amber-300 border-amber-500/40"
+                              }`}
+                            >
+                              {char.upcomingSource === "official" ? "Official" : "Leak"}
+                              {char.estimatedVersion ? ` · v${char.estimatedVersion}` : ""}
+                            </span>
+                          </div>
+                        )}
                         <p className="text-sm font-semibold text-foreground truncate">{char.name}</p>
                         <p className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground truncate">
                           {hasElement && (
