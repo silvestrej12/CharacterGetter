@@ -25,13 +25,14 @@ export class PlayerCharacterRepository {
     fallbackMeta?: { name: string }
   ): Promise<OwnedCharacterWithProgress> {
     await localPlayerRepo.initialize();
-    const cachedPred = bannerRadarRepo
-      .getCachedSnapshot()
-      ?.radar.predictions.find((p) => p.characterId === characterId);
+    const cachedSnapshot = bannerRadarRepo.getCachedSnapshot();
+    const cachedUpcoming = cachedSnapshot?.radar.upcomingCharacters.find((c) => c.id === characterId);
+    const cachedPred = cachedSnapshot?.radar.predictions.find((p) => p.characterId === characterId);
     const seedUpcoming = getBannerPredictions().find((p) => p.characterId === characterId);
     const def =
       CANONICAL_CHARACTERS.find((c) => c.id === characterId) ??
       GENSHIN_DB_CHARACTERS.find((c) => c.id === characterId) ??
+      cachedUpcoming ??
       (cachedPred ? { id: cachedPred.characterId, name: cachedPred.characterName } : undefined) ??
       (seedUpcoming ? { id: seedUpcoming.characterId, name: seedUpcoming.characterName } : undefined) ??
       (fallbackMeta ? { id: characterId, name: fallbackMeta.name } : undefined);
