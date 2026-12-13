@@ -1,136 +1,5276 @@
 {
-  "generatedAt": "2026-12-09T00:00:00Z",
+  "generatedAt": "2026-12-13T14:09:29Z",
+  "source": {
+    "repo": "MadeBaruna/paimon-moe",
+    "url": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/banners.js"
+  },
   "currentVersion": "7.2",
   "activeCharacters": [
-    "astral-vultures-crimson-plumage",
     "chasca",
-    "fang-of-the-mountain-king",
     "kinich",
     "linnea",
     "mualani",
-    "peak-patrol-song",
-    "surfs-up",
     "varesa",
-    "vivid-notions",
     "xilonen",
     "zibai"
   ],
+  "activeWeapons": [
+    "astral-vultures-crimson-plumage",
+    "fang-of-the-mountain-king",
+    "golden-frostbound-oath",
+    "lightbearing-moonshard",
+    "peak-patrol-song",
+    "surfs-up",
+    "vivid-notions"
+  ],
   "sourcesChecked": [
     {
-      "name": "HoYoverse v7.3 Special Program (The World She Loves)",
-      "status": "ok (4 official banners confirmed)"
+      "name": "HoYoLAB Official Announcements",
+      "status": "ok (29 posts scanned, 1 official banner notice(s))"
     },
     {
       "name": "paimon.moe banners.js",
-      "status": "ok (109 character banners)"
+      "status": "ok (109 character, 108 weapon, 8 chronicled)"
     },
     {
       "name": "r/Genshin_Impact_Leaks (Reliable)",
       "status": "skipped (HTTPError)"
     }
   ],
-  "predictions": [
+  "characterBanners": [
     {
-      "id": "feed-official-anastasya-7-3",
-      "characterId": "anastasya",
-      "characterName": "Anastasya (The Tsaritsa)",
+      "id": "pm-301-7.2-2-108",
+      "name": "Harmonious Abundance",
+      "version": "7.2",
+      "start": "2026-11-24 18:00:00",
+      "end": "2026-12-15 14:59:59",
+      "featured5Star": [
+        "Zibai",
+        "Linnea"
+      ],
+      "featured4Star": [
+        "Illuga",
+        "Aino",
+        "Ningguang"
+      ],
+      "shortName": "Zibai",
+      "color": "#fffdf0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Harmonious%20Abundance%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Harmonious%20Abundance%202.png"
+    },
+    {
+      "id": "pm-301-7.2-1-107",
+      "name": "Myriad Patterns Unfold",
+      "version": "7.2",
+      "start": "2026-11-04 06:00:00",
+      "end": "2026-11-24 17:59:59",
+      "featured5Star": [
+        "Mitya",
+        "Furina"
+      ],
+      "featured4Star": [
+        "Valeriy",
+        "Charlotte",
+        "Rosaria"
+      ],
+      "shortName": "Mitya",
+      "timezoneDependent": true,
+      "color": "#aeadeb",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Myriad%20Patterns%20Unfold%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Myriad%20Patterns%20Unfold%201.png"
+    },
+    {
+      "id": "pm-301-7.1-3-106",
+      "name": "Void Star's Advent",
+      "version": "7.1",
+      "start": "2026-10-13 18:00:00",
+      "end": "2026-11-03 14:59:59",
+      "featured5Star": [
+        "Skirk",
+        "Escoffier"
+      ],
+      "featured4Star": [
+        "Dahlia",
+        "Candace",
+        "Mika"
+      ],
+      "shortName": "Skirk",
+      "color": "#adcdff",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Void%20Star%27s%20Advent%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Void%20Star%27s%20Advent%203.png"
+    },
+    {
+      "id": "pm-301-7.1-1-105",
+      "name": "When Warm Winds Cavort",
+      "version": "7.1",
+      "start": "2026-09-23 06:00:00",
+      "end": "2026-10-13 17:59:59",
+      "featured5Star": [
+        "Vesna",
+        "Vodyanitsa"
+      ],
+      "featured4Star": [
+        "Diona",
+        "Faruzan",
+        "Chongyun"
+      ],
+      "shortName": "Vesna",
+      "timezoneDependent": true,
+      "color": "#8dd6d9",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/When%20Warm%20Winds%20Cavort%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/When%20Warm%20Winds%20Cavort%201.png"
+    },
+    {
+      "id": "pm-301-7.0-3-104",
+      "name": "The Lone Light Knocks at Night",
+      "version": "7.0",
+      "start": "2026-09-01 18:00:00",
+      "end": "2026-09-22 14:59:00",
+      "featured5Star": [
+        "Flins",
+        "Ineffa"
+      ],
+      "featured4Star": [
+        "Aino",
+        "Iansan",
+        "Lan Yan"
+      ],
+      "shortName": "Flins",
+      "color": "#47c2d5",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Lone%20Light%20Knocks%20at%20Night%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Lone%20Light%20Knocks%20at%20Night%203.png"
+    },
+    {
+      "id": "pm-301-7.0-1-103",
+      "name": "Swan's Shadow in Silken Ice",
+      "version": "7.0",
+      "start": "2026-08-12 06:00:00",
+      "end": "2026-09-01 17:59:00",
+      "featured5Star": [
+        "Odette",
+        "Arlecchino"
+      ],
+      "featured4Star": [
+        "Alyosha",
+        "Sucrose",
+        "Lynette"
+      ],
+      "shortName": "Odette",
+      "timezoneDependent": true,
+      "color": "#f6ffff",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Swan%27s%20Shadow%20in%20Silken%20Ice%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Swan%27s%20Shadow%20in%20Silken%20Ice%201.png"
+    },
+    {
+      "id": "pm-301-6.7-2-102",
+      "name": "Somnias a Luna",
+      "version": "6.7",
+      "start": "2026-07-21 18:00:00",
+      "end": "2026-08-11 14:59:00",
+      "featured5Star": [
+        "Columbina",
+        "Raiden Shogun"
+      ],
+      "featured4Star": [
+        "Jahoda",
+        "Ororon",
+        "Sethos"
+      ],
+      "shortName": "Columbina",
+      "color": "#ddeafd",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Somnias%20a%20Luna%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Somnias%20a%20Luna%202.png"
+    },
+    {
+      "id": "pm-301-6.7-1-101",
+      "name": "To the Looking-Glass the Mademoiselle Said",
+      "version": "6.7",
+      "start": "2026-07-01 06:00:00",
+      "end": "2026-07-21 17:59:00",
+      "featured5Star": [
+        "Sandrone",
+        "Citlali"
+      ],
+      "featured4Star": [
+        "Beidou",
+        "Diona",
+        "Freminet"
+      ],
+      "shortName": "Sandrone",
+      "timezoneDependent": true,
+      "color": "#feeedd",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/To%20the%20Looking-Glass%20the%20Mademoiselle%20Said%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/To%20the%20Looking-Glass%20the%20Mademoiselle%20Said%201.png"
+    },
+    {
+      "id": "pm-301-6.6-1-100",
+      "name": "Frostedge Nocturne",
+      "version": "6.6",
+      "start": "2026-06-09 18:00:00",
+      "end": "2026-06-30 14:59:00",
+      "featured5Star": [
+        "Lohen",
+        "Mavuika"
+      ],
+      "featured4Star": [
+        "Mika",
+        "Xiangling",
+        "Bennett"
+      ],
+      "shortName": "Lohen",
+      "color": "#efe8e6",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Frostedge%20Nocturne%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Frostedge%20Nocturne%201.png"
+    },
+    {
+      "id": "pm-301-6.6-1-99",
+      "name": "Angel's Reverie",
+      "version": "6.6",
+      "start": "2026-05-20 06:00:00",
+      "end": "2026-06-09 17:59:00",
+      "featured5Star": [
+        "Nicole",
+        "Durin"
+      ],
+      "featured4Star": [
+        "Prune",
+        "Fischl",
+        "Razor"
+      ],
+      "shortName": "Nicole",
+      "timezoneDependent": true,
+      "color": "#fef4ca",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Angel%27s%20Reverie%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Angel%27s%20Reverie%201.png"
+    },
+    {
+      "id": "pm-301-6.5-2-98",
+      "name": "Moonsong of the Groves",
+      "version": "6.5",
+      "start": "2026-04-28 18:00:00",
+      "end": "2026-05-19 14:59:00",
+      "featured5Star": [
+        "Lauma",
+        "Nefer"
+      ],
+      "featured4Star": [
+        "Xingqiu",
+        "Kirara",
+        "Jahoda"
+      ],
+      "shortName": "Lauma",
+      "color": "#d7f0f3",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Moonsong%20of%20the%20Groves%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Moonsong%20of%20the%20Groves%202.png"
+    },
+    {
+      "id": "pm-301-6.5-1-97",
+      "name": "Ya-hoho! Compendium",
+      "version": "6.5",
+      "start": "2026-04-08 06:00:00",
+      "end": "2026-04-28 17:59:00",
+      "featured5Star": [
+        "Linnea",
+        "Chasca"
+      ],
+      "featured4Star": [
+        "Illuga",
+        "Aino",
+        "Noelle"
+      ],
+      "shortName": "Linnea",
+      "timezoneDependent": true,
+      "color": "#fcdcd0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Ya-hoho%21%20Compendium%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Ya-hoho%21%20Compendium%201.png"
+    },
+    {
+      "id": "pm-301-6.4-2-96",
+      "name": "Void Star's Advent",
+      "version": "6.4",
+      "start": "2026-03-17 18:00:00",
+      "end": "2026-04-07 14:59:00",
+      "featured5Star": [
+        "Skirk",
+        "Escoffier"
+      ],
+      "featured4Star": [
+        "Dahlia",
+        "Candace",
+        "Charlotte"
+      ],
+      "shortName": "Skirk",
+      "color": "#adcdff",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Void%20Star%27s%20Advent%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Void%20Star%27s%20Advent%202.png"
+    },
+    {
+      "id": "pm-301-6.4-1-95",
+      "name": "The Northerly Wind's Song of Triumph",
+      "version": "6.4",
+      "start": "2026-02-25 06:00:00",
+      "end": "2026-03-17 17:59:00",
+      "featured5Star": [
+        "Varka",
+        "Flins"
+      ],
+      "featured4Star": [
+        "Bennett",
+        "Xiangling",
+        "Sucrose"
+      ],
+      "shortName": "Varka",
+      "timezoneDependent": true,
+      "color": "#47c2d5",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Northerly%20Wind%27s%20Song%20of%20Triumph%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Northerly%20Wind%27s%20Song%20of%20Triumph%201.png"
+    },
+    {
+      "id": "pm-301-6.3-1-94",
+      "name": "Harmonious Abundance",
+      "version": "6.3",
+      "start": "2026-02-03 18:00:00",
+      "end": "2026-02-24 14:59:00",
+      "featured5Star": [
+        "Zibai",
+        "Neuvillette"
+      ],
+      "featured4Star": [
+        "Illuga",
+        "Aino",
+        "Gorou"
+      ],
+      "shortName": "Zibai",
+      "color": "#ddeafd",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Harmonious%20Abundance%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Harmonious%20Abundance%201.png"
+    },
+    {
+      "id": "pm-301-6.3-1-93",
+      "name": "Somnias a Luna",
+      "version": "6.3",
+      "start": "2026-01-14 06:00:00",
+      "end": "2026-02-03 17:59:00",
+      "featured5Star": [
+        "Columbina",
+        "Ineffa"
+      ],
+      "featured4Star": [
+        "Fischl",
+        "Sethos",
+        "Ifa"
+      ],
+      "shortName": "Columbina",
+      "timezoneDependent": true,
+      "color": "#ddeafd",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Somnias%20a%20Luna%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Somnias%20a%20Luna%201.png"
+    },
+    {
+      "id": "pm-301-6.2-2-92",
+      "name": "Cornucopia of Contention",
+      "version": "6.2",
+      "start": "2025-12-23 18:00:00",
+      "end": "2026-01-13 14:59:00",
+      "featured5Star": [
+        "Varesa",
+        "Xilonen"
+      ],
+      "featured4Star": [
+        "Iansan",
+        "Chevreuse",
+        "Gaming"
+      ],
+      "shortName": "Varesa",
+      "color": "#ffa3af",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Cornucopia%20of%20Contention%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Cornucopia%20of%20Contention%202.png"
+    },
+    {
+      "id": "pm-301-6.2-1-91",
+      "name": "Rubedo, of White Stone Born",
+      "version": "6.2",
+      "start": "2025-12-03 06:00:00",
+      "end": "2025-12-23 17:59:00",
+      "featured5Star": [
+        "Durin",
+        "Venti"
+      ],
+      "featured4Star": [
+        "Bennett",
+        "Faruzan",
+        "Jahoda"
+      ],
+      "shortName": "Durin",
+      "timezoneDependent": true,
+      "color": "#e9c8ec",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Rubedo%2C%20of%20White%20Stone%20Born%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Rubedo%2C%20of%20White%20Stone%20Born%201.png"
+    },
+    {
+      "id": "pm-301-6.1-3-90",
+      "name": "The Hearth's Ashen Shadow",
+      "version": "6.1",
+      "start": "2025-11-11 18:00:00",
+      "end": "2025-12-02 14:59:00",
+      "featured5Star": [
+        "Arlecchino",
+        "Zhongli"
+      ],
+      "featured4Star": [
+        "Lan Yan",
+        "Rosaria",
+        "Yun Jin"
+      ],
+      "shortName": "Arlecchino",
+      "color": "#f8f8f8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Hearth%27s%20Ashen%20Shadow%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Hearth%27s%20Ashen%20Shadow%203.png"
+    },
+    {
+      "id": "pm-301-6.1-1-89",
+      "name": "Temptation of the Crimson Sands",
+      "version": "6.1",
+      "start": "2025-10-22 06:00:00",
+      "end": "2025-11-11 17:59:00",
+      "featured5Star": [
+        "Nefer",
+        "Furina"
+      ],
+      "featured4Star": [
+        "Xingqiu",
+        "Collei",
+        "Yaoyao"
+      ],
+      "shortName": "Nefer",
+      "timezoneDependent": true,
+      "color": "#2dd891",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Temptation%20of%20the%20Crimson%20Sands%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Temptation%20of%20the%20Crimson%20Sands%201.png"
+    },
+    {
+      "id": "pm-301-6.0-1-88",
+      "name": "The Lone Light Knocks at Night",
+      "version": "6.0",
+      "start": "2025-09-30 18:00:00",
+      "end": "2025-10-21 17:59:00",
+      "featured5Star": [
+        "Flins",
+        "Yelan"
+      ],
+      "featured4Star": [
+        "Aino",
+        "Sucrose",
+        "Dori"
+      ],
+      "shortName": "Flins",
+      "color": "#84a3fb",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Lone%20Light%20Knocks%20at%20Night%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Lone%20Light%20Knocks%20at%20Night%201.png"
+    },
+    {
+      "id": "pm-301-6.0-1-87",
+      "name": "Moonsong of the Groves",
+      "version": "6.0",
+      "start": "2025-09-10 06:00:00",
+      "end": "2025-09-30 17:59:00",
+      "featured5Star": [
+        "Lauma",
+        "Nahida"
+      ],
+      "featured4Star": [
+        "Barbara",
+        "Kuki Shinobu",
+        "Kaveh"
+      ],
+      "shortName": "Lauma",
+      "timezoneDependent": true,
+      "color": "#d7f0f3",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Moonsong%20of%20the%20Groves%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Moonsong%20of%20the%20Groves%201.png"
+    },
+    {
+      "id": "pm-301-5.8-2-86",
+      "name": "Sharktacular Surfari",
+      "version": "5.8",
+      "start": "2025-08-19 18:00:00",
+      "end": "2025-09-09 14:59:00",
+      "featured5Star": [
+        "Mualani",
+        "Chasca"
+      ],
+      "featured4Star": [
+        "Ifa",
+        "Ororon",
+        "Bennett"
+      ],
+      "shortName": "Mualani",
+      "color": "#6fc5e2",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Sharktacular%20Surfari%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Sharktacular%20Surfari%202.png"
+    },
+    {
+      "id": "pm-301-5.8-1-85",
+      "name": "Astral Actuation",
+      "version": "5.8",
+      "start": "2025-07-30 06:00:00",
+      "end": "2025-08-19 17:59:00",
+      "featured5Star": [
+        "Ineffa",
+        "Citlali"
+      ],
+      "featured4Star": [
+        "Sethos",
+        "Xingqiu",
+        "Fischl"
+      ],
+      "shortName": "Ineffa",
+      "timezoneDependent": true,
+      "color": "#e3ffff",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Astral%20Actuation%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Astral%20Actuation%201.png"
+    },
+    {
+      "id": "pm-301-5.7-2-84",
+      "name": "Ancient Flame Ablaze",
+      "version": "5.7",
+      "start": "2025-07-08 18:00:00",
+      "end": "2025-07-29 14:59:00",
+      "featured5Star": [
+        "Mavuika",
+        "Emilie"
+      ],
+      "featured4Star": [
+        "Iansan",
+        "Yaoyao",
+        "Xiangling"
+      ],
+      "shortName": "Mavuika",
+      "color": "#ff6b37",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Ancient%20Flame%20Ablaze%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Ancient%20Flame%20Ablaze%202.png"
+    },
+    {
+      "id": "pm-301-5.7-1-83",
+      "name": "Void Star's Advent",
+      "version": "5.7",
+      "start": "2025-06-18 06:00:00",
+      "end": "2025-07-08 17:59:00",
+      "featured5Star": [
+        "Skirk",
+        "Shenhe"
+      ],
+      "featured4Star": [
+        "Dahlia",
+        "Candace",
+        "Diona"
+      ],
+      "shortName": "Skirk",
+      "timezoneDependent": true,
+      "color": "#adcdff",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Void%20Star%27s%20Advent%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Void%20Star%27s%20Advent%201.png"
+    },
+    {
+      "id": "pm-301-5.6-2-82",
+      "name": "Seeker of Flame-Wrought Secrets",
+      "version": "5.6",
+      "start": "2025-05-27 18:00:00",
+      "end": "2025-06-17 14:59:00",
+      "featured5Star": [
+        "Kinich",
+        "Raiden Shogun"
+      ],
+      "featured4Star": [
+        "Thoma",
+        "Kujou Sara",
+        "Lynette"
+      ],
+      "shortName": "Kinich",
+      "color": "#53dcb9",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Seeker%20of%20Flame-Wrought%20Secrets%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Seeker%20of%20Flame-Wrought%20Secrets%202.png"
+    },
+    {
+      "id": "pm-301-5.6-1-81",
+      "name": "La Chanson Cerise",
+      "version": "5.6",
+      "start": "2025-05-07 06:00:00",
+      "end": "2025-05-27 17:59:00",
+      "featured5Star": [
+        "Escoffier",
+        "Navia"
+      ],
+      "featured4Star": [
+        "Ifa",
+        "Ororon",
+        "Layla"
+      ],
+      "shortName": "Escoffier",
+      "timezoneDependent": true,
+      "color": "#7af8fd",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/La%20Chanson%20Cerise%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/La%20Chanson%20Cerise%201.png"
+    },
+    {
+      "id": "pm-301-5.5-2-80",
+      "name": "Forgefire's Blessing",
+      "version": "5.5",
+      "start": "2025-04-15 18:00:00",
+      "end": "2025-05-06 14:59:00",
+      "featured5Star": [
+        "Xilonen",
+        "Venti"
+      ],
+      "featured4Star": [
+        "Faruzan",
+        "Beidou",
+        "Yanfei"
+      ],
+      "shortName": "Xilonen",
+      "color": "#fae3a4",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Forgefire%27s%20Blessing%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Forgefire%27s%20Blessing%202.png"
+    },
+    {
+      "id": "pm-301-5.5-1-79",
+      "name": "Cornucopia of Contention",
+      "version": "5.5",
+      "start": "2025-03-26 06:00:00",
+      "end": "2025-04-15 17:59:00",
+      "featured5Star": [
+        "Varesa",
+        "Xianyun"
+      ],
+      "featured4Star": [
+        "Iansan",
+        "Chevreuse",
+        "Gaming"
+      ],
+      "shortName": "Varesa",
+      "timezoneDependent": true,
+      "color": "#ffa3af",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Cornucopia%20of%20Contention%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Cornucopia%20of%20Contention%201.png"
+    },
+    {
+      "id": "pm-301-5.4-2-78",
+      "name": "Tempestuous Destiny",
+      "version": "5.4",
+      "start": "2025-03-04 18:00:00",
+      "end": "2025-03-25 14:59:00",
+      "featured5Star": [
+        "Wriothesley",
+        "Furina"
+      ],
+      "featured4Star": [
+        "Charlotte",
+        "Chongyun",
+        "Mika"
+      ],
+      "shortName": "Wriothesley",
+      "color": "#b3d7f1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Tempestuous%20Destiny%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Tempestuous%20Destiny%202.png"
+    },
+    {
+      "id": "pm-301-5.4-1-77",
+      "name": "Dawn's Drifting Reverie",
+      "version": "5.4",
+      "start": "2025-02-12 06:00:00",
+      "end": "2025-03-04 17:59:00",
+      "featured5Star": [
+        "Yumemizuki Mizuki",
+        "Sigewinne"
+      ],
+      "featured4Star": [
+        "Gorou",
+        "Sayu",
+        "Xiangling"
+      ],
+      "shortName": "Mizuki",
+      "timezoneDependent": true,
+      "color": "#f8f8f8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Dawn%27s%20Drifting%20Reverie%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Dawn%27s%20Drifting%20Reverie%201.png"
+    },
+    {
+      "id": "pm-301-5.3-2-76",
+      "name": "The Hearth's Ashen Shadow",
+      "version": "5.3",
+      "start": "2025-01-21 18:00:00",
+      "end": "2025-02-11 14:59:00",
+      "featured5Star": [
+        "Arlecchino",
+        "Clorinde"
+      ],
+      "featured4Star": [
+        "Lan Yan",
+        "Chevreuse",
+        "Rosaria"
+      ],
+      "shortName": "Arlecchino",
+      "color": "#f8f8f8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Hearth%27s%20Ashen%20Shadow%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Hearth%27s%20Ashen%20Shadow%202.png"
+    },
+    {
+      "id": "pm-301-5.3-1-75",
+      "name": "Ancient Flame Ablaze",
+      "version": "5.3",
+      "start": "2025-01-01 06:00:00",
+      "end": "2025-01-21 17:59:00",
+      "featured5Star": [
+        "Mavuika",
+        "Citlali"
+      ],
+      "featured4Star": [
+        "Kachina",
+        "Bennett",
+        "Diona"
+      ],
+      "shortName": "Mavuika",
+      "timezoneDependent": true,
+      "color": "#ff6b37",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Ancient%20Flame%20Ablaze%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Ancient%20Flame%20Ablaze%201.png"
+    },
+    {
+      "id": "pm-301-5.2-3-74",
+      "name": "Decree of the Deeps",
+      "version": "5.2",
+      "start": "2024-12-10 18:00:00",
+      "end": "2024-12-31 14:59:00",
+      "featured5Star": [
+        "Neuvillette",
+        "Zhongli"
+      ],
+      "featured4Star": [
+        "Shikanoin Heizou",
+        "Fischl",
+        "Yaoyao"
+      ],
+      "shortName": "Neuvillette",
+      "color": "#72fefd",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Decree%20of%20the%20Deeps%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Decree%20of%20the%20Deeps%203.png"
+    },
+    {
+      "id": "pm-301-5.2-1-73",
+      "name": "Piercing Shot's Crimson Wake",
+      "version": "5.2",
+      "start": "2024-11-20 06:00:00",
+      "end": "2024-12-10 17:59:00",
+      "featured5Star": [
+        "Chasca",
+        "Lyney"
+      ],
+      "featured4Star": [
+        "Ororon",
+        "Sucrose",
+        "Barbara"
+      ],
+      "shortName": "Chasca",
+      "timezoneDependent": true,
+      "color": "#fe7391",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Piercing%20Shot%27s%20Crimson%20Wake%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Piercing%20Shot%27s%20Crimson%20Wake%201.png"
+    },
+    {
+      "id": "pm-301-5.1-4-72",
+      "name": "The Moongrass' Enlightenment",
+      "version": "5.1",
+      "start": "2024-10-29 18:00:00",
+      "end": "2024-11-19 14:59:00",
+      "featured5Star": [
+        "Nahida",
+        "Hu Tao"
+      ],
+      "featured4Star": [
+        "Sethos",
+        "Xingqiu",
+        "Kuki Shinobu"
+      ],
+      "shortName": "Nahida",
+      "color": "#b8db94",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Moongrass%27%20Enlightenment%204.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Moongrass%27%20Enlightenment%204.png"
+    },
+    {
+      "id": "pm-301-5.1-1-71",
+      "name": "Forgefire's Blessing",
+      "version": "5.1",
+      "start": "2024-10-09 06:00:00",
+      "end": "2024-10-29 17:59:00",
+      "featured5Star": [
+        "Xilonen",
+        "Chiori"
+      ],
+      "featured4Star": [
+        "Dori",
+        "Candace",
+        "Collei"
+      ],
+      "shortName": "Xilonen",
+      "timezoneDependent": true,
+      "color": "#fae3a4",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Forgefire%27s%20Blessing%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Forgefire%27s%20Blessing%201.png"
+    },
+    {
+      "id": "pm-301-5.0-1-70",
+      "name": "Seeker of Flame-Wrought Secrets",
+      "version": "5.0",
+      "start": "2024-09-17 18:00:00",
+      "end": "2024-10-08 14:59:00",
+      "featured5Star": [
+        "Kinich",
+        "Raiden Shogun"
+      ],
+      "featured4Star": [
+        "Thoma",
+        "Kujou Sara",
+        "Chevreuse"
+      ],
+      "shortName": "Kinich",
+      "color": "#53dcb9",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Seeker%20of%20Flame-Wrought%20Secrets%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Seeker%20of%20Flame-Wrought%20Secrets%201.png"
+    },
+    {
+      "id": "pm-301-5.0-1-69",
+      "name": "Sharktacular Surfari",
+      "version": "5.0",
+      "start": "2024-08-28 06:00:00",
+      "end": "2024-09-17 17:59:00",
+      "featured5Star": [
+        "Mualani",
+        "Kaedehara Kazuha"
+      ],
+      "featured4Star": [
+        "Kachina",
+        "Xinyan",
+        "Bennett"
+      ],
+      "shortName": "Mualani",
+      "timezoneDependent": true,
+      "color": "#6fc5e2",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Sharktacular%20Surfari%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Sharktacular%20Surfari%201.png"
+    },
+    {
+      "id": "pm-301-4.8-1-68",
+      "name": "Ambrosial Essence",
+      "version": "4.8",
+      "start": "2024-08-06 18:00:00",
+      "end": "2024-08-27 14:59:00",
+      "featured5Star": [
+        "Emilie",
+        "Yelan"
+      ],
+      "featured4Star": [
+        "Yanfei",
+        "Xiangling",
+        "Razor"
+      ],
+      "shortName": "Emilie",
+      "color": "#cde8a4",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Ambrosial%20Essence%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Ambrosial%20Essence%201.png"
+    },
+    {
+      "id": "pm-301-4.8-2-67",
+      "name": "In the Name of the Rosula",
+      "version": "4.8",
+      "start": "2024-07-17 06:00:00",
+      "end": "2024-08-06 17:59:00",
+      "featured5Star": [
+        "Navia",
+        "Nilou"
+      ],
+      "featured4Star": [
+        "Kirara",
+        "Kaveh",
+        "Ningguang"
+      ],
+      "shortName": "Navia",
+      "timezoneDependent": true,
+      "color": "#fadbf8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/In%20the%20Name%20of%20the%20Rosula%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/In%20the%20Name%20of%20the%20Rosula%202.png"
+    },
+    {
+      "id": "pm-301-4.7-1-66",
+      "name": "Romaritime Meluserenity",
+      "version": "4.7",
+      "start": "2024-06-25 18:00:00",
+      "end": "2024-07-16 14:59:00",
+      "featured5Star": [
+        "Sigewinne",
+        "Furina"
+      ],
+      "featured4Star": [
+        "Noelle",
+        "Gaming",
+        "Rosaria"
+      ],
+      "shortName": "Sigewinne",
+      "color": "#fadbf8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Romaritime%20Meluserenity%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Romaritime%20Meluserenity%201.png"
+    },
+    {
+      "id": "pm-301-4.7-1-65",
+      "name": "Illuminating Lightning",
+      "version": "4.7",
+      "start": "2024-06-05 06:00:00",
+      "end": "2024-06-25 17:59:00",
+      "featured5Star": [
+        "Clorinde",
+        "Alhaitham"
+      ],
+      "featured4Star": [
+        "Sethos",
+        "Bennett",
+        "Thoma"
+      ],
+      "shortName": "Clorinde",
+      "timezoneDependent": true,
+      "color": "#6968ff",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Illuminating%20Lightning%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Illuminating%20Lightning%201.png"
+    },
+    {
+      "id": "pm-301-4.6-3-64",
+      "name": "From Ashes Reborn",
+      "version": "4.6",
+      "start": "2024-05-14 18:00:00",
+      "end": "2024-06-04 14:59:00",
+      "featured5Star": [
+        "Wanderer",
+        "Baizhu"
+      ],
+      "featured4Star": [
+        "Layla",
+        "Faruzan",
+        "Beidou"
+      ],
+      "shortName": "Wanderer",
+      "color": "#31cae1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/From%20Ashes%20Reborn%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/From%20Ashes%20Reborn%203.png"
+    },
+    {
+      "id": "pm-301-4.6-1-63",
+      "name": "The Hearth's Ashen Shadow",
+      "version": "4.6",
+      "start": "2024-04-24 06:00:00",
+      "end": "2024-05-14 17:59:00",
+      "featured5Star": [
+        "Arlecchino",
+        "Lyney"
+      ],
+      "featured4Star": [
+        "Freminet",
+        "Lynette",
+        "Xiangling"
+      ],
+      "shortName": "Arlecchino",
+      "timezoneDependent": true,
+      "color": "#f8f8f8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Hearth%27s%20Ashen%20Shadow%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Hearth%27s%20Ashen%20Shadow%201.png"
+    },
+    {
+      "id": "pm-301-4.5-2-62",
+      "name": "Decree of the Deeps",
+      "version": "4.5",
+      "start": "2024-04-02 18:00:00",
+      "end": "2024-04-23 14:59:00",
+      "featured5Star": [
+        "Neuvillette",
+        "Kaedehara Kazuha"
+      ],
+      "featured4Star": [
+        "Barbara",
+        "Xingqiu",
+        "Yanfei"
+      ],
+      "shortName": "Neuvillette",
+      "color": "#72fefd",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Decree%20of%20the%20Deeps%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Decree%20of%20the%20Deeps%202.png"
+    },
+    {
+      "id": "pm-301-4.5-1-61",
+      "name": "Of Silken Clouds Woven",
+      "version": "4.5",
+      "start": "2024-03-13 06:00:00",
+      "end": "2024-04-02 17:59:00",
+      "featured5Star": [
+        "Chiori",
+        "Arataki Itto"
+      ],
+      "featured4Star": [
+        "Yun Jin",
+        "Gorou",
+        "Dori"
+      ],
+      "shortName": "Chiori",
+      "timezoneDependent": true,
+      "color": "#ffbd34",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Of%20Silken%20Clouds%20Woven%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Of%20Silken%20Clouds%20Woven%201.png"
+    },
+    {
+      "id": "pm-301-4.4-5-60",
+      "name": "Invitation to Mundane Life",
+      "version": "4.4",
+      "start": "2024-02-20 18:00:00",
+      "end": "2024-03-12 14:59:00",
+      "featured5Star": [
+        "Xiao",
+        "Yae Miko"
+      ],
+      "featured4Star": [
+        "Yaoyao",
+        "Xinyan",
+        "Ningguang"
+      ],
+      "shortName": "Xiao",
+      "color": "#25d7b8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Invitation%20to%20Mundane%20Life%205.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Invitation%20to%20Mundane%20Life%205.png"
+    },
+    {
+      "id": "pm-301-4.4-1-59",
+      "name": "The Crane Soars Skyward",
+      "version": "4.4",
+      "start": "2024-01-31 06:00:00",
+      "end": "2024-02-20 17:59:00",
+      "featured5Star": [
+        "Xianyun",
+        "Nahida"
+      ],
+      "featured4Star": [
+        "Gaming",
+        "Faruzan",
+        "Noelle"
+      ],
+      "shortName": "Xianyun",
+      "timezoneDependent": true,
+      "color": "#affcd1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Crane%20Soars%20Skyward%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Crane%20Soars%20Skyward%201.png"
+    },
+    {
+      "id": "pm-301-4.3-4-58",
+      "name": "Reign of Serenity",
+      "version": "4.3",
+      "start": "2024-01-09 18:00:00",
+      "end": "2024-01-30 14:59:00",
+      "featured5Star": [
+        "Raiden Shogun",
+        "Yoimiya"
+      ],
+      "featured4Star": [
+        "Bennett",
+        "Kujou Sara",
+        "Chevreuse"
+      ],
+      "shortName": "Raiden",
+      "color": "#D0AEF2",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Reign%20of%20Serenity%204.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Reign%20of%20Serenity%204.png"
+    },
+    {
+      "id": "pm-301-4.3-1-57",
+      "name": "In the Name of the Rosula",
+      "version": "4.3",
+      "start": "2023-12-20 06:00:00",
+      "end": "2024-01-09 17:59:59",
+      "featured5Star": [
+        "Navia",
+        "Kamisato Ayaka"
+      ],
+      "featured4Star": [
+        "Sucrose",
+        "Candace",
+        "Rosaria"
+      ],
+      "shortName": "Navia",
+      "timezoneDependent": true,
+      "color": "#f6e195",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/In%20the%20Name%20of%20the%20Rosula%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/In%20the%20Name%20of%20the%20Rosula%201.png"
+    },
+    {
+      "id": "pm-301-4.2-3-56",
+      "name": "Twilight Arbiter",
+      "version": "4.2",
+      "start": "2023-11-28 18:00:00",
+      "end": "2023-12-19 14:59:59",
+      "featured5Star": [
+        "Cyno",
+        "Kamisato Ayato"
+      ],
+      "featured4Star": [
+        "Kuki Shinobu",
+        "Xiangling",
+        "Kirara"
+      ],
+      "shortName": "Cyno",
+      "color": "#d8b8f7",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Twilight%20Arbiter%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Twilight%20Arbiter%203.png"
+    },
+    {
+      "id": "pm-301-4.2-1-55",
+      "name": "Chanson of Many Waters",
+      "version": "4.2",
+      "start": "2023-11-08 06:00:00",
+      "end": "2023-11-28 17:59:59",
+      "featured5Star": [
+        "Furina",
+        "Baizhu"
+      ],
+      "featured4Star": [
+        "Charlotte",
+        "Collei",
+        "Beidou"
+      ],
+      "shortName": "Furina",
+      "timezoneDependent": true,
+      "color": "#95d6fb",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Chanson%20of%20Many%20Waters%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Chanson%20of%20Many%20Waters%201.png"
+    },
+    {
+      "id": "pm-301-4.1-1-54",
+      "name": "Tempestuous Destiny",
+      "version": "4.1",
+      "start": "2023-10-17 18:00:00",
+      "end": "2023-11-07 14:59:59",
+      "featured5Star": [
+        "Wriothesley",
+        "Venti"
+      ],
+      "featured4Star": [
+        "Chongyun",
+        "Thoma",
+        "Dori"
+      ],
+      "shortName": "Wriothesley",
+      "color": "#b3d7f1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Tempestuous%20Destiny%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Tempestuous%20Destiny%201.png"
+    },
+    {
+      "id": "pm-301-4.1-1-53",
+      "name": "Decree of the Deeps",
+      "version": "4.1",
+      "start": "2023-09-27 06:00:00",
+      "end": "2023-10-17 17:59:59",
+      "featured5Star": [
+        "Neuvillette",
+        "Hu Tao"
+      ],
+      "featured4Star": [
+        "Fischl",
+        "Xingqiu",
+        "Diona"
+      ],
+      "shortName": "Neuvillette",
+      "timezoneDependent": true,
+      "color": "#D1A55C",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Decree%20of%20the%20Deeps%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Decree%20of%20the%20Deeps%201.png"
+    },
+    {
+      "id": "pm-301-4.0-5-52",
+      "name": "Gentry of Hermitage",
+      "version": "4.0",
+      "start": "2023-09-05 18:00:00",
+      "end": "2023-09-26 14:59:59",
+      "featured5Star": [
+        "Tartaglia",
+        "Zhongli"
+      ],
+      "featured4Star": [
+        "Freminet",
+        "Sayu",
+        "Noelle"
+      ],
+      "shortName": "Zhongli",
+      "color": "#D1A55C",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Gentry%20of%20Hermitage%205.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Gentry%20of%20Hermitage%205.png"
+    },
+    {
+      "id": "pm-301-4.0-1-51",
+      "name": "Conjuring Chiaroscuro",
+      "version": "4.0",
+      "start": "2023-08-16 06:00:00",
+      "end": "2023-09-05 17:59:59",
+      "featured5Star": [
+        "Lyney",
+        "Yelan"
+      ],
+      "featured4Star": [
+        "Bennett",
+        "Barbara",
+        "Lynette"
+      ],
+      "shortName": "Lyney",
+      "timezoneDependent": true,
+      "color": "#fcc6c8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Conjuring%20Chiaroscuro%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Conjuring%20Chiaroscuro%201.png"
+    },
+    {
+      "id": "pm-301-3.8-4-50",
+      "name": "Drifting Luminescence",
+      "version": "3.8",
+      "start": "2023-07-25 18:00:00",
+      "end": "2023-08-15 17:59:59",
+      "featured5Star": [
+        "Sangonomiya Kokomi",
+        "Wanderer"
+      ],
+      "featured4Star": [
+        "Yanfei",
+        "Faruzan",
+        "Rosaria"
+      ],
+      "shortName": "Kokomi",
+      "color": "#53caf3",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Drifting%20Luminescence%204.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Drifting%20Luminescence%204.png"
+    },
+    {
+      "id": "pm-301-3.8-3-49",
+      "name": "Born of Ocean Swell",
+      "version": "3.8",
+      "start": "2023-07-05 06:00:00",
+      "end": "2023-07-25 17:59:59",
+      "featured5Star": [
+        "Eula",
+        "Klee"
+      ],
+      "featured4Star": [
+        "Mika",
+        "Razor",
+        "Thoma"
+      ],
+      "shortName": "Eula",
+      "timezoneDependent": true,
+      "color": "#A6D6E0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Born%20of%20Ocean%20Swell%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Born%20of%20Ocean%20Swell%203.png"
+    },
+    {
+      "id": "pm-301-3.7-2-48",
+      "name": "Caution in Confidence",
+      "version": "3.7",
+      "start": "2023-06-13 18:00:00",
+      "end": "2023-07-04 14:59:59",
+      "featured5Star": [
+        "Alhaitham",
+        "Kaedehara Kazuha"
+      ],
+      "featured4Star": [
+        "Yaoyao",
+        "Shikanoin Heizou",
+        "Xiangling"
+      ],
+      "shortName": "Alhaitham",
+      "color": "#5bcbd1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Caution%20in%20Confidence%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Caution%20in%20Confidence%202.png"
+    },
+    {
+      "id": "pm-301-3.7-4-47",
+      "name": "Tapestry of Golden Flames",
+      "version": "3.7",
+      "start": "2023-05-24 06:00:00",
+      "end": "2023-06-13 17:59:59",
+      "featured5Star": [
+        "Yoimiya",
+        "Yae Miko"
+      ],
+      "featured4Star": [
+        "Kirara",
+        "Yun Jin",
+        "Chongyun"
+      ],
+      "shortName": "Yoimiya",
+      "timezoneDependent": true,
+      "color": "#fc8976",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Tapestry%20of%20Golden%20Flames%204.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Tapestry%20of%20Golden%20Flames%204.png"
+    },
+    {
+      "id": "pm-301-3.6-1-46",
+      "name": "Immaculate Pulse",
+      "version": "3.6",
+      "start": "2023-05-02 18:00:00",
+      "end": "2023-05-23 14:59:59",
+      "featured5Star": [
+        "Baizhu",
+        "Ganyu"
+      ],
+      "featured4Star": [
+        "Kaveh",
+        "Candace",
+        "Fischl"
+      ],
+      "shortName": "Baizhu",
+      "color": "#8fdaa0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Immaculate%20Pulse%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Immaculate%20Pulse%201.png"
+    },
+    {
+      "id": "pm-301-3.6-2-45",
+      "name": "The Moongrass' Enlightenment",
+      "version": "3.6",
+      "start": "2023-04-12 06:00:00",
+      "end": "2023-05-02 17:59:59",
+      "featured5Star": [
+        "Nahida",
+        "Nilou"
+      ],
+      "featured4Star": [
+        "Kuki Shinobu",
+        "Dori",
+        "Layla"
+      ],
+      "shortName": "Nahida",
+      "timezoneDependent": true,
+      "color": "#b8db94",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Moongrass%27%20Enlightenment%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Moongrass%27%20Enlightenment%202.png"
+    },
+    {
+      "id": "pm-301-3.5-2-44",
+      "name": "The Transcendent One Returns",
+      "version": "3.5",
+      "start": "2023-03-21 18:00:00",
+      "end": "2023-04-11 14:59:59",
+      "featured5Star": [
+        "Shenhe",
+        "Kamisato Ayaka"
+      ],
+      "featured4Star": [
+        "Diona",
+        "Sucrose",
+        "Mika"
+      ],
+      "shortName": "Shenhe",
+      "color": "#81DDF0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Transcendent%20One%20Returns%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Transcendent%20One%20Returns%202.png"
+    },
+    {
+      "id": "pm-301-3.5-1-43",
+      "name": "Auric Blaze",
+      "version": "3.5",
+      "start": "2023-03-01 06:00:00",
+      "end": "2023-03-21 17:59:59",
+      "featured5Star": [
+        "Dehya",
+        "Cyno"
+      ],
+      "featured4Star": [
+        "Bennett",
+        "Collei",
+        "Barbara"
+      ],
+      "shortName": "Dehya",
+      "timezoneDependent": true,
+      "color": "#FF7966",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Auric%20Blaze%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Auric%20Blaze%201.png"
+    },
+    {
+      "id": "pm-301-3.4-3-42",
+      "name": "Moment of Bloom",
+      "version": "3.4",
+      "start": "2023-02-07 18:00:00",
+      "end": "2023-02-28 14:59:59",
+      "featured5Star": [
+        "Hu Tao",
+        "Yelan"
+      ],
+      "featured4Star": [
+        "Beidou",
+        "Ningguang",
+        "Xingqiu"
+      ],
+      "shortName": "Hu Tao",
+      "color": "#FF7966",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Moment%20of%20Bloom%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Moment%20of%20Bloom%203.png"
+    },
+    {
+      "id": "pm-301-3.4-1-41",
+      "name": "Caution in Confidence",
+      "version": "3.4",
+      "start": "2023-01-18 06:00:00",
+      "end": "2023-02-07 17:59:59",
+      "featured5Star": [
+        "Alhaitham",
+        "Xiao"
+      ],
+      "featured4Star": [
+        "Xinyan",
+        "Yun Jin",
+        "Yaoyao"
+      ],
+      "shortName": "Alhaitham",
+      "timezoneDependent": true,
+      "color": "#5bcbd1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Caution%20in%20Confidence%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Caution%20in%20Confidence%201.png"
+    },
+    {
+      "id": "pm-301-3.3-3-40",
+      "name": "Reign of Serenity",
+      "version": "3.3",
+      "start": "2022-12-27 18:00:00",
+      "end": "2023-01-17 14:59:59",
+      "featured5Star": [
+        "Raiden Shogun",
+        "Kamisato Ayato"
+      ],
+      "featured4Star": [
+        "Sayu",
+        "Rosaria",
+        "Kujou Sara"
+      ],
+      "shortName": "Raiden",
+      "color": "#D0AEF2",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Reign%20of%20Serenity%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Reign%20of%20Serenity%203.png"
+    },
+    {
+      "id": "pm-301-3.3-1-39",
+      "name": "From Ashes Reborn",
+      "version": "3.3",
+      "start": "2022-12-07 06:00:00",
+      "end": "2022-12-27 17:59:59",
+      "featured5Star": [
+        "Wanderer",
+        "Arataki Itto"
+      ],
+      "featured4Star": [
+        "Faruzan",
+        "Yanfei",
+        "Gorou"
+      ],
+      "shortName": "Wanderer",
+      "timezoneDependent": true,
+      "color": "#31cae1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/From%20Ashes%20Reborn%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/From%20Ashes%20Reborn%201.png"
+    },
+    {
+      "id": "pm-301-3.2-2-38",
+      "name": "Everbloom Violet",
+      "version": "3.2",
+      "start": "2022-11-18 18:00:00",
+      "end": "2022-12-06 14:59:59",
+      "featured5Star": [
+        "Yae Miko",
+        "Tartaglia"
+      ],
+      "featured4Star": [
+        "Thoma",
+        "Shikanoin Heizou",
+        "Layla"
+      ],
+      "shortName": "Yae Miko",
+      "color": "#ffd1f9",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Everbloom%20Violet%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Everbloom%20Violet%202.png"
+    },
+    {
+      "id": "pm-301-3.2-1-37",
+      "name": "The Moongrass' Enlightenment",
+      "version": "3.2",
+      "start": "2022-11-02 06:00:00",
+      "end": "2022-11-18 17:59:59",
+      "featured5Star": [
+        "Nahida",
+        "Yoimiya"
+      ],
+      "featured4Star": [
+        "Bennett",
+        "Razor",
+        "Noelle"
+      ],
+      "shortName": "Nahida",
+      "timezoneDependent": true,
+      "color": "#d8b8f7",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Moongrass%27%20Enlightenment%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Moongrass%27%20Enlightenment%201.png"
+    },
+    {
+      "id": "pm-301-3.1-1-36",
+      "name": "Twirling Lotus",
+      "version": "3.1",
+      "start": "2022-10-14 18:00:00",
+      "end": "2022-11-01 14:59:59",
+      "featured5Star": [
+        "Nilou",
+        "Albedo"
+      ],
+      "featured4Star": [
+        "Barbara",
+        "Xiangling",
+        "Beidou"
+      ],
+      "shortName": "Nilou",
+      "color": "#b2e0f0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Twirling%20Lotus%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Twirling%20Lotus%201.png"
+    },
+    {
+      "id": "pm-301-3.1-1-35",
+      "name": "Twilight Arbiter",
+      "version": "3.1",
+      "start": "2022-09-28 06:00:00",
+      "end": "2022-10-14 17:59:59",
+      "featured5Star": [
+        "Cyno",
+        "Venti"
+      ],
+      "featured4Star": [
+        "Sayu",
+        "Candace",
+        "Kuki Shinobu"
+      ],
+      "shortName": "Cyno",
+      "timezoneDependent": true,
+      "color": "#d8b8f7",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Twilight%20Arbiter%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Twilight%20Arbiter%201.png"
+    },
+    {
+      "id": "pm-301-3.0-3-34",
+      "name": "Adrift in the Harbor",
+      "version": "3.0",
+      "start": "2022-09-09 18:00:00",
+      "end": "2022-09-27 14:59:59",
+      "featured5Star": [
+        "Ganyu",
+        "Sangonomiya Kokomi"
+      ],
+      "featured4Star": [
+        "Xingqiu",
+        "Sucrose",
+        "Dori"
+      ],
+      "shortName": "Ganyu",
+      "color": "#ceebf3",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Adrift%20in%20the%20Harbor%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Adrift%20in%20the%20Harbor%203.png"
+    },
+    {
+      "id": "pm-301-3.0-1-33",
+      "name": "Viridescent Vigil",
+      "version": "3.0",
+      "start": "2022-08-24 06:00:00",
+      "end": "2022-09-09 17:59:59",
+      "featured5Star": [
+        "Tighnari",
+        "Zhongli"
+      ],
+      "featured4Star": [
+        "Collei",
+        "Fischl",
+        "Diona"
+      ],
+      "shortName": "Tighnari",
+      "timezoneDependent": true,
+      "color": "#76df81",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Viridescent%20Vigil%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Viridescent%20Vigil%201.png"
+    },
+    {
+      "id": "pm-301-2.8-2-32",
+      "name": "Tapestry of Golden Flames",
+      "version": "2.8",
+      "start": "2022-08-02 18:00:00",
+      "end": "2022-08-23 14:59:59",
+      "featured5Star": [
+        "Yoimiya"
+      ],
+      "featured4Star": [
+        "Yun Jin",
+        "Xinyan",
+        "Bennett"
+      ],
+      "shortName": "Yoimiya",
+      "color": "#fc8976",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Tapestry%20of%20Golden%20Flames%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Tapestry%20of%20Golden%20Flames%202.png"
+    },
+    {
+      "id": "pm-301-2.8-2-31",
+      "name": "Leaves in the Wind",
+      "version": "2.8",
+      "start": "2022-07-13 06:00:00",
+      "end": "2022-08-02 17:59:59",
+      "featured5Star": [
+        "Kaedehara Kazuha",
+        "Klee"
+      ],
+      "featured4Star": [
+        "Ningguang",
+        "Thoma",
+        "Shikanoin Heizou"
+      ],
+      "shortName": "Kazuha",
+      "timezoneDependent": true,
+      "color": "#7edec3",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Leaves%20in%20the%20Wind%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Leaves%20in%20the%20Wind%202.png"
+    },
+    {
+      "id": "pm-301-2.7-2-30",
+      "name": "Oni's Royale",
+      "version": "2.7",
+      "start": "2022-06-21 18:00:00",
+      "end": "2022-07-12 14:59:59",
+      "featured5Star": [
+        "Arataki Itto"
+      ],
+      "featured4Star": [
+        "Chongyun",
+        "Gorou",
+        "Kuki Shinobu"
+      ],
+      "shortName": "Itto",
+      "color": "#FFB455",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Oni%27s%20Royale%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Oni%27s%20Royale%202.png"
+    },
+    {
+      "id": "pm-301-2.7-1-29",
+      "name": "Discerner of Enigmas",
+      "version": "2.7",
+      "start": "2022-05-31 09:00:00",
+      "end": "2022-06-21 17:59:59",
+      "featured5Star": [
+        "Yelan",
+        "Xiao"
+      ],
+      "featured4Star": [
+        "Barbara",
+        "Noelle",
+        "Yanfei"
+      ],
+      "shortName": "Yelan",
+      "timezoneDependent": true,
+      "color": "#7de6fd",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Discerner%20of%20Enigmas%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Discerner%20of%20Enigmas%201.png"
+    },
+    {
+      "id": "pm-301-2.6-2-28",
+      "name": "The Herons Court",
+      "version": "2.6",
+      "start": "2022-04-19 18:00:00",
+      "end": "2022-05-31 05:59:59",
+      "featured5Star": [
+        "Kamisato Ayaka"
+      ],
+      "featured4Star": [
+        "Sayu",
+        "Razor",
+        "Rosaria"
+      ],
+      "shortName": "Ayaka",
+      "color": "#FFFBF7",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Herons%20Court%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Herons%20Court%202.png"
+    },
+    {
+      "id": "pm-301-2.6-1-27",
+      "name": "Azure Excursion",
+      "version": "2.6",
+      "start": "2022-03-30 06:00:00",
+      "end": "2022-04-19 17:59:59",
+      "featured5Star": [
+        "Kamisato Ayato",
+        "Venti"
+      ],
+      "featured4Star": [
+        "Yun Jin",
+        "Xiangling",
+        "Sucrose"
+      ],
+      "shortName": "Ayato",
+      "timezoneDependent": true,
+      "color": "#90bce9",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Azure%20Excursion%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Azure%20Excursion%201.png"
+    },
+    {
+      "id": "pm-301-2.5-2-26",
+      "name": "Reign of Serenity",
+      "version": "2.5",
+      "start": "2022-03-08 18:00:00",
+      "end": "2022-03-29 14:59:59",
+      "featured5Star": [
+        "Raiden Shogun",
+        "Sangonomiya Kokomi"
+      ],
+      "featured4Star": [
+        "Bennett",
+        "Xinyan",
+        "Kujou Sara"
+      ],
+      "shortName": "Raiden",
+      "color": "#D0AEF2",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Reign%20of%20Serenity%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Reign%20of%20Serenity%202.png"
+    },
+    {
+      "id": "pm-301-2.5-1-25",
+      "name": "Everbloom Violet",
+      "version": "2.5",
+      "start": "2022-02-16 06:00:00",
+      "end": "2022-03-08 17:59:59",
+      "featured5Star": [
+        "Yae Miko"
+      ],
+      "featured4Star": [
+        "Thoma",
+        "Diona",
+        "Fischl"
+      ],
+      "shortName": "Yae",
+      "timezoneDependent": true,
+      "color": "#ffd1f9",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Everbloom%20Violet%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Everbloom%20Violet%201.png"
+    },
+    {
+      "id": "pm-301-2.4-3-24",
+      "name": "Gentry of Hermitage",
+      "version": "2.4",
+      "start": "2022-01-25 18:00:00",
+      "end": "2022-02-15 14:59:59",
+      "featured5Star": [
+        "Zhongli",
+        "Ganyu"
+      ],
+      "featured4Star": [
+        "Xingqiu",
+        "Beidou",
+        "Yanfei"
+      ],
+      "shortName": "Zhongli",
+      "color": "#FFF5BF",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Gentry%20of%20Hermitage%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Gentry%20of%20Hermitage%203.png"
+    },
+    {
+      "id": "pm-301-2.4-1-23",
+      "name": "The Transcendent One Returns",
+      "version": "2.4",
+      "start": "2022-01-05 06:00:00",
+      "end": "2022-01-25 17:59:59",
+      "featured5Star": [
+        "Shenhe",
+        "Xiao"
+      ],
+      "featured4Star": [
+        "Yun Jin",
+        "Ningguang",
+        "Chongyun"
+      ],
+      "shortName": "Shenhe",
+      "timezoneDependent": true,
+      "color": "#81DDF0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Transcendent%20One%20Returns%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Transcendent%20One%20Returns%201.png"
+    },
+    {
+      "id": "pm-301-2.3-1-22",
+      "name": "Oni's Royale",
+      "version": "2.3",
+      "start": "2021-12-14 18:00:00",
+      "end": "2022-01-04 17:59:59",
+      "featured5Star": [
+        "Arataki Itto"
+      ],
+      "featured4Star": [
+        "Gorou",
+        "Xiangling",
+        "Barbara"
+      ],
+      "shortName": "Itto",
+      "color": "#FFB455",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Oni%27s%20Royale%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Oni%27s%20Royale%201.png"
+    },
+    {
+      "id": "pm-301-2.3-2-21",
+      "name": "Secretum Secretorum",
+      "version": "2.3",
+      "start": "2021-11-24 06:00:00",
+      "end": "2021-12-14 17:59:59",
+      "featured5Star": [
+        "Albedo",
+        "Eula"
+      ],
+      "featured4Star": [
+        "Rosaria",
+        "Noelle",
+        "Bennett"
+      ],
+      "shortName": "Albedo",
+      "timezoneDependent": true,
+      "color": "#FFFAF5",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Secretum%20Secretorum%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Secretum%20Secretorum%202.png"
+    },
+    {
+      "id": "pm-301-2.2-2-20",
+      "name": "Moment of Bloom",
+      "version": "2.2",
+      "start": "2021-11-02 18:00:00",
+      "end": "2021-11-23 14:59:59",
+      "featured5Star": [
+        "Hu Tao"
+      ],
+      "featured4Star": [
+        "Thoma",
+        "Diona",
+        "Sayu"
+      ],
+      "shortName": "Hu Tao",
+      "color": "#FF7966",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Moment%20of%20Bloom%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Moment%20of%20Bloom%202.png"
+    },
+    {
+      "id": "pm-301-2.2-3-19",
+      "name": "Farewell of Snezhnaya",
+      "version": "2.2",
+      "start": "2021-10-13 06:00:00",
+      "end": "2021-11-02 17:59:59",
+      "featured5Star": [
+        "Tartaglia"
+      ],
+      "featured4Star": [
+        "Ningguang",
+        "Chongyun",
+        "Yanfei"
+      ],
+      "shortName": "Tartaglia",
+      "timezoneDependent": true,
+      "color": "#4ED8F3",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Farewell%20of%20Snezhnaya%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Farewell%20of%20Snezhnaya%203.png"
+    },
+    {
+      "id": "pm-301-2.1-1-18",
+      "name": "Drifting Luminescence",
+      "version": "2.1",
+      "start": "2021-09-21 18:00:00",
+      "end": "2021-10-12 14:59:59",
+      "featured5Star": [
+        "Sangonomiya Kokomi"
+      ],
+      "featured4Star": [
+        "Rosaria",
+        "Beidou",
+        "Xingqiu"
+      ],
+      "shortName": "Kokomi",
+      "color": "#FF7B69",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Drifting%20Luminescence%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Drifting%20Luminescence%201.png"
+    },
+    {
+      "id": "pm-301-2.1-1-17",
+      "name": "Reign of Serenity",
+      "version": "2.1",
+      "start": "2021-09-01 06:00:00",
+      "end": "2021-09-21 17:59:59",
+      "featured5Star": [
+        "Raiden Shogun"
+      ],
+      "featured4Star": [
+        "Xiangling",
+        "Sucrose",
+        "Kujou Sara"
+      ],
+      "shortName": "Raiden",
+      "timezoneDependent": true,
+      "color": "#D0AEF2",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Reign%20of%20Serenity%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Reign%20of%20Serenity%201.png"
+    },
+    {
+      "id": "pm-301-2.0-1-16",
+      "name": "Tapestry of Golden Flames",
+      "version": "2.0",
+      "start": "2021-08-10 18:00:00",
+      "end": "2021-08-31 14:59:59",
+      "featured5Star": [
+        "Yoimiya"
+      ],
+      "featured4Star": [
+        "Sayu",
+        "Diona",
+        "Xinyan"
+      ],
+      "shortName": "Yoimiya",
+      "color": "#F7D69F",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Tapestry%20of%20Golden%20Flames%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Tapestry%20of%20Golden%20Flames%201.png"
+    },
+    {
+      "id": "pm-301-2.0-1-15",
+      "name": "The Herons Court",
+      "version": "2.0",
+      "start": "2021-07-21 06:00:00",
+      "end": "2021-08-10 17:59:59",
+      "featured5Star": [
+        "Kamisato Ayaka"
+      ],
+      "featured4Star": [
+        "Chongyun",
+        "Ningguang",
+        "Yanfei"
+      ],
+      "shortName": "Ayaka",
+      "timezoneDependent": true,
+      "color": "#FFFBF7",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/The%20Herons%20Court%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/The%20Herons%20Court%201.png"
+    },
+    {
+      "id": "pm-301-1.6-1-14",
+      "name": "Leaves in the Wind",
+      "version": "1.6",
+      "start": "2021-06-29 18:00:00",
+      "end": "2021-07-20 14:59:59",
+      "featured5Star": [
+        "Kaedehara Kazuha"
+      ],
+      "featured4Star": [
+        "Bennett",
+        "Razor",
+        "Rosaria"
+      ],
+      "shortName": "Kazuha",
+      "color": "#8FFFDE",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Leaves%20in%20the%20Wind%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Leaves%20in%20the%20Wind%201.png"
+    },
+    {
+      "id": "pm-301-1.6-2-13",
+      "name": "Sparkling Steps",
+      "version": "1.6",
+      "start": "2021-06-09 06:00:00",
+      "end": "2021-06-29 17:59:59",
+      "featured5Star": [
+        "Klee"
+      ],
+      "featured4Star": [
+        "Fischl",
+        "Sucrose",
+        "Barbara"
+      ],
+      "shortName": "Klee",
+      "timezoneDependent": true,
+      "color": "#CA360E",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Sparkling%20Steps%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Sparkling%20Steps%202.png"
+    },
+    {
+      "id": "pm-301-1.5-1-12",
+      "name": "Born of Ocean Swell",
+      "version": "1.5",
+      "start": "2021-05-18 18:00:00",
+      "end": "2021-06-08 15:00:00",
+      "featured5Star": [
+        "Eula"
+      ],
+      "featured4Star": [
+        "Xingqiu",
+        "Beidou",
+        "Xinyan"
+      ],
+      "shortName": "Eula",
+      "color": "#A6D6E0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Born%20of%20Ocean%20Swell%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Born%20of%20Ocean%20Swell%201.png"
+    },
+    {
+      "id": "pm-301-1.5-2-11",
+      "name": "Gentry of Hermitage",
+      "version": "1.5",
+      "start": "2021-04-28 06:00:00",
+      "end": "2021-05-18 17:59:59",
+      "featured5Star": [
+        "Zhongli"
+      ],
+      "featured4Star": [
+        "Yanfei",
+        "Noelle",
+        "Diona"
+      ],
+      "shortName": "Zhongli",
+      "timezoneDependent": true,
+      "color": "#D1A55C",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Gentry%20of%20Hermitage%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Gentry%20of%20Hermitage%202.png"
+    },
+    {
+      "id": "pm-301-1.4-2-10",
+      "name": "Farewell of Snezhnaya",
+      "version": "1.4",
+      "start": "2021-04-06 18:00:00",
+      "end": "2021-04-27 15:00:00",
+      "featured5Star": [
+        "Tartaglia"
+      ],
+      "featured4Star": [
+        "Rosaria",
+        "Fischl",
+        "Barbara"
+      ],
+      "shortName": "Tartaglia",
+      "color": "#50A3C0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Farewell%20of%20Snezhnaya%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Farewell%20of%20Snezhnaya%202.png"
+    },
+    {
+      "id": "pm-301-1.4-2-9",
+      "name": "Ballad in Goblets",
+      "version": "1.4",
+      "start": "2021-03-17 06:00:00",
+      "end": "2021-04-06 16:00:00",
+      "featured5Star": [
+        "Venti"
+      ],
+      "featured4Star": [
+        "Sucrose",
+        "Razor",
+        "Noelle"
+      ],
+      "shortName": "Venti",
+      "timezoneDependent": true,
+      "color": "#35C297",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Ballad%20in%20Goblets%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Ballad%20in%20Goblets%202.png"
+    },
+    {
+      "id": "pm-301-1.3-1-8",
+      "name": "Moment of Bloom",
+      "version": "1.3",
+      "start": "2021-03-02 18:00:00",
+      "end": "2021-03-16 15:00:00",
+      "featured5Star": [
+        "Hu Tao"
+      ],
+      "featured4Star": [
+        "Xingqiu",
+        "Xiangling",
+        "Chongyun"
+      ],
+      "shortName": "Hu Tao",
+      "color": "#BF5042",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Moment%20of%20Bloom%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Moment%20of%20Bloom%201.png"
+    },
+    {
+      "id": "pm-301-1.3-1-7",
+      "name": "Dance of Lanterns",
+      "version": "1.3",
+      "start": "2021-02-17 18:00:00",
+      "end": "2021-03-02 16:00:00",
+      "featured5Star": [
+        "Keqing"
+      ],
+      "featured4Star": [
+        "Barbara",
+        "Bennett",
+        "Ningguang"
+      ],
+      "shortName": "Keqing",
+      "color": "#AB6CD7",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Dance%20of%20Lanterns%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Dance%20of%20Lanterns%201.png"
+    },
+    {
+      "id": "pm-301-1.3-1-6",
+      "name": "Invitation to Mundane Life",
+      "version": "1.3",
+      "start": "2021-02-03 06:00:00",
+      "end": "2021-02-17 16:00:00",
+      "featured5Star": [
+        "Xiao"
+      ],
+      "featured4Star": [
+        "Diona",
+        "Xinyan",
+        "Beidou"
+      ],
+      "shortName": "Xiao",
+      "timezoneDependent": true,
+      "color": "#25d7b8",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Invitation%20to%20Mundane%20Life%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Invitation%20to%20Mundane%20Life%201.png"
+    },
+    {
+      "id": "pm-301-1.2-1-5",
+      "name": "Adrift in the Harbor",
+      "version": "1.2",
+      "start": "2021-01-12 18:00:00",
+      "end": "2021-02-02 15:00:00",
+      "featured5Star": [
+        "Ganyu"
+      ],
+      "featured4Star": [
+        "Xingqiu",
+        "Xiangling",
+        "Noelle"
+      ],
+      "shortName": "Ganyu",
+      "color": "#6994DF",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Adrift%20in%20the%20Harbor%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Adrift%20in%20the%20Harbor%201.png"
+    },
+    {
+      "id": "pm-301-1.2-1-4",
+      "name": "Secretum Secretorum",
+      "version": "1.2",
+      "start": "2020-12-23 06:00:00",
+      "end": "2021-01-12 16:00:00",
+      "featured5Star": [
+        "Albedo"
+      ],
+      "featured4Star": [
+        "Fischl",
+        "Bennett",
+        "Sucrose"
+      ],
+      "shortName": "Albedo",
+      "timezoneDependent": true,
+      "color": "#FCFE83",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Secretum%20Secretorum%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Secretum%20Secretorum%201.png"
+    },
+    {
+      "id": "pm-301-1.1-1-3",
+      "name": "Gentry of Hermitage",
+      "version": "1.1",
+      "start": "2020-12-01 18:00:00",
+      "end": "2020-12-22 15:00:00",
+      "featured5Star": [
+        "Zhongli"
+      ],
+      "featured4Star": [
+        "Xinyan",
+        "Razor",
+        "Chongyun"
+      ],
+      "shortName": "Zhongli",
+      "color": "#D1A55C",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Gentry%20of%20Hermitage%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Gentry%20of%20Hermitage%201.png"
+    },
+    {
+      "id": "pm-301-1.1-1-2",
+      "name": "Farewell of Snezhnaya",
+      "version": "1.1",
+      "start": "2020-11-11 06:00:00",
+      "end": "2020-12-01 16:00:00",
+      "featured5Star": [
+        "Tartaglia"
+      ],
+      "featured4Star": [
+        "Ningguang",
+        "Beidou",
+        "Diona"
+      ],
+      "shortName": "Tartaglia",
+      "timezoneDependent": true,
+      "color": "#50A3C0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Farewell%20of%20Snezhnaya%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Farewell%20of%20Snezhnaya%201.png"
+    },
+    {
+      "id": "pm-301-1.0-1-1",
+      "name": "Sparkling Steps",
+      "version": "1.0",
+      "start": "2020-10-20 18:00:00",
+      "end": "2020-11-10 16:00:00",
+      "featured5Star": [
+        "Klee"
+      ],
+      "featured4Star": [
+        "Xingqiu",
+        "Sucrose",
+        "Noelle"
+      ],
+      "shortName": "Klee",
+      "color": "#CA360E",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Sparkling%20Steps%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Sparkling%20Steps%201.png"
+    },
+    {
+      "id": "pm-301-1.0-1-0",
+      "name": "Ballad in Goblets",
+      "version": "1.0",
+      "start": "2020-09-28 00:00:00",
+      "end": "2020-10-18 18:00:00",
+      "featured5Star": [
+        "Venti"
+      ],
+      "featured4Star": [
+        "Barbara",
+        "Fischl",
+        "Xiangling"
+      ],
+      "shortName": "Venti",
+      "timezoneDependent": true,
+      "color": "#55E4B0",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Ballad%20in%20Goblets%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Ballad%20in%20Goblets%201.png"
+    }
+  ],
+  "weaponBanners": [
+    {
+      "id": "pm-302-7.2-108-107",
+      "name": "Epitome Invocation",
+      "version": "7.2",
+      "start": "2026-11-24 18:00:00",
+      "end": "2026-12-15 14:59:59",
+      "featured5Star": [
+        "Lightbearing Moonshard",
+        "Golden Frostbound Oath"
+      ],
+      "featured4Star": [
+        "Portable Power Saw",
+        "Range Gauge",
+        "Sacrificial Sword",
+        "Favonius Lance",
+        "Eye of Perception"
+      ],
+      "shortName": "Moonshard",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20108.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20108.png"
+    },
+    {
+      "id": "pm-302-7.2-107-106",
+      "name": "Epitome Invocation",
+      "version": "7.2",
+      "start": "2026-11-04 06:00:00",
+      "end": "2026-11-24 17:59:59",
+      "featured5Star": [
+        "Starsealed Edict",
+        "Splendor of Tranquil Waters"
+      ],
+      "featured4Star": [
+        "The Dockhand's Assistant",
+        "Prospector's Drill",
+        "Dawning Frost",
+        "Rainslasher",
+        "Rust"
+      ],
+      "shortName": "Starsealed",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20107.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20107.png"
+    },
+    {
+      "id": "pm-302-7.1-106-105",
+      "name": "Epitome Invocation",
+      "version": "7.1",
+      "start": "2026-10-13 18:00:00",
+      "end": "2026-11-03 14:59:59",
+      "featured5Star": [
+        "Azurelight",
+        "Symphonist of Scents"
+      ],
+      "featured4Star": [
+        "Sturdy Bone",
+        "Sacrificial Greatsword",
+        "Favonius Lance",
+        "The Widsith",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Azurelight",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20106.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20106.png"
+    },
+    {
+      "id": "pm-302-7.1-105-104",
+      "name": "Epitome Invocation",
+      "version": "7.1",
+      "start": "2026-09-23 06:00:00",
+      "end": "2026-10-13 17:59:59",
+      "featured5Star": [
+        "Beyond the Chrysalis",
+        "Hymn of the Maelstrom"
+      ],
+      "featured4Star": [
+        "New Bough",
+        "Winter's Heavy Heart",
+        "Breezeborne Refrain",
+        "Favonius Greatsword",
+        "Dragon's Bane"
+      ],
+      "shortName": "Chrysalis",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20105.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20105.png"
+    },
+    {
+      "id": "pm-302-7.0-104-103",
+      "name": "Epitome Invocation",
+      "version": "7.0",
+      "start": "2026-09-01 18:00:00",
+      "end": "2026-09-22 14:59:00",
+      "featured5Star": [
+        "Bloodsoaked Ruins",
+        "Fractured Halo"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Favonius Greatsword",
+        "Favonius Lance",
+        "Eye of Perception",
+        "The Stringless"
+      ],
+      "shortName": "Bloodsoaked",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20104.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20104.png"
+    },
+    {
+      "id": "pm-302-7.0-103-102",
+      "name": "Epitome Invocation",
+      "version": "7.0",
+      "start": "2026-08-12 06:00:00",
+      "end": "2026-09-01 17:59:00",
+      "featured5Star": [
+        "Whitelake Frostfeather",
+        "Crimson Moon's Semblance"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "The Bell",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "Rust"
+      ],
+      "shortName": "Whitelake",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20103.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20103.png"
+    },
+    {
+      "id": "pm-302-6.7-102-101",
+      "name": "Epitome Invocation",
+      "version": "6.7",
+      "start": "2026-07-21 18:00:00",
+      "end": "2026-08-11 14:59:00",
+      "featured5Star": [
+        "Nocturne's Curtain Call",
+        "Engulfing Lightning"
+      ],
+      "featured4Star": [
+        "Waveriding Whirl",
+        "Sacrificial Sword",
+        "The Bell",
+        "Favonius Lance",
+        "Favonius Warbow"
+      ],
+      "shortName": "Nocturne",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20102.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20102.png"
+    },
+    {
+      "id": "pm-302-6.7-101-100",
+      "name": "Epitome Invocation",
+      "version": "6.7",
+      "start": "2026-07-01 06:00:00",
+      "end": "2026-07-21 17:59:00",
+      "featured5Star": [
+        "A Teaspoon of Transcendence",
+        "Starcaller's Watch"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "Rainslasher",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Transcendence",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20101.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20101.png"
+    },
+    {
+      "id": "pm-302-6.6-100-99",
+      "name": "Epitome Invocation",
+      "version": "6.6",
+      "start": "2026-06-09 18:00:00",
+      "end": "2026-06-30 14:59:00",
+      "featured5Star": [
+        "Disaster and Remorse",
+        "A Thousand Blazing Suns"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Wine and Song",
+        "Alley Hunter",
+        "Rainslasher",
+        "Favonius Lance"
+      ],
+      "shortName": "Disaster",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20100.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20100.png"
+    },
+    {
+      "id": "pm-302-6.6-99-98",
+      "name": "Epitome Invocation",
+      "version": "6.6",
+      "start": "2026-05-20 06:00:00",
+      "end": "2026-06-09 17:59:00",
+      "featured5Star": [
+        "Angelos' Heptades",
+        "Athame Artis"
+      ],
+      "featured4Star": [
+        "Moonweaver's Dawn",
+        "Mitternachts Waltz",
+        "The Bell",
+        "Dragon's Bane",
+        "The Widsith"
+      ],
+      "shortName": "Angelos",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2099.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2099.png"
+    },
+    {
+      "id": "pm-302-6.5-98-97",
+      "name": "Epitome Invocation",
+      "version": "6.5",
+      "start": "2026-04-28 18:00:00",
+      "end": "2026-05-19 14:59:00",
+      "featured5Star": [
+        "Nightweaver's Looking Glass",
+        "Reliquary of Truth"
+      ],
+      "featured4Star": [
+        "Dawning Frost",
+        "Sacrificial Sword",
+        "Rainslasher",
+        "Favonius Lance",
+        "Favonius Warbow"
+      ],
+      "shortName": "Nightweaver",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2098.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2098.png"
+    },
+    {
+      "id": "pm-302-6.5-97-96",
+      "name": "Epitome Invocation",
+      "version": "6.5",
+      "start": "2026-04-08 06:00:00",
+      "end": "2026-04-28 17:59:00",
+      "featured5Star": [
+        "Golden Frostbound Oath",
+        "Astral Vulture's Crimson Plumage"
+      ],
+      "featured4Star": [
+        "Flower-Wreathed Feathers",
+        "Lion's Roar",
+        "Sacrificial Greatsword",
+        "Dragon's Bane",
+        "Eye of Perception"
+      ],
+      "shortName": "Frostbound",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2097.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2097.png"
+    },
+    {
+      "id": "pm-302-6.4-96-95",
+      "name": "Epitome Invocation",
+      "version": "6.4",
+      "start": "2026-03-17 18:00:00",
+      "end": "2026-04-07 14:59:00",
+      "featured5Star": [
+        "Azurelight",
+        "Symphonist of Scents"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "The Bell",
+        "Favonius Lance",
+        "Favonius Codex",
+        "Rust"
+      ],
+      "shortName": "Azurelight",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2096.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2096.png"
+    },
+    {
+      "id": "pm-302-6.4-95-94",
+      "name": "Epitome Invocation",
+      "version": "6.4",
+      "start": "2026-02-25 06:00:00",
+      "end": "2026-03-17 17:59:00",
+      "featured5Star": [
+        "Gest of the Mighty Wolf",
+        "Bloodsoaked Ruins"
+      ],
+      "featured4Star": [
+        "Sacrificer's Staff",
+        "Favonius Sword",
+        "Favonius Greatsword",
+        "Sacrificial Fragments",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Mighty Wolf",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2095.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2095.png"
+    },
+    {
+      "id": "pm-302-6.3-94-93",
+      "name": "Epitome Invocation",
+      "version": "6.3",
+      "start": "2026-02-03 18:00:00",
+      "end": "2026-02-24 14:59:00",
+      "featured5Star": [
+        "Lightbearing Moonshard",
+        "Tome of the Eternal Flow"
+      ],
+      "featured4Star": [
+        "Xiphos' Moonlight",
+        "Favonius Greatsword",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Favonius Warbow"
+      ],
+      "shortName": "Nocturne",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2094.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2094.png"
+    },
+    {
+      "id": "pm-302-6.3-93-92",
+      "name": "Epitome Invocation",
+      "version": "6.3",
+      "start": "2026-01-14 06:00:00",
+      "end": "2026-02-03 17:59:00",
+      "featured5Star": [
+        "Nocturne's Curtain Call",
+        "Fractured Halo"
+      ],
+      "featured4Star": [
+        "Mountain-Bracing Bolt",
+        "Waveriding Whirl",
+        "Mitternachts Waltz",
+        "The Flute",
+        "Sacrificial Greatsword"
+      ],
+      "shortName": "Nocturne",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2093.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2093.png"
+    },
+    {
+      "id": "pm-302-6.2-92-91",
+      "name": "Epitome Invocation",
+      "version": "6.2",
+      "start": "2025-12-23 18:00:00",
+      "end": "2026-01-13 14:59:00",
+      "featured5Star": [
+        "Vivid Notions",
+        "Peak Patrol Song"
+      ],
+      "featured4Star": [
+        "Fruitful Hook",
+        "Alley Hunter",
+        "Favonius Sword",
+        "Favonius Lance",
+        "The Widsith"
+      ],
+      "shortName": "Vivid",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2092.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2092.png"
+    },
+    {
+      "id": "pm-302-6.2-91-90",
+      "name": "Epitome Invocation",
+      "version": "6.2",
+      "start": "2025-12-03 06:00:00",
+      "end": "2025-12-23 17:59:00",
+      "featured5Star": [
+        "Athame Artis",
+        "The Daybreak Chronicles"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Prospector's Drill",
+        "Wine and Song",
+        "Rainslasher",
+        "The Stringless"
+      ],
+      "shortName": "Athame",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2091.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2091.png"
+    },
+    {
+      "id": "pm-302-6.1-90-89",
+      "name": "Epitome Invocation",
+      "version": "6.1",
+      "start": "2025-11-11 18:00:00",
+      "end": "2025-12-02 14:59:00",
+      "featured5Star": [
+        "Crimson Moon's Semblance",
+        "Vortex Vanquisher"
+      ],
+      "featured4Star": [
+        "The Dockhand's Assistant",
+        "Portable Power Saw",
+        "Range Gauge",
+        "Dragon's Bane",
+        "Sacrificial Fragments"
+      ],
+      "shortName": "Crimson",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2090.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2090.png"
+    },
+    {
+      "id": "pm-302-6.1-89-88",
+      "name": "Epitome Invocation",
+      "version": "6.1",
+      "start": "2025-10-22 06:00:00",
+      "end": "2025-11-11 17:59:00",
+      "featured5Star": [
+        "Reliquary of Truth",
+        "Splendor of Tranquil Waters"
+      ],
+      "featured4Star": [
+        "Moonweaver's Dawn",
+        "Sacrificer's Staff",
+        "Dawning Frost",
+        "The Bell",
+        "Favonius Warbow"
+      ],
+      "shortName": "Truth",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2089.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2089.png"
+    },
+    {
+      "id": "pm-302-6.0-88-87",
+      "name": "Epitome Invocation",
+      "version": "6.0",
+      "start": "2025-09-30 18:00:00",
+      "end": "2025-10-21 17:59:00",
+      "featured5Star": [
+        "Bloodsoaked Ruins",
+        "Aqua Simulacra"
+      ],
+      "featured4Star": [
+        "Lion's Roar",
+        "Favonius Greatsword",
+        "Favonius Lance",
+        "Favonius Codex",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Nightweaver's",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2088.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2088.png"
+    },
+    {
+      "id": "pm-302-6.0-87-86",
+      "name": "Epitome Invocation",
+      "version": "6.0",
+      "start": "2025-09-10 06:00:00",
+      "end": "2025-09-30 17:59:00",
+      "featured5Star": [
+        "Nightweaver's Looking Glass",
+        "A Thousand Floating Dreams"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Sacrificial Greatsword",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "The Stringless"
+      ],
+      "shortName": "Nightweaver's",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2087.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2087.png"
+    },
+    {
+      "id": "pm-302-5.8-86-85",
+      "name": "Epitome Invocation",
+      "version": "5.8",
+      "start": "2025-08-19 18:00:00",
+      "end": "2025-09-09 14:59:00",
+      "featured5Star": [
+        "Surf's Up",
+        "Astral Vulture's Crimson Plumage"
+      ],
+      "featured4Star": [
+        "Fruitful Hook",
+        "Waveriding Whirl",
+        "Flower-Wreathed Feathers",
+        "Favonius Sword",
+        "Favonius Lance"
+      ],
+      "shortName": "Surf's Up",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2086.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2086.png"
+    },
+    {
+      "id": "pm-302-5.8-85-84",
+      "name": "Epitome Invocation",
+      "version": "5.8",
+      "start": "2025-07-30 06:00:00",
+      "end": "2025-08-19 17:59:00",
+      "featured5Star": [
+        "Fractured Halo",
+        "Starcaller's Watch"
+      ],
+      "featured4Star": [
+        "Sturdy Bone",
+        "Mountain-Bracing Bolt",
+        "Sacrificial Greatsword",
+        "Favonius Codex",
+        "Favonius Warbow"
+      ],
+      "shortName": "Halo",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2085.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2085.png"
+    },
+    {
+      "id": "pm-302-5.7-84-83",
+      "name": "Epitome Invocation",
+      "version": "5.7",
+      "start": "2025-07-08 18:00:00",
+      "end": "2025-07-29 14:59:00",
+      "featured5Star": [
+        "A Thousand Blazing Suns",
+        "Calamity Queller"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Rainslasher",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "Rust"
+      ],
+      "shortName": "Blazing",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2084.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2084.png"
+    },
+    {
+      "id": "pm-302-5.7-83-82",
+      "name": "Epitome Invocation",
+      "version": "5.7",
+      "start": "2025-06-18 06:00:00",
+      "end": "2025-07-08 17:59:00",
+      "featured5Star": [
+        "Azurelight",
+        "Calamity Queller"
+      ],
+      "featured4Star": [
+        "Xiphos' Moonlight",
+        "Makhaira Aquamarine",
+        "Wandering Evenstar",
+        "Favonius Lance",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Azurelight",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2083.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2083.png"
+    },
+    {
+      "id": "pm-302-5.6-82-81",
+      "name": "Epitome Invocation",
+      "version": "5.6",
+      "start": "2025-05-27 18:00:00",
+      "end": "2025-06-17 14:59:00",
+      "featured5Star": [
+        "Fang of the Mountain King",
+        "Engulfing Lightning"
+      ],
+      "featured4Star": [
+        "Lion's Roar",
+        "Favonius Greatsword",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "The Stringless"
+      ],
+      "shortName": "Mountain King",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2082.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2082.png"
+    },
+    {
+      "id": "pm-302-5.6-81-80",
+      "name": "Epitome Invocation",
+      "version": "5.6",
+      "start": "2025-05-07 06:00:00",
+      "end": "2025-05-27 17:59:00",
+      "featured5Star": [
+        "Symphonist of Scents",
+        "Verdict"
+      ],
+      "featured4Star": [
+        "The Dockhand's Assistant",
+        "Portable Power Saw",
+        "Prospector's Drill",
+        "Range Gauge",
+        "The Widsith"
+      ],
+      "shortName": "Scents",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2081.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2081.png"
+    },
+    {
+      "id": "pm-302-5.5-80-79",
+      "name": "Epitome Invocation",
+      "version": "5.5",
+      "start": "2025-04-15 18:00:00",
+      "end": "2025-05-06 14:59:00",
+      "featured5Star": [
+        "Peak Patrol Song",
+        "Elegy for the End"
+      ],
+      "featured4Star": [
+        "Sacrificial Sword",
+        "The Bell",
+        "Favonius Lance",
+        "Favonius Codex",
+        "Favonius Warbow"
+      ],
+      "shortName": "Vivid",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2080.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2080.png"
+    },
+    {
+      "id": "pm-302-5.5-79-78",
+      "name": "Epitome Invocation",
+      "version": "5.5",
+      "start": "2025-03-26 06:00:00",
+      "end": "2025-04-15 17:59:00",
+      "featured5Star": [
+        "Vivid Notions",
+        "Crane's Echoing Call"
+      ],
+      "featured4Star": [
+        "Sturdy Bone",
+        "Fruitful Hook",
+        "Mountain-Bracing Bolt",
+        "Waveriding Whirl",
+        "Flower-Wreathed Feathers"
+      ],
+      "shortName": "Vivid",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2079.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2079.png"
+    },
+    {
+      "id": "pm-302-5.4-78-77",
+      "name": "Epitome Invocation",
+      "version": "5.4",
+      "start": "2025-03-04 18:00:00",
+      "end": "2025-03-25 14:59:00",
+      "featured5Star": [
+        "Splendor of Tranquil Waters",
+        "Cashflow Supervision"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "Sacrificial Greatsword",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "Rust"
+      ],
+      "shortName": "Splendor",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2078.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2078.png"
+    },
+    {
+      "id": "pm-302-5.4-77-76",
+      "name": "Epitome Invocation",
+      "version": "5.4",
+      "start": "2025-02-12 06:00:00",
+      "end": "2025-03-04 17:59:00",
+      "featured5Star": [
+        "Sunny Morning Sleep-In",
+        "Silvershower Heartstrings"
+      ],
+      "featured4Star": [
+        "Akuoumaru",
+        "Wavebreaker's Fin",
+        "Mouun's Moon",
+        "The Flute",
+        "Eye of Perception"
+      ],
+      "shortName": "Blazing",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2077.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2077.png"
+    },
+    {
+      "id": "pm-302-5.3-76-75",
+      "name": "Epitome Invocation",
+      "version": "5.3",
+      "start": "2025-01-21 18:00:00",
+      "end": "2025-02-11 14:59:00",
+      "featured5Star": [
+        "Crimson Moon's Semblance",
+        "Absolution"
+      ],
+      "featured4Star": [
+        "Lithic Spear",
+        "Lion's Roar",
+        "Rainslasher",
+        "The Widsith",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Blazing",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2076.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2076.png"
+    },
+    {
+      "id": "pm-302-5.3-75-74",
+      "name": "Epitome Invocation",
+      "version": "5.3",
+      "start": "2025-01-01 06:00:00",
+      "end": "2025-01-21 17:59:00",
+      "featured5Star": [
+        "A Thousand Blazing Suns",
+        "Starcaller's Watch"
+      ],
+      "featured4Star": [
+        "Lithic Blade",
+        "Sacrificial Sword",
+        "Favonius Lance",
+        "Favonius Codex",
+        "The Stringless"
+      ],
+      "shortName": "Blazing",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2075.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2075.png"
+    },
+    {
+      "id": "pm-302-5.2-74-73",
+      "name": "Epitome Invocation",
+      "version": "5.2",
+      "start": "2024-12-10 18:00:00",
+      "end": "2024-12-31 14:59:00",
+      "featured5Star": [
+        "Tome of the Eternal Flow",
+        "Vortex Vanquisher"
+      ],
+      "featured4Star": [
+        "Mitternachts Waltz",
+        "Favonius Sword",
+        "Favonius Greatsword",
+        "Dragon's Bane",
+        "Sacrificial Fragments"
+      ],
+      "shortName": "Tome",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2074.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2074.png"
+    },
+    {
+      "id": "pm-302-5.2-73-72",
+      "name": "Epitome Invocation",
+      "version": "5.2",
+      "start": "2024-11-20 06:00:00",
+      "end": "2024-12-10 17:59:00",
+      "featured5Star": [
+        "Astral Vulture's Crimson Plumage",
+        "The First Great Magic"
+      ],
+      "featured4Star": [
+        "Waveriding Whirl",
+        "Flower-Wreathed Feathers",
+        "The Flute",
+        "The Bell",
+        "Favonius Lance"
+      ],
+      "shortName": "Astral",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2073.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2073.png"
+    },
+    {
+      "id": "pm-302-5.1-72-71",
+      "name": "Epitome Invocation",
+      "version": "5.1",
+      "start": "2024-10-29 18:00:00",
+      "end": "2024-11-19 14:59:00",
+      "featured5Star": [
+        "A Thousand Floating Dreams",
+        "Staff of Homa"
+      ],
+      "featured4Star": [
+        "Fruitful Hook",
+        "Lion's Roar",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Favonius Warbow"
+      ],
+      "shortName": "Dreams",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2072.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2072.png"
+    },
+    {
+      "id": "pm-302-5.1-71-70",
+      "name": "Epitome Invocation",
+      "version": "5.1",
+      "start": "2024-10-09 06:00:00",
+      "end": "2024-10-29 17:59:00",
+      "featured5Star": [
+        "Peak Patrol Song",
+        "Uraku Misugiri"
+      ],
+      "featured4Star": [
+        "Sturdy Bone",
+        "Mountain-Bracing Bolt",
+        "Sacrificial Greatsword",
+        "Favonius Codex",
+        "Rust"
+      ],
+      "shortName": "Peak",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2071.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2071.png"
+    },
+    {
+      "id": "pm-302-5.0-70-69",
+      "name": "Epitome Invocation",
+      "version": "5.0",
+      "start": "2024-09-17 18:00:00",
+      "end": "2024-10-08 14:59:00",
+      "featured5Star": [
+        "Fang of the Mountain King",
+        "Engulfing Lightning"
+      ],
+      "featured4Star": [
+        "Sacrificial Sword",
+        "Rainslasher",
+        "Favonius Lance",
+        "The Widsith",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Mountain King",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2070.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2070.png"
+    },
+    {
+      "id": "pm-302-5.0-69-68",
+      "name": "Epitome Invocation",
+      "version": "5.0",
+      "start": "2024-08-28 06:00:00",
+      "end": "2024-09-17 17:59:00",
+      "featured5Star": [
+        "Surf's Up",
+        "Freedom-Sworn"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "Favonius Greatsword",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "The Stringless"
+      ],
+      "shortName": "Surf's Up",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2069.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2069.png"
+    },
+    {
+      "id": "pm-302-4.8-68-67",
+      "name": "Epitome Invocation",
+      "version": "4.8",
+      "start": "2024-08-06 18:00:00",
+      "end": "2024-08-27 14:59:00",
+      "featured5Star": [
+        "Lumidouce Elegy",
+        "Aqua Simulacra"
+      ],
+      "featured4Star": [
+        "Makhaira Aquamarine",
+        "Wandering Evenstar",
+        "The Flute",
+        "Favonius Lance",
+        "Favonius Warbow"
+      ],
+      "shortName": "Lumidouce",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2068.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2068.png"
+    },
+    {
+      "id": "pm-302-4.8-67-66",
+      "name": "Epitome Invocation",
+      "version": "4.8",
+      "start": "2024-07-17 06:00:00",
+      "end": "2024-08-06 17:59:00",
+      "featured5Star": [
+        "Verdict",
+        "Key of Khaj-Nisut"
+      ],
+      "featured4Star": [
+        "Xiphos' Moonlight",
+        "The Bell",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Rust"
+      ],
+      "shortName": "Verdict",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2067.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2067.png"
+    },
+    {
+      "id": "pm-302-4.7-66-65",
+      "name": "Epitome Invocation",
+      "version": "4.7",
+      "start": "2024-06-25 18:00:00",
+      "end": "2024-07-16 14:59:00",
+      "featured5Star": [
+        "Silvershower Heartstrings",
+        "Splendor of Tranquil Waters"
+      ],
+      "featured4Star": [
+        "Lithic Blade",
+        "Lion's Roar",
+        "Favonius Lance",
+        "Favonius Codex",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Silvershower",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2066.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2066.png"
+    },
+    {
+      "id": "pm-302-4.7-65-64",
+      "name": "Epitome Invocation",
+      "version": "4.7",
+      "start": "2024-06-05 06:00:00",
+      "end": "2024-06-25 17:59:00",
+      "featured5Star": [
+        "Absolution",
+        "Light of Foliar Incision"
+      ],
+      "featured4Star": [
+        "Lithic Spear",
+        "Sacrificial Sword",
+        "Sacrificial Greatsword",
+        "The Widsith",
+        "The Stringless"
+      ],
+      "shortName": "Absolution",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2065.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2065.png"
+    },
+    {
+      "id": "pm-302-4.6-64-63",
+      "name": "Epitome Invocation",
+      "version": "4.6",
+      "start": "2024-05-14 18:00:00",
+      "end": "2024-06-04 14:59:00",
+      "featured5Star": [
+        "Tulaytullah's Remembrance",
+        "Jadefall's Splendor"
+      ],
+      "featured4Star": [
+        "Prospector's Drill",
+        "Range Gauge",
+        "Favonius Sword",
+        "Rainslasher",
+        "Sacrificial Fragments"
+      ],
+      "shortName": "Tulaytullah",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2064.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2064.png"
+    },
+    {
+      "id": "pm-302-4.6-63-62",
+      "name": "Epitome Invocation",
+      "version": "4.6",
+      "start": "2024-04-24 06:00:00",
+      "end": "2024-05-14 17:59:00",
+      "featured5Star": [
+        "Crimson Moon's Semblance",
+        "The First Great Magic"
+      ],
+      "featured4Star": [
+        "The Dockhand's Assistant",
+        "Portable Power Saw",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Favonius Warbow"
+      ],
+      "shortName": "Crimson",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2063.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2063.png"
+    },
+    {
+      "id": "pm-302-4.5-62-61",
+      "name": "Epitome Invocation",
+      "version": "4.5",
+      "start": "2024-04-02 18:00:00",
+      "end": "2024-04-23 14:59:00",
+      "featured5Star": [
+        "Tome of the Eternal Flow",
+        "Freedom-Sworn"
+      ],
+      "featured4Star": [
+        "Wine and Song",
+        "Mitternachts Waltz",
+        "The Flute",
+        "Favonius Greatsword",
+        "Favonius Lance"
+      ],
+      "shortName": "Eternal",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2062.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2062.png"
+    },
+    {
+      "id": "pm-302-4.5-61-60",
+      "name": "Epitome Invocation",
+      "version": "4.5",
+      "start": "2024-03-13 06:00:00",
+      "end": "2024-04-02 17:59:00",
+      "featured5Star": [
+        "Uraku Misugiri",
+        "Redhorn Stonethresher"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Alley Hunter",
+        "The Bell",
+        "Dragon's Bane",
+        "Favonius Codex"
+      ],
+      "shortName": "Misugiri",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2061.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2061.png"
+    },
+    {
+      "id": "pm-302-4.4-60-59",
+      "name": "Epitome Invocation",
+      "version": "4.4",
+      "start": "2024-02-20 18:00:00",
+      "end": "2024-03-12 14:59:00",
+      "featured5Star": [
+        "Primordial Jade Winged-Spear",
+        "Kagura's Verity"
+      ],
+      "featured4Star": [
+        "Lithic Blade",
+        "Lion's Roar",
+        "Favonius Lance",
+        "The Widsith",
+        "The Stringless"
+      ],
+      "shortName": "Primordial",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2060.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2060.png"
+    },
+    {
+      "id": "pm-302-4.4-59-58",
+      "name": "Epitome Invocation",
+      "version": "4.4",
+      "start": "2024-01-31 06:00:00",
+      "end": "2024-02-20 17:59:00",
+      "featured5Star": [
+        "Crane's Echoing Call",
+        "A Thousand Floating Dreams"
+      ],
+      "featured4Star": [
+        "Lithic Spear",
+        "Sacrificial Sword",
+        "Sacrificial Greatsword",
+        "Sacrificial Fragments",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Crane",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2059.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2059.png"
+    },
+    {
+      "id": "pm-302-4.3-58-57",
+      "name": "Epitome Invocation",
+      "version": "4.3",
+      "start": "2024-01-09 18:00:00",
+      "end": "2024-01-30 14:59:00",
+      "featured5Star": [
+        "Engulfing Lightning",
+        "Thundering Pulse"
+      ],
+      "featured4Star": [
+        "Wavebreaker's Fin",
+        "Favonius Sword",
+        "Rainslasher",
+        "Eye of Perception",
+        "Rust"
+      ],
+      "shortName": "Engulfing",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2058.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2058.png"
+    },
+    {
+      "id": "pm-302-4.3-57-56",
+      "name": "Epitome Invocation",
+      "version": "4.3",
+      "start": "2023-12-20 06:00:00",
+      "end": "2024-01-09 17:59:59",
+      "featured5Star": [
+        "Verdict",
+        "Mistsplitter Reforged"
+      ],
+      "featured4Star": [
+        "Akuoumaru",
+        "Mouun's Moon",
+        "The Flute",
+        "Dragon's Bane",
+        "Favonius Codex"
+      ],
+      "shortName": "Verdict",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2057.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2057.png"
+    },
+    {
+      "id": "pm-302-4.2-56-55",
+      "name": "Epitome Invocation",
+      "version": "4.2",
+      "start": "2023-11-28 18:00:00",
+      "end": "2023-12-19 14:59:59",
+      "featured5Star": [
+        "Staff of the Scarlet Sands",
+        "Haran Geppaku Futsu"
+      ],
+      "featured4Star": [
+        "Lion's Roar",
+        "The Widsith",
+        "Favonius Warbow",
+        "Favonius Greatsword",
+        "Favonius Lance"
+      ],
+      "shortName": "Scarlet",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2056.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2056.png"
+    },
+    {
+      "id": "pm-302-4.2-55-54",
+      "name": "Epitome Invocation",
+      "version": "4.2",
+      "start": "2023-11-08 06:00:00",
+      "end": "2023-11-28 17:59:59",
+      "featured5Star": [
+        "Splendor of Tranquil Waters",
+        "Jadefall's Splendor"
+      ],
+      "featured4Star": [
+        "Sacrificial Sword",
+        "The Bell",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "The Stringless"
+      ],
+      "shortName": "Tranquil",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2055.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2055.png"
+    },
+    {
+      "id": "pm-302-4.1-54-53",
+      "name": "Epitome Invocation",
+      "version": "4.1",
+      "start": "2023-10-17 18:00:00",
+      "end": "2023-11-07 14:59:59",
+      "featured5Star": [
+        "Cashflow Supervision",
+        "Elegy for the End"
+      ],
+      "featured4Star": [
+        "Prospector's Drill",
+        "Range Gauge",
+        "Favonius Sword",
+        "Rainslasher",
+        "Eye of Perception"
+      ],
+      "shortName": "Polar",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2054.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2054.png"
+    },
+    {
+      "id": "pm-302-4.1-53-52",
+      "name": "Epitome Invocation",
+      "version": "4.1",
+      "start": "2023-09-27 06:00:00",
+      "end": "2023-10-17 17:59:59",
+      "featured5Star": [
+        "Tome of the Eternal Flow",
+        "Staff of Homa"
+      ],
+      "featured4Star": [
+        "The Dockhand's Assistant",
+        "Portable Power Saw",
+        "Mitternachts Waltz",
+        "Favonius Lance",
+        "Favonius Codex"
+      ],
+      "shortName": "Polar",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2053.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2053.png"
+    },
+    {
+      "id": "pm-302-4.0-52-51",
+      "name": "Epitome Invocation",
+      "version": "4.0",
+      "start": "2023-09-05 18:00:00",
+      "end": "2023-09-26 14:59:59",
+      "featured5Star": [
+        "Polar Star",
+        "Vortex Vanquisher"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Sacrificial Greatsword",
+        "Dragon's Bane",
+        "The Widsith",
+        "Rust"
+      ],
+      "shortName": "Polar",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2052.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2052.png"
+    },
+    {
+      "id": "pm-302-4.0-51-50",
+      "name": "Epitome Invocation",
+      "version": "4.0",
+      "start": "2023-08-16 06:00:00",
+      "end": "2023-09-05 17:59:59",
+      "featured5Star": [
+        "The First Great Magic",
+        "Aqua Simulacra"
+      ],
+      "featured4Star": [
+        "Sacrificial Sword",
+        "Favonius Greatsword",
+        "Favonius Lance",
+        "Sacrificial Fragments",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Great Magic",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2051.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2051.png"
+    },
+    {
+      "id": "pm-302-3.8-50-49",
+      "name": "Epitome Invocation",
+      "version": "3.8",
+      "start": "2023-07-25 18:00:00",
+      "end": "2023-08-15 17:59:59",
+      "featured5Star": [
+        "Everlasting Moonglow",
+        "Tulaytullah's Remembrance"
+      ],
+      "featured4Star": [
+        "Wine and Song",
+        "Lion's Roar",
+        "The Bell",
+        "Dragon's Bane",
+        "Favonius Warbow"
+      ],
+      "shortName": "Moonglow",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2050.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2050.png"
+    },
+    {
+      "id": "pm-302-3.8-49-48",
+      "name": "Epitome Invocation",
+      "version": "3.8",
+      "start": "2023-07-05 06:00:00",
+      "end": "2023-07-25 17:59:59",
+      "featured5Star": [
+        "Song of Broken Pines",
+        "Lost Prayer to the Sacred Winds"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Alley Hunter",
+        "Rainslasher",
+        "Favonius Lance",
+        "Eye of Perception"
+      ],
+      "shortName": "Freedom",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2049.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2049.png"
+    },
+    {
+      "id": "pm-302-3.7-48-47",
+      "name": "Epitome Invocation",
+      "version": "3.7",
+      "start": "2023-06-13 18:00:00",
+      "end": "2023-07-04 14:59:59",
+      "featured5Star": [
+        "Freedom-Sworn",
+        "Light of Foliar Incision"
+      ],
+      "featured4Star": [
+        "Wavebreaker's Fin",
+        "Mouun's Moon",
+        "Favonius Sword",
+        "Sacrificial Greatsword",
+        "Favonius Codex"
+      ],
+      "shortName": "Freedom",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2048.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2048.png"
+    },
+    {
+      "id": "pm-302-3.7-47-46",
+      "name": "Epitome Invocation",
+      "version": "3.7",
+      "start": "2023-05-24 06:00:00",
+      "end": "2023-06-13 17:59:59",
+      "featured5Star": [
+        "Thundering Pulse",
+        "Kagura's Verity"
+      ],
+      "featured4Star": [
+        "Akuoumaru",
+        "The Flute",
+        "Dragon's Bane",
+        "The Widsith",
+        "Rust"
+      ],
+      "shortName": "Thundering",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2047.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2047.png"
+    },
+    {
+      "id": "pm-302-3.6-46-45",
+      "name": "Epitome Invocation",
+      "version": "3.6",
+      "start": "2023-05-02 18:00:00",
+      "end": "2023-05-23 14:59:59",
+      "featured5Star": [
+        "Jadefall's Splendor",
+        "Amos' Bow"
+      ],
+      "featured4Star": [
+        "Makhaira Aquamarine",
+        "Wandering Evenstar",
+        "Lion's Roar",
+        "Favonius Lance",
+        "Sacrificial Bow"
+      ],
+      "shortName": "jadefalls_splendor",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2046.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2046.png"
+    },
+    {
+      "id": "pm-302-3.6-45-44",
+      "name": "Epitome Invocation",
+      "version": "3.6",
+      "start": "2023-04-12 06:00:00",
+      "end": "2023-05-02 17:59:59",
+      "featured5Star": [
+        "Key of Khaj-Nisut",
+        "A Thousand Floating Dreams"
+      ],
+      "featured4Star": [
+        "Xiphos' Moonlight",
+        "Favonius Greatsword",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "The Stringless"
+      ],
+      "shortName": "Dreams",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2045.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2045.png"
+    },
+    {
+      "id": "pm-302-3.5-44-43",
+      "name": "Epitome Invocation",
+      "version": "3.5",
+      "start": "2023-03-21 18:00:00",
+      "end": "2023-04-11 14:59:59",
+      "featured5Star": [
+        "Calamity Queller",
+        "Mistsplitter Reforged"
+      ],
+      "featured4Star": [
+        "Wine and Song",
+        "Sacrificial Sword",
+        "The Bell",
+        "Favonius Lance",
+        "Favonius Warbow"
+      ],
+      "shortName": "Incision",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2044.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2044.png"
+    },
+    {
+      "id": "pm-302-3.5-43-42",
+      "name": "Epitome Invocation",
+      "version": "3.5",
+      "start": "2023-03-01 06:00:00",
+      "end": "2023-03-21 17:59:59",
+      "featured5Star": [
+        "Beacon of the Reed Sea",
+        "Staff of the Scarlet Sands"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Alley Hunter",
+        "Sacrificial Greatsword",
+        "Dragon's Bane",
+        "Eye of Perception"
+      ],
+      "shortName": "Incision",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2043.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2043.png"
+    },
+    {
+      "id": "pm-302-3.4-42-41",
+      "name": "Epitome Invocation",
+      "version": "3.4",
+      "start": "2023-02-07 18:00:00",
+      "end": "2023-02-28 14:59:59",
+      "featured5Star": [
+        "Staff of Homa",
+        "Aqua Simulacra"
+      ],
+      "featured4Star": [
+        "Lithic Blade",
+        "Favonius Sword",
+        "Dragon's Bane",
+        "Favonius Codex",
+        "Rust"
+      ],
+      "shortName": "Homa",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2042.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2042.png"
+    },
+    {
+      "id": "pm-302-3.4-41-40",
+      "name": "Epitome Invocation",
+      "version": "3.4",
+      "start": "2023-01-18 06:00:00",
+      "end": "2023-02-07 17:59:59",
+      "featured5Star": [
+        "Light of Foliar Incision",
+        "Primordial Jade Winged-Spear"
+      ],
+      "featured4Star": [
+        "Lithic Spear",
+        "The Flute",
+        "Rainslasher",
+        "The Widsith",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Incision",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2041.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2041.png"
+    },
+    {
+      "id": "pm-302-3.3-40-39",
+      "name": "Epitome Invocation",
+      "version": "3.3",
+      "start": "2022-12-27 18:00:00",
+      "end": "2023-01-17 14:59:59",
+      "featured5Star": [
+        "Engulfing Lightning",
+        "Haran Geppaku Futsu"
+      ],
+      "featured4Star": [
+        "Akuoumaru",
+        "Mouun's Moon",
+        "Lion's Roar",
+        "Favonius Lance",
+        "Sacrificial Fragments"
+      ],
+      "shortName": "Egulfing",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2040.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2040.png"
+    },
+    {
+      "id": "pm-302-3.3-39-38",
+      "name": "Epitome Invocation",
+      "version": "3.3",
+      "start": "2022-12-07 06:00:00",
+      "end": "2022-12-27 17:59:59",
+      "featured5Star": [
+        "Tulaytullah's Remembrance",
+        "Redhorn Stonethresher"
+      ],
+      "featured4Star": [
+        "Wavebreaker's Fin",
+        "Sacrificial Sword",
+        "Favonius Greatsword",
+        "Eye of Perception",
+        "Favonius Warbow"
+      ],
+      "shortName": "Tulaytullah",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2039.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2039.png"
+    },
+    {
+      "id": "pm-302-3.2-38-37",
+      "name": "Epitome Invocation",
+      "version": "3.2",
+      "start": "2022-11-18 18:00:00",
+      "end": "2022-12-06 14:59:59",
+      "featured5Star": [
+        "Kagura's Verity",
+        "Polar Star"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "The Bell",
+        "Dragon's Bane",
+        "Favonius Codex",
+        "The Stringless"
+      ],
+      "shortName": "Kagura",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2038.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2038.png"
+    },
+    {
+      "id": "pm-302-3.2-37-36",
+      "name": "Epitome Invocation",
+      "version": "3.2",
+      "start": "2022-11-02 06:00:00",
+      "end": "2022-11-18 17:59:59",
+      "featured5Star": [
+        "A Thousand Floating Dreams",
+        "Thundering Pulse"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Sacrificial Greatsword",
+        "Favonius Lance",
+        "The Widsith",
+        "Rust"
+      ],
+      "shortName": "Dreams",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2037.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2037.png"
+    },
+    {
+      "id": "pm-302-3.1-36-35",
+      "name": "Epitome Invocation",
+      "version": "3.1",
+      "start": "2022-10-14 18:00:00",
+      "end": "2022-11-01 14:59:59",
+      "featured5Star": [
+        "Key of Khaj-Nisut",
+        "Primordial Jade Cutter"
+      ],
+      "featured4Star": [
+        "Xiphos' Moonlight",
+        "Wandering Evenstar",
+        "Rainslasher",
+        "Dragon's Bane",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Nisut",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2036.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2036.png"
+    },
+    {
+      "id": "pm-302-3.1-35-34",
+      "name": "Epitome Invocation",
+      "version": "3.1",
+      "start": "2022-09-28 06:00:00",
+      "end": "2022-10-14 17:59:59",
+      "featured5Star": [
+        "Staff of the Scarlet Sands",
+        "Elegy for the End"
+      ],
+      "featured4Star": [
+        "Makhaira Aquamarine",
+        "Lion's Roar",
+        "Favonius Lance",
+        "Sacrificial Fragments",
+        "Favonius Warbow"
+      ],
+      "shortName": "Scarlet",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2035.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2035.png"
+    },
+    {
+      "id": "pm-302-3.0-34-33",
+      "name": "Epitome Invocation",
+      "version": "3.0",
+      "start": "2022-09-09 18:00:00",
+      "end": "2022-09-27 14:59:59",
+      "featured5Star": [
+        "Amos' Bow",
+        "Everlasting Moonglow"
+      ],
+      "featured4Star": [
+        "Sacrificial Sword",
+        "Favonius Greatsword",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Rust"
+      ],
+      "shortName": "Amos",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2034.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2034.png"
+    },
+    {
+      "id": "pm-302-3.0-33-32",
+      "name": "Epitome Invocation",
+      "version": "3.0",
+      "start": "2022-08-24 06:00:00",
+      "end": "2022-09-09 17:59:59",
+      "featured5Star": [
+        "Hunter's Path",
+        "Vortex Vanquisher"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "The Bell",
+        "Favonius Lance",
+        "Favonius Codex",
+        "The Stringless"
+      ],
+      "shortName": "Hunters",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2033.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2033.png"
+    },
+    {
+      "id": "pm-302-2.8-32-31",
+      "name": "Epitome Invocation",
+      "version": "2.8",
+      "start": "2022-08-02 18:00:00",
+      "end": "2022-08-23 14:59:59",
+      "featured5Star": [
+        "Thundering Pulse",
+        "Summit Shaper"
+      ],
+      "featured4Star": [
+        "Wine and Song",
+        "Alley Hunter",
+        "The Flute",
+        "Sacrificial Greatsword",
+        "Dragon's Bane"
+      ],
+      "shortName": "Thundering",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2032.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2032.png"
+    },
+    {
+      "id": "pm-302-2.8-31-30",
+      "name": "Epitome Invocation",
+      "version": "2.8",
+      "start": "2022-07-13 06:00:00",
+      "end": "2022-08-02 17:59:59",
+      "featured5Star": [
+        "Freedom-Sworn",
+        "Lost Prayer to the Sacred Winds"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Mitternachts Waltz",
+        "Rainslasher",
+        "Favonius Lance",
+        "The Widsith"
+      ],
+      "shortName": "Freedom-Sworn",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2031.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2031.png"
+    },
+    {
+      "id": "pm-302-2.7-30-29",
+      "name": "Epitome Invocation",
+      "version": "2.7",
+      "start": "2022-06-21 18:00:00",
+      "end": "2022-07-12 14:59:59",
+      "featured5Star": [
+        "Redhorn Stonethresher",
+        "Memory of Dust"
+      ],
+      "featured4Star": [
+        "Lithic Blade",
+        "Lion's Roar",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "The Stringless"
+      ],
+      "shortName": "Redhorn",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2030.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2030.png"
+    },
+    {
+      "id": "pm-302-2.7-29-28",
+      "name": "Epitome Invocation",
+      "version": "2.7",
+      "start": "2022-05-31 09:00:00",
+      "end": "2022-06-21 17:59:59",
+      "featured5Star": [
+        "Aqua Simulacra",
+        "Primordial Jade Winged-Spear"
+      ],
+      "featured4Star": [
+        "Lithic Spear",
+        "Sacrificial Sword",
+        "Favonius Greatsword",
+        "Eye of Perception",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Aqua",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2029.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2029.png"
+    },
+    {
+      "id": "pm-302-2.6-28-27",
+      "name": "Epitome Invocation",
+      "version": "2.6",
+      "start": "2022-04-19 18:00:00",
+      "end": "2022-05-31 05:59:59",
+      "featured5Star": [
+        "Mistsplitter Reforged",
+        "The Unforged"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "The Bell",
+        "Favonius Lance",
+        "Favonius Codex",
+        "Favonius Warbow"
+      ],
+      "shortName": "Mistsplitter",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2028.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2028.png"
+    },
+    {
+      "id": "pm-302-2.6-27-26",
+      "name": "Epitome Invocation",
+      "version": "2.6",
+      "start": "2022-03-30 06:00:00",
+      "end": "2022-04-19 17:59:59",
+      "featured5Star": [
+        "Haran Geppaku Futsu",
+        "Elegy for the End"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Sacrificial Greatsword",
+        "Dragon's Bane",
+        "The Widsith",
+        "Rust"
+      ],
+      "shortName": "Haran",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2027.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2027.png"
+    },
+    {
+      "id": "pm-302-2.5-26-25",
+      "name": "Epitome Invocation",
+      "version": "2.5",
+      "start": "2022-03-08 18:00:00",
+      "end": "2022-03-29 14:59:59",
+      "featured5Star": [
+        "Engulfing Lightning",
+        "Everlasting Moonglow"
+      ],
+      "featured4Star": [
+        "Akuoumaru",
+        "Mouun's Moon",
+        "Lion's Roar",
+        "Favonius Lance",
+        "Sacrificial Fragments"
+      ],
+      "shortName": "Engulfing",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2026.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2026.png"
+    },
+    {
+      "id": "pm-302-2.5-25-24",
+      "name": "Epitome Invocation",
+      "version": "2.5",
+      "start": "2022-02-16 06:00:00",
+      "end": "2022-03-08 17:59:59",
+      "featured5Star": [
+        "Kagura's Verity",
+        "Primordial Jade Cutter"
+      ],
+      "featured4Star": [
+        "Wavebreaker's Fin",
+        "Sacrificial Sword",
+        "Rainslasher",
+        "Eye of Perception",
+        "The Stringless"
+      ],
+      "shortName": "Verity",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2025.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2025.png"
+    },
+    {
+      "id": "pm-302-2.4-24-23",
+      "name": "Epitome Invocation",
+      "version": "2.4",
+      "start": "2022-01-25 18:00:00",
+      "end": "2022-02-15 14:59:59",
+      "featured5Star": [
+        "Amos' Bow",
+        "Vortex Vanquisher"
+      ],
+      "featured4Star": [
+        "Lithic Blade",
+        "Favonius Sword",
+        "Dragon's Bane",
+        "Favonius Codex",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Amos",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2024.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2024.png"
+    },
+    {
+      "id": "pm-302-2.4-23-22",
+      "name": "Epitome Invocation",
+      "version": "2.4",
+      "start": "2022-01-05 06:00:00",
+      "end": "2022-01-25 17:59:59",
+      "featured5Star": [
+        "Calamity Queller",
+        "Primordial Jade Winged-Spear"
+      ],
+      "featured4Star": [
+        "Lithic Spear",
+        "The Flute",
+        "Favonius Greatsword",
+        "The Widsith",
+        "Favonius Warbow"
+      ],
+      "shortName": "Queller",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2023.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2023.png"
+    },
+    {
+      "id": "pm-302-2.3-22-21",
+      "name": "Epitome Invocation",
+      "version": "2.3",
+      "start": "2021-12-14 18:00:00",
+      "end": "2022-01-04 17:59:59",
+      "featured5Star": [
+        "Redhorn Stonethresher",
+        "Skyward Harp"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Mitternachts Waltz",
+        "The Bell",
+        "Favonius Lance",
+        "Sacrificial Fragments"
+      ],
+      "shortName": "Redhorn",
+      "timezoneDependent": true,
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2022.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2022.png"
+    },
+    {
+      "id": "pm-302-2.3-21-20",
+      "name": "Epitome Invocation",
+      "version": "2.3",
+      "start": "2021-11-24 06:00:00",
+      "end": "2021-12-14 17:59:59",
+      "featured5Star": [
+        "Freedom-Sworn",
+        "Song of Broken Pines"
+      ],
+      "featured4Star": [
+        "Wine and Song",
+        "Alley Hunter",
+        "Lion's Roar",
+        "Sacrificial Greatsword",
+        "Dragon's Bane"
+      ],
+      "shortName": "Freedom",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2021.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2021.png"
+    },
+    {
+      "id": "pm-302-2.2-20-19",
+      "name": "Epitome Invocation",
+      "version": "2.2",
+      "start": "2021-11-02 18:00:00",
+      "end": "2021-11-23 14:59:59",
+      "featured5Star": [
+        "Staff of Homa",
+        "Elegy for the End"
+      ],
+      "featured4Star": [
+        "Wavebreaker's Fin",
+        "Mouun's Moon",
+        "Sacrificial Sword",
+        "Rainslasher",
+        "The Widsith"
+      ],
+      "shortName": "Homa",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2020.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2020.png"
+    },
+    {
+      "id": "pm-302-2.2-19-18",
+      "name": "Epitome Invocation",
+      "version": "2.2",
+      "start": "2021-10-13 06:00:00",
+      "end": "2021-11-02 17:59:59",
+      "featured5Star": [
+        "Polar Star",
+        "Memory of Dust"
+      ],
+      "featured4Star": [
+        "Akuoumaru",
+        "Favonius Sword",
+        "Favonius Lance",
+        "Eye of Perception",
+        "Rust"
+      ],
+      "shortName": "Polar Star",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2019.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2019.png"
+    },
+    {
+      "id": "pm-302-2.1-18-17",
+      "name": "Epitome Invocation",
+      "version": "2.1",
+      "start": "2021-09-21 18:00:00",
+      "end": "2021-10-12 14:59:59",
+      "featured5Star": [
+        "Primordial Jade Cutter",
+        "Everlasting Moonglow"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Favonius Greatsword",
+        "Dragon's Bane",
+        "Favonius Codex",
+        "The Stringless"
+      ],
+      "shortName": "Moonglow",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2018.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2018.png"
+    },
+    {
+      "id": "pm-302-2.1-17-16",
+      "name": "Epitome Invocation",
+      "version": "2.1",
+      "start": "2021-09-01 06:00:00",
+      "end": "2021-09-21 17:59:59",
+      "featured5Star": [
+        "Engulfing Lightning",
+        "The Unforged"
+      ],
+      "featured4Star": [
+        "Lion's Roar",
+        "The Bell",
+        "Favonius Lance",
+        "The Widsith",
+        "Sacrificial Bow"
+      ],
+      "shortName": "Engulfing",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2017.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2017.png"
+    },
+    {
+      "id": "pm-302-2.0-16-15",
+      "name": "Epitome Invocation",
+      "version": "2.0",
+      "start": "2021-08-10 18:00:00",
+      "end": "2021-08-31 14:59:59",
+      "featured5Star": [
+        "Thundering Pulse",
+        "Skyward Blade"
+      ],
+      "featured4Star": [
+        "Sacrificial Sword",
+        "Rainslasher",
+        "Dragon's Bane",
+        "Sacrificial Fragments",
+        "Favonius Warbow"
+      ],
+      "shortName": "Thundering Pulse",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2016.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2016.png"
+    },
+    {
+      "id": "pm-302-2.0-15-14",
+      "name": "Epitome Invocation",
+      "version": "2.0",
+      "start": "2021-07-21 06:00:00",
+      "end": "2021-08-10 17:59:59",
+      "featured5Star": [
+        "Mistsplitter Reforged",
+        "Skyward Spine"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "Sacrificial Greatsword",
+        "Favonius Lance",
+        "Favonius Codex",
+        "The Stringless"
+      ],
+      "shortName": "Mistsplitter",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2015.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2015.png"
+    },
+    {
+      "id": "pm-302-1.6-14-13",
+      "name": "Epitome Invocation",
+      "version": "1.6",
+      "start": "2021-06-29 18:00:00",
+      "end": "2021-07-20 14:59:59",
+      "featured5Star": [
+        "Freedom-Sworn",
+        "Skyward Atlas"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Wine and Song",
+        "Alley Hunter",
+        "Favonius Greatsword",
+        "Dragon's Bane"
+      ],
+      "shortName": "Freedom-Sworn",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2014.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2014.png"
+    },
+    {
+      "id": "pm-302-1.6-13-12",
+      "name": "Epitome Invocation",
+      "version": "1.6",
+      "start": "2021-06-09 06:00:00",
+      "end": "2021-06-29 17:59:59",
+      "featured5Star": [
+        "Lost Prayer to the Sacred Winds",
+        "Skyward Pride"
+      ],
+      "featured4Star": [
+        "Mitternachts Waltz",
+        "Lion's Roar",
+        "The Bell",
+        "Favonius Lance",
+        "The Widsith"
+      ],
+      "shortName": "Lost Prayer",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2013.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2013.png"
+    },
+    {
+      "id": "pm-302-1.5-12-11",
+      "name": "Epitome Invocation",
+      "version": "1.5",
+      "start": "2021-05-18 18:00:00",
+      "end": "2021-06-08 15:00:00",
+      "featured5Star": [
+        "Song of Broken Pines",
+        "Aquila Favonia"
+      ],
+      "featured4Star": [
+        "Rust",
+        "Sacrificial Fragments",
+        "Dragon's Bane",
+        "Rainslasher",
+        "Sacrificial Sword"
+      ],
+      "shortName": "Pines",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2012.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2012.png"
+    },
+    {
+      "id": "pm-302-1.5-11-10",
+      "name": "Epitome Invocation",
+      "version": "1.5",
+      "start": "2021-04-28 06:00:00",
+      "end": "2021-05-18 17:59:59",
+      "featured5Star": [
+        "Summit Shaper",
+        "Memory of Dust"
+      ],
+      "featured4Star": [
+        "Lithic Blade",
+        "Lithic Spear",
+        "Sacrificial Bow",
+        "Eye of Perception",
+        "The Flute"
+      ],
+      "shortName": "Summit",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2011.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2011.png"
+    },
+    {
+      "id": "pm-302-1.4-10-9",
+      "name": "Epitome Invocation",
+      "version": "1.4",
+      "start": "2021-04-06 18:00:00",
+      "end": "2021-04-27 15:00:00",
+      "featured5Star": [
+        "Skyward Harp",
+        "Lost Prayer to the Sacred Winds"
+      ],
+      "featured4Star": [
+        "Alley Hunter",
+        "Favonius Codex",
+        "Favonius Lance",
+        "Sacrificial Greatsword",
+        "Favonius Sword"
+      ],
+      "shortName": "Skyward",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%2010.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%2010.png"
+    },
+    {
+      "id": "pm-302-1.4-9-8",
+      "name": "Epitome Invocation",
+      "version": "1.4",
+      "start": "2021-03-17 06:00:00",
+      "end": "2021-04-06 16:00:00",
+      "featured5Star": [
+        "Elegy for the End",
+        "Skyward Blade"
+      ],
+      "featured4Star": [
+        "The Alley Flash",
+        "Wine and Song",
+        "Favonius Greatsword",
+        "Favonius Warbow",
+        "Dragon's Bane"
+      ],
+      "shortName": "Elegy",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%209.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%209.png"
+    },
+    {
+      "id": "pm-302-1.3-8-7",
+      "name": "Epitome Invocation",
+      "version": "1.3",
+      "start": "2021-02-23 18:00:00",
+      "end": "2021-03-16 15:00:00",
+      "featured5Star": [
+        "Wolf's Gravestone",
+        "Staff of Homa"
+      ],
+      "featured4Star": [
+        "Lithic Blade",
+        "Lithic Spear",
+        "Lion's Roar",
+        "Sacrificial Bow",
+        "The Widsith"
+      ],
+      "shortName": "Homa",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%208.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%208.png"
+    },
+    {
+      "id": "pm-302-1.3-7-6",
+      "name": "Epitome Invocation",
+      "version": "1.3",
+      "start": "2021-02-03 06:00:00",
+      "end": "2021-02-23 16:00:00",
+      "featured5Star": [
+        "Primordial Jade Winged-Spear",
+        "Primordial Jade Cutter"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Sacrificial Greatsword",
+        "Rust",
+        "Eye of Perception",
+        "Favonius Lance"
+      ],
+      "shortName": "Primordial",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%207.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%207.png"
+    },
+    {
+      "id": "pm-302-1.2-6-5",
+      "name": "Epitome Invocation",
+      "version": "1.2",
+      "start": "2021-01-12 18:00:00",
+      "end": "2021-02-02 15:00:00",
+      "featured5Star": [
+        "Amos' Bow",
+        "Skyward Pride"
+      ],
+      "featured4Star": [
+        "Sacrificial Sword",
+        "The Bell",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Favonius Warbow"
+      ],
+      "shortName": "Amos",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%206.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%206.png"
+    },
+    {
+      "id": "pm-302-1.2-5-4",
+      "name": "Epitome Invocation",
+      "version": "1.2",
+      "start": "2020-12-23 06:00:00",
+      "end": "2021-01-12 16:00:00",
+      "featured5Star": [
+        "Summit Shaper",
+        "Skyward Atlas"
+      ],
+      "featured4Star": [
+        "Favonius Sword",
+        "Favonius Greatsword",
+        "Favonius Lance",
+        "Sacrificial Fragments",
+        "The Stringless"
+      ],
+      "shortName": "Summit",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%205.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%205.png"
+    },
+    {
+      "id": "pm-302-1.1-4-3",
+      "name": "Epitome Invocation",
+      "version": "1.1",
+      "start": "2020-12-01 18:00:00",
+      "end": "2020-12-22 15:00:00",
+      "featured5Star": [
+        "Vortex Vanquisher",
+        "The Unforged"
+      ],
+      "featured4Star": [
+        "Lion's Roar",
+        "The Bell",
+        "Favonius Codex",
+        "Favonius Warbow",
+        "Dragon's Bane"
+      ],
+      "shortName": "Vortex",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%204.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%204.png"
+    },
+    {
+      "id": "pm-302-1.1-3-2",
+      "name": "Epitome Invocation",
+      "version": "1.1",
+      "start": "2020-11-11 06:00:00",
+      "end": "2020-12-01 16:00:00",
+      "featured5Star": [
+        "Skyward Harp",
+        "Memory of Dust"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "Rainslasher",
+        "Eye of Perception",
+        "Rust",
+        "Favonius Lance"
+      ],
+      "shortName": "Skyward",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%203.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%203.png"
+    },
+    {
+      "id": "pm-302-1.0-2-1",
+      "name": "Epitome Invocation",
+      "version": "1.0",
+      "start": "2020-10-20 18:00:00",
+      "end": "2020-11-10 16:00:00",
+      "featured5Star": [
+        "Lost Prayer to the Sacred Winds",
+        "Wolf's Gravestone"
+      ],
+      "featured4Star": [
+        "Sacrificial Sword",
+        "Sacrificial Bow",
+        "Sacrificial Greatsword",
+        "Sacrificial Fragments",
+        "Dragon's Bane"
+      ],
+      "shortName": "Lost Prayer",
+      "color": "#eae5e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%202.png"
+    },
+    {
+      "id": "pm-302-1.0-1-0",
+      "name": "Epitome Invocation",
+      "version": "1.0",
+      "start": "2020-09-28 00:00:00",
+      "end": "2020-10-18 18:00:00",
+      "featured5Star": [
+        "Aquila Favonia",
+        "Amos' Bow"
+      ],
+      "featured4Star": [
+        "The Flute",
+        "The Bell",
+        "The Widsith",
+        "The Stringless",
+        "Favonius Lance"
+      ],
+      "shortName": "Amos",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%201.png"
+    }
+  ],
+  "chronicledBanners": [
+    {
+      "id": "pm-500-7.2-1-7",
+      "name": "Names Forged Beneath Blazing Skies",
+      "version": "7.2",
+      "start": "2026-11-24 18:00:00",
+      "end": "2026-12-15 14:59:59",
+      "featured5Star": [
+        "Varesa",
+        "Chasca",
+        "Xilonen",
+        "Mualani",
+        "Kinich",
+        "Vivid Notions",
+        "Astral Vulture's Crimson Plumage",
+        "Peak Patrol Song",
+        "Surf's Up",
+        "Fang of the Mountain King"
+      ],
+      "featured4Star": [
+        "Ifa",
+        "Iansan",
+        "Ororon",
+        "Kachina",
+        "Flower-Wreathed Feathers",
+        "Waveriding Whirl",
+        "Mountain-Bracing Bolt",
+        "Fruitful Hook",
+        "Sturdy Bone",
+        "Rust",
+        "Sacrificial Bow",
+        "The Stringless",
+        "Favonius Warbow",
+        "Eye of Perception",
+        "Sacrificial Fragments",
+        "The Widsith",
+        "Favonius Codex",
+        "Favonius Lance",
+        "Dragon's Bane",
+        "Rainslasher",
+        "Sacrificial Greatsword",
+        "The Bell",
+        "Favonius Greatsword",
+        "Lion's Roar",
+        "Sacrificial Sword",
+        "The Flute",
+        "Favonius Sword"
+      ],
+      "shortName": "Natlan",
+      "color": "#f1ede9",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Names%20Forged%20Beneath%20Blazing%20Skies%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Names%20Forged%20Beneath%20Blazing%20Skies%201.png"
+    },
+    {
+      "id": "pm-500-6.7-1-6",
+      "name": "Heavenlit Prophecy",
+      "version": "6.7",
+      "start": "2026-07-01 06:00:00",
+      "end": "2026-07-21 17:59:00",
+      "featured5Star": [
+        "Yumemizuki Mizuki",
+        "Wriothesley",
+        "Cyno",
+        "Yae Miko",
+        "Qiqi",
+        "Sunny Morning Sleep-In",
+        "Cashflow Supervision",
+        "Staff of the Scarlet Sands",
+        "Kagura's Verity",
+        "Skyward Blade"
+      ],
+      "featured4Star": [
+        "Aino",
+        "Amber",
+        "Barbara",
+        "Beidou",
+        "Bennett",
+        "Candace",
+        "Charlotte",
+        "Chevreuse",
+        "Chongyun",
+        "Collei",
+        "Dahlia",
+        "Diona",
+        "Dori",
+        "Faruzan",
+        "Fischl",
+        "Freminet",
+        "Gaming",
+        "Gorou",
+        "Iansan",
+        "Ifa",
+        "Illuga",
+        "Jahoda",
+        "Kachina",
+        "Kaeya",
+        "Kaveh",
+        "Kirara",
+        "Kujou Sara",
+        "Kuki Shinobu",
+        "Lan Yan",
+        "Layla",
+        "Lisa",
+        "Lynette",
+        "Mika",
+        "Ningguang",
+        "Noelle",
+        "Ororon",
+        "Prune",
+        "Razor",
+        "Rosaria",
+        "Sayu",
+        "Sethos",
+        "Shikanoin Heizou",
+        "Sucrose",
+        "Thoma",
+        "Xiangling",
+        "Xingqiu",
+        "Xinyan",
+        "Yanfei",
+        "Yaoyao",
+        "Yun Jin",
+        "Favonius Sword",
+        "The Flute",
+        "Sacrificial Sword",
+        "Lion's Roar",
+        "Favonius Greatsword",
+        "The Bell",
+        "Sacrificial Greatsword",
+        "Rainslasher",
+        "Dragon's Bane",
+        "Favonius Lance",
+        "Favonius Codex",
+        "The Widsith",
+        "Sacrificial Fragments",
+        "Eye of Perception",
+        "Favonius Warbow",
+        "The Stringless",
+        "Sacrificial Bow",
+        "Rust"
+      ],
+      "shortName": "Mixed",
+      "timezoneDependent": true,
+      "color": "#8fc5ee",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Heavenlit%20Prophecy%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Heavenlit%20Prophecy%201.png"
+    },
+    {
+      "id": "pm-500-6.5-1-5",
+      "name": "Dewlit Tranquility",
+      "version": "6.5",
+      "start": "2026-04-28 18:00:00",
+      "end": "2026-05-19 14:59:00",
+      "featured5Star": [
+        "Emilie",
+        "Clorinde",
+        "Sigewinne",
+        "Navia",
+        "Lyney",
+        "Absolution",
+        "Verdict",
+        "Lumidouce Elegy",
+        "Silvershower Heartstrings",
+        "The First Great Magic"
+      ],
+      "featured4Star": [
+        "Chevreuse",
+        "Charlotte",
+        "Freminet",
+        "Lynette",
+        "The Dockhand's Assistant",
+        "Lion's Roar",
+        "Sacrificial Sword",
+        "The Flute",
+        "Favonius Sword",
+        "Portable Power Saw",
+        "Rainslasher",
+        "Sacrificial Greatsword",
+        "The Bell",
+        "Favonius Greatsword",
+        "Prospector's Drill",
+        "Favonius Lance",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Sacrificial Fragments",
+        "The Widsith",
+        "Favonius Codex",
+        "Range Gauge",
+        "Rust",
+        "Sacrificial Bow",
+        "The Stringless",
+        "Favonius Warbow"
+      ],
+      "shortName": "Fontaine",
+      "color": "#eee8e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Dewlit%20Tranquility%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Dewlit%20Tranquility%201.png"
+    },
+    {
+      "id": "pm-500-6.0-2-4",
+      "name": "Ode to the Dawn Breeze",
+      "version": "6.0",
+      "start": "2026-02-25 06:00:00",
+      "end": "2026-03-17 17:59:00",
+      "featured5Star": [
+        "Eula",
+        "Mona",
+        "Albedo",
+        "Klee",
+        "Diluc",
+        "Jean",
+        "Skyward Blade",
+        "Aquila Favonia",
+        "Song of Broken Pines",
+        "Wolf's Gravestone",
+        "Skyward Pride",
+        "Skyward Spine",
+        "Lost Prayer to the Sacred Winds",
+        "Skyward Atlas",
+        "Elegy for the End",
+        "Skyward Harp"
+      ],
+      "featured4Star": [
+        "Dahlia",
+        "Mika",
+        "Rosaria",
+        "Sucrose",
+        "Diona",
+        "Noelle",
+        "Bennett",
+        "Fischl",
+        "Amber",
+        "Razor",
+        "Kaeya",
+        "Barbara",
+        "Lisa",
+        "The Alley Flash",
+        "Lion's Roar",
+        "Sacrificial Sword",
+        "The Flute",
+        "Favonius Sword",
+        "Rainslasher",
+        "Sacrificial Greatsword",
+        "The Bell",
+        "Favonius Greatsword",
+        "Favonius Lance",
+        "Dragon's Bane",
+        "Wine and Song",
+        "Eye of Perception",
+        "Sacrificial Fragments",
+        "The Widsith",
+        "Favonius Codex",
+        "Mitternachts Waltz",
+        "Alley Hunter",
+        "Rust",
+        "Sacrificial Bow",
+        "The Stringless",
+        "Favonius Warbow"
+      ],
+      "shortName": "Mondstadt",
+      "timezoneDependent": true,
+      "color": "#eee8e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Ode%20to%20the%20Dawn%20Breeze%202.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Ode%20to%20the%20Dawn%20Breeze%202.png"
+    },
+    {
+      "id": "pm-500-6.0-1-3",
+      "name": "Roving Chalice of Dewgrass",
+      "version": "6.0",
+      "start": "2025-09-10 06:00:00",
+      "end": "2025-09-30 17:59:00",
+      "featured5Star": [
+        "Dehya",
+        "Alhaitham",
+        "Wanderer",
+        "Cyno",
+        "Nilou",
+        "Tighnari",
+        "Light of Foliar Incision",
+        "Key of Khaj-Nisut",
+        "Beacon of the Reed Sea",
+        "Staff of the Scarlet Sands",
+        "Tulaytullah's Remembrance",
+        "Hunter's Path"
+      ],
+      "featured4Star": [
+        "Sethos",
+        "Kaveh",
+        "Faruzan",
+        "Layla",
+        "Candace",
+        "Dori",
+        "Collei",
+        "Xiphos' Moonlight",
+        "Lion's Roar",
+        "Sacrificial Sword",
+        "The Flute",
+        "Favonius Sword",
+        "Makhaira Aquamarine",
+        "Rainslasher",
+        "Sacrificial Greatsword",
+        "The Bell",
+        "Favonius Greatsword",
+        "Favonius Lance",
+        "Dragon's Bane",
+        "Wandering Evenstar",
+        "Eye of Perception",
+        "Sacrificial Fragments",
+        "The Widsith",
+        "Favonius Codex",
+        "Rust",
+        "Sacrificial Bow",
+        "The Stringless",
+        "Favonius Warbow"
+      ],
+      "shortName": "Sumeru",
+      "timezoneDependent": true,
+      "color": "#efe9e2",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Roving%20Chalice%20of%20Dewgrass%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Roving%20Chalice%20of%20Dewgrass%201.png"
+    },
+    {
+      "id": "pm-500-5.6-1-2",
+      "name": "Thunder Rends the Plains on High",
+      "version": "5.6",
+      "start": "2025-05-27 18:00:00",
+      "end": "2025-06-17 14:59:00",
+      "featured5Star": [
+        "Kamisato Ayaka",
+        "Kamisato Ayato",
+        "Yoimiya",
+        "Chiori",
+        "Yae Miko",
+        "Arataki Itto",
+        "Sangonomiya Kokomi",
+        "Kaedehara Kazuha",
+        "Uraku Misugiri",
+        "Haran Geppaku Futsu",
+        "Mistsplitter Reforged",
+        "Freedom-Sworn",
+        "Redhorn Stonethresher",
+        "Kagura's Verity",
+        "Everlasting Moonglow",
+        "Thundering Pulse"
+      ],
+      "featured4Star": [
+        "Kuki Shinobu",
+        "Kirara",
+        "Shikanoin Heizou",
+        "Kujou Sara",
+        "Gorou",
+        "Sayu",
+        "Thoma",
+        "Lion's Roar",
+        "Sacrificial Sword",
+        "The Flute",
+        "Favonius Sword",
+        "Akuoumaru",
+        "Rainslasher",
+        "Sacrificial Greatsword",
+        "The Bell",
+        "Favonius Greatsword",
+        "Wavebreaker's Fin",
+        "Favonius Lance",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Sacrificial Fragments",
+        "The Widsith",
+        "Favonius Codex",
+        "Mouun's Moon",
+        "Rust",
+        "Sacrificial Bow",
+        "The Stringless",
+        "Favonius Warbow"
+      ],
+      "shortName": "Inazuma",
+      "color": "#eee8e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Thunder%20Rends%20the%20Plains%20on%20High%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Thunder%20Rends%20the%20Plains%20on%20High%201.png"
+    },
+    {
+      "id": "pm-500-5.3-1-1",
+      "name": "Remembrance of Jade and Stone",
+      "version": "5.3",
+      "start": "2025-01-21 18:00:00",
+      "end": "2025-02-11 14:59:00",
+      "featured5Star": [
+        "Baizhu",
+        "Shenhe",
+        "Keqing",
+        "Ganyu",
+        "Qiqi",
+        "Tartaglia",
+        "Xiao",
+        "Primordial Jade Cutter",
+        "Summit Shaper",
+        "The Unforged",
+        "Calamity Queller",
+        "Primordial Jade Winged-Spear",
+        "Jadefall's Splendor",
+        "Memory of Dust",
+        "Polar Star",
+        "Amos' Bow"
+      ],
+      "featured4Star": [
+        "Gaming",
+        "Yaoyao",
+        "Yun Jin",
+        "Yanfei",
+        "Xinyan",
+        "Chongyun",
+        "Ningguang",
+        "Xingqiu",
+        "Beidou",
+        "Xiangling",
+        "Lion's Roar",
+        "Sacrificial Sword",
+        "The Flute",
+        "Favonius Sword",
+        "Lithic Blade",
+        "Rainslasher",
+        "Sacrificial Greatsword",
+        "The Bell",
+        "Favonius Greatsword",
+        "Favonius Lance",
+        "Lithic Spear",
+        "Dragon's Bane",
+        "Eye of Perception",
+        "Sacrificial Fragments",
+        "The Widsith",
+        "Favonius Codex",
+        "Rust",
+        "Sacrificial Bow",
+        "The Stringless",
+        "Favonius Warbow"
+      ],
+      "shortName": "Liyue",
+      "color": "#eee8e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Remembrance%20of%20Jade%20and%20Stone%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Remembrance%20of%20Jade%20and%20Stone%201.png"
+    },
+    {
+      "id": "pm-500-4.5-1-0",
+      "name": "Ode to the Dawn Breeze",
+      "version": "4.5",
+      "start": "2024-03-13 06:00:00",
+      "end": "2024-04-02 17:59:00",
+      "featured5Star": [
+        "Eula",
+        "Mona",
+        "Albedo",
+        "Klee",
+        "Diluc",
+        "Jean",
+        "Skyward Blade",
+        "Aquila Favonia",
+        "Beacon of the Reed Sea",
+        "Song of Broken Pines",
+        "Wolf's Gravestone",
+        "Skyward Pride",
+        "Skyward Spine",
+        "Lost Prayer to the Sacred Winds",
+        "Skyward Atlas",
+        "Hunter's Path",
+        "Skyward Harp"
+      ],
+      "featured4Star": [
+        "Mika",
+        "Rosaria",
+        "Sucrose",
+        "Diona",
+        "Noelle",
+        "Bennett",
+        "Fischl",
+        "Amber",
+        "Razor",
+        "Kaeya",
+        "Barbara",
+        "Lisa",
+        "The Alley Flash",
+        "Lion's Roar",
+        "Sacrificial Sword",
+        "The Flute",
+        "Favonius Sword",
+        "Rainslasher",
+        "Sacrificial Greatsword",
+        "The Bell",
+        "Favonius Greatsword",
+        "Favonius Lance",
+        "Dragon's Bane",
+        "Wine and Song",
+        "Eye of Perception",
+        "Sacrificial Fragments",
+        "The Widsith",
+        "Favonius Codex",
+        "Mitternachts Waltz",
+        "Alley Hunter",
+        "Rust",
+        "Sacrificial Bow",
+        "The Stringless",
+        "Favonius Warbow"
+      ],
+      "shortName": "Mondstadt",
+      "timezoneDependent": true,
+      "color": "#eee8e1",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Ode%20to%20the%20Dawn%20Breeze%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Ode%20to%20the%20Dawn%20Breeze%201.png"
+    }
+  ],
+  "upcomingCharacters": [
+    {
+      "id": "anastasya",
+      "name": "Anastasya",
+      "title": "Frostcrown Revival",
       "rarity": 5,
       "element": "Cryo",
       "weaponType": "Bow",
+      "region": "Snezhnaya",
+      "releaseVersion": "7.3",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 1,
+      "isUpcoming": true,
+      "upcomingSource": "official",
+      "probabilityPercentage": 100,
+      "radarSourceUrl": "https://www.hoyolab.com/article/47695382",
+      "lastUpdated": "2026-12-06T04:00:09Z",
+      "portraitUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/05/0/55713da1551e9d01042e56db19f81600_7942628010987015555.jpeg"
+    }
+  ],
+  "predictions": [
+    {
+      "id": "official-hoyolab-anastasya-7-3",
+      "characterId": "anastasya",
+      "characterName": "Anastasya",
+      "title": "Frostcrown Revival",
+      "rarity": 5,
+      "element": "Cryo",
+      "weaponType": "Bow",
+      "region": "Snezhnaya",
       "estimatedVersion": "7.3",
       "estimatedPhase": 1,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": false,
-      "automationSource": "paimon-moe-scheduled",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "isUpcoming": true,
+      "automationSource": "hoyolab-official",
+      "lastUpdated": "2026-12-06T04:00:09Z",
       "evidence": [
         {
-          "id": "ev-official-anastasya-7-3",
-          "sourceName": "HoYoverse v7.3 Special Program — The World She Loves (Dec 16, 2026)",
+          "id": "ev-hoyolab-47695382-anastasya",
+          "sourceName": "HoYoverse Official (HoYoLAB): Darkest Night Turns to Dawn",
           "platform": "Official",
           "isOfficial": true,
-          "url": "https://genshin.hoyoverse.com/en/news",
-          "publishedAt": "2026-12-04T12:00:00Z",
+          "url": "https://www.hoyolab.com/article/47695382",
+          "publishedAt": "2026-12-06T04:00:09Z",
           "claimType": "Official Teaser",
           "credibilityScore": 1.0
         }
-      ]
+      ],
+      "portraitUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/05/0/55713da1551e9d01042e56db19f81600_7942628010987015555.jpeg"
     },
     {
-      "id": "feed-official-danica-7-3",
-      "characterId": "danica",
-      "characterName": "Danica",
-      "rarity": 5,
-      "element": "Electro",
-      "weaponType": "Claymore",
-      "estimatedVersion": "7.3",
-      "estimatedPhase": 1,
-      "bannerType": "CHARACTER_EVENT",
-      "isRerun": false,
-      "automationSource": "paimon-moe-scheduled",
-      "lastUpdated": "2026-12-09T00:00:00Z",
-      "evidence": [
-        {
-          "id": "ev-official-danica-7-3",
-          "sourceName": "HoYoverse v7.3 Special Program — The World She Loves (Dec 16, 2026)",
-          "platform": "Official",
-          "isOfficial": true,
-          "url": "https://genshin.hoyoverse.com/en/news",
-          "publishedAt": "2026-12-04T12:00:00Z",
-          "claimType": "Official Teaser",
-          "credibilityScore": 1.0
-        }
-      ]
-    },
-    {
-      "id": "feed-official-nicole-7-3",
-      "characterId": "nicole",
-      "characterName": "Nicole",
-      "rarity": 5,
-      "element": "Pyro",
-      "weaponType": "Catalyst",
-      "estimatedVersion": "7.3",
-      "estimatedPhase": 2,
-      "bannerType": "CHARACTER_EVENT",
-      "isRerun": true,
-      "automationSource": "paimon-moe-scheduled",
-      "lastUpdated": "2026-12-09T00:00:00Z",
-      "evidence": [
-        {
-          "id": "ev-official-nicole-7-3",
-          "sourceName": "HoYoverse v7.3 Special Program — The World She Loves (Phase 2)",
-          "platform": "Official",
-          "isOfficial": true,
-          "url": "https://genshin.hoyoverse.com/en/news",
-          "publishedAt": "2026-12-04T12:00:00Z",
-          "claimType": "Official Teaser",
-          "credibilityScore": 1.0
-        }
-      ]
-    },
-    {
-      "id": "feed-official-varka-7-3",
+      "id": "feed-drought-varka-7-3",
       "characterId": "varka",
       "characterName": "Varka",
       "rarity": 5,
       "element": "Anemo",
       "weaponType": "Claymore",
       "estimatedVersion": "7.3",
-      "estimatedPhase": 2,
+      "estimatedPhase": 1,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
-      "automationSource": "paimon-moe-scheduled",
-      "lastUpdated": "2026-12-09T00:00:00Z",
+      "automationSource": "drought-engine",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "6.4",
+        "lastEndDate": "2026-03-17",
+        "daysSinceLastRun": 270,
+        "patchesSinceLastRun": 6.4,
+        "runCount": 1
+      },
+      "probabilityOverride": 82,
       "evidence": [
         {
-          "id": "ev-official-varka-7-3",
-          "sourceName": "HoYoverse v7.3 Special Program — The World She Loves (Phase 2)",
-          "platform": "Official",
-          "isOfficial": true,
-          "url": "https://genshin.hoyoverse.com/en/news",
-          "publishedAt": "2026-12-04T12:00:00Z",
-          "claimType": "Official Teaser",
-          "credibilityScore": 1.0
+          "id": "ev-drought-varka",
+          "sourceName": "First Rerun Window (v6.4 · 6 patches ago)",
+          "platform": "Community",
+          "isOfficial": false,
+          "url": "https://paimon.moe/wish/tally",
+          "publishedAt": "2026-12-13T00:00:00Z",
+          "claimType": "Event Leak",
+          "credibilityScore": 0.82
         }
       ]
     },
@@ -146,195 +5286,161 @@
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-08T00:00:00Z",
+      "lastUpdated": "2026-12-13T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.1",
         "lastEndDate": "2024-11-19",
-        "daysSinceLastRun": 748,
-        "patchesSinceLastRun": 17.8,
+        "daysSinceLastRun": 753,
+        "patchesSinceLastRun": 17.9,
         "runCount": 5
       },
       "probabilityOverride": 77,
       "evidence": [
         {
           "id": "ev-drought-hu-tao",
-          "sourceName": "Chronicled Drought (v5.1 \u00b7 18 patches ago)",
+          "sourceName": "Chronicled Drought (v5.1 · 18 patches ago)",
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-08T00:00:00Z",
+          "publishedAt": "2026-12-13T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.77
         }
       ]
     },
     {
-      "id": "feed-drought-tartaglia-7-3",
+      "id": "feed-drought-nahida-7-3",
+      "characterId": "nahida",
+      "characterName": "Nahida",
+      "rarity": 5,
+      "element": "Dendro",
+      "weaponType": "Catalyst",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 1,
+      "bannerType": "CHARACTER_EVENT",
+      "isRerun": true,
+      "automationSource": "drought-engine",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "6.0",
+        "lastEndDate": "2025-09-30",
+        "daysSinceLastRun": 438,
+        "patchesSinceLastRun": 10.4,
+        "runCount": 5
+      },
+      "probabilityOverride": 77,
+      "evidence": [
+        {
+          "id": "ev-drought-nahida",
+          "sourceName": "Archon Cycle (v6.0 · 10 patches ago)",
+          "platform": "Community",
+          "isOfficial": false,
+          "url": "https://paimon.moe/wish/tally",
+          "publishedAt": "2026-12-13T00:00:00Z",
+          "claimType": "Event Leak",
+          "credibilityScore": 0.77
+        }
+      ]
+    },
+    {
+      "id": "feed-drought-xiao-7-3",
+      "characterId": "xiao",
+      "characterName": "Xiao",
+      "rarity": 5,
+      "element": "Anemo",
+      "weaponType": "Polearm",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 2,
+      "bannerType": "CHRONICLED_WISH",
+      "isRerun": true,
+      "automationSource": "drought-engine",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.3",
+        "lastEndDate": "2025-02-11",
+        "daysSinceLastRun": 669,
+        "patchesSinceLastRun": 15.9,
+        "runCount": 6
+      },
+      "probabilityOverride": 76,
+      "evidence": [
+        {
+          "id": "ev-drought-xiao",
+          "sourceName": "Chronicled Drought (v5.3 · 16 patches ago)",
+          "platform": "Community",
+          "isOfficial": false,
+          "url": "https://paimon.moe/wish/tally",
+          "publishedAt": "2026-12-13T00:00:00Z",
+          "claimType": "Speculation",
+          "credibilityScore": 0.76
+        }
+      ]
+    },
+    {
+      "id": "feed-drought-tartaglia-7-4",
       "characterId": "tartaglia",
       "characterName": "Tartaglia",
       "rarity": 5,
       "element": "Hydro",
       "weaponType": "Bow",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 1,
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-08T00:00:00Z",
+      "lastUpdated": "2026-12-13T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 664,
-        "patchesSinceLastRun": 15.8,
+        "daysSinceLastRun": 669,
+        "patchesSinceLastRun": 15.9,
         "runCount": 6
       },
       "probabilityOverride": 76,
       "evidence": [
         {
           "id": "ev-drought-tartaglia",
-          "sourceName": "Chronicled Drought (v5.3 \u00b7 16 patches ago)",
+          "sourceName": "Chronicled Drought (v5.3 · 16 patches ago)",
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-08T00:00:00Z",
+          "publishedAt": "2026-12-13T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.76
         }
       ]
     },
     {
-      "id": "feed-drought-ganyu-7-3",
-      "characterId": "ganyu",
-      "characterName": "Ganyu",
+      "id": "feed-drought-nicole-7-4",
+      "characterId": "nicole",
+      "characterName": "Nicole",
       "rarity": 5,
-      "element": "Cryo",
-      "weaponType": "Bow",
-      "estimatedVersion": "7.3",
-      "estimatedPhase": 2,
-      "bannerType": "CHRONICLED_WISH",
-      "isRerun": true,
-      "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-08T00:00:00Z",
-      "droughtStats": {
-        "lastVersion": "5.3",
-        "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 664,
-        "patchesSinceLastRun": 15.8,
-        "runCount": 5
-      },
-      "probabilityOverride": 76,
-      "evidence": [
-        {
-          "id": "ev-drought-ganyu",
-          "sourceName": "Chronicled Drought (v5.3 \u00b7 16 patches ago)",
-          "platform": "Community",
-          "isOfficial": false,
-          "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-08T00:00:00Z",
-          "claimType": "Speculation",
-          "credibilityScore": 0.76
-        }
-      ]
-    },
-    {
-      "id": "feed-drought-nahida-7-4",
-      "characterId": "nahida",
-      "characterName": "Nahida",
-      "rarity": 5,
-      "element": "Dendro",
+      "element": "Pyro",
       "weaponType": "Catalyst",
       "estimatedVersion": "7.4",
-      "estimatedPhase": 1,
-      "bannerType": "CHARACTER_EVENT",
-      "isRerun": true,
-      "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-08T00:00:00Z",
-      "droughtStats": {
-        "lastVersion": "6.0",
-        "lastEndDate": "2025-09-30",
-        "daysSinceLastRun": 433,
-        "patchesSinceLastRun": 10.3,
-        "runCount": 5
-      },
-      "probabilityOverride": 76,
-      "evidence": [
-        {
-          "id": "ev-drought-nahida",
-          "sourceName": "Archon Cycle (v6.0 \u00b7 10 patches ago)",
-          "platform": "Community",
-          "isOfficial": false,
-          "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-08T00:00:00Z",
-          "claimType": "Event Leak",
-          "credibilityScore": 0.76
-        }
-      ]
-    },
-    {
-      "id": "feed-drought-kaedehara-kazuha-7-4",
-      "characterId": "kaedehara-kazuha",
-      "characterName": "Kaedehara Kazuha",
-      "rarity": 5,
-      "element": "Anemo",
-      "weaponType": "Sword",
-      "estimatedVersion": "7.4",
       "estimatedPhase": 2,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-08T00:00:00Z",
+      "lastUpdated": "2026-12-13T00:00:00Z",
       "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 538,
-        "patchesSinceLastRun": 12.8,
-        "runCount": 6
+        "lastVersion": "6.6",
+        "lastEndDate": "2026-06-09",
+        "daysSinceLastRun": 186,
+        "patchesSinceLastRun": 4.4,
+        "runCount": 1
       },
-      "probabilityOverride": 73,
+      "probabilityOverride": 74,
       "evidence": [
         {
-          "id": "ev-drought-kaedehara-kazuha",
-          "sourceName": "Rerun Drought Model (v5.6 \u00b7 13 patches ago)",
+          "id": "ev-drought-nicole",
+          "sourceName": "First Rerun Window (v6.6 · 4 patches ago)",
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-08T00:00:00Z",
-          "claimType": "Speculation",
-          "credibilityScore": 0.73
-        }
-      ]
-    },
-    {
-      "id": "feed-drought-kamisato-ayaka-7-4",
-      "characterId": "kamisato-ayaka",
-      "characterName": "Kamisato Ayaka",
-      "rarity": 5,
-      "element": "Cryo",
-      "weaponType": "Sword",
-      "estimatedVersion": "7.4",
-      "estimatedPhase": 1,
-      "bannerType": "CHARACTER_EVENT",
-      "isRerun": true,
-      "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-08T00:00:00Z",
-      "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 538,
-        "patchesSinceLastRun": 12.8,
-        "runCount": 5
-      },
-      "probabilityOverride": 73,
-      "evidence": [
-        {
-          "id": "ev-drought-kamisato-ayaka",
-          "sourceName": "Rerun Drought Model (v5.6 \u00b7 13 patches ago)",
-          "platform": "Community",
-          "isOfficial": false,
-          "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-08T00:00:00Z",
-          "claimType": "Speculation",
-          "credibilityScore": 0.73
+          "publishedAt": "2026-12-13T00:00:00Z",
+          "claimType": "Event Leak",
+          "credibilityScore": 0.74
         }
       ]
     },
@@ -346,31 +5452,277 @@
       "element": "Pyro",
       "weaponType": "Bow",
       "estimatedVersion": "7.4",
-      "estimatedPhase": 2,
+      "estimatedPhase": 1,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-08T00:00:00Z",
+      "lastUpdated": "2026-12-13T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.6",
         "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 538,
-        "patchesSinceLastRun": 12.8,
+        "daysSinceLastRun": 543,
+        "patchesSinceLastRun": 12.9,
         "runCount": 6
       },
       "probabilityOverride": 73,
       "evidence": [
         {
           "id": "ev-drought-yoimiya",
-          "sourceName": "Rerun Drought Model (v5.6 \u00b7 13 patches ago)",
+          "sourceName": "Rerun Drought Model (v5.6 · 13 patches ago)",
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-08T00:00:00Z",
+          "publishedAt": "2026-12-13T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.73
         }
       ]
+    },
+    {
+      "id": "feed-drought-sangonomiya-kokomi-7-4",
+      "characterId": "sangonomiya-kokomi",
+      "characterName": "Sangonomiya Kokomi",
+      "rarity": 5,
+      "element": "Hydro",
+      "weaponType": "Catalyst",
+      "estimatedVersion": "7.4",
+      "estimatedPhase": 2,
+      "bannerType": "CHARACTER_EVENT",
+      "isRerun": true,
+      "automationSource": "drought-engine",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.6",
+        "lastEndDate": "2025-06-17",
+        "daysSinceLastRun": 543,
+        "patchesSinceLastRun": 12.9,
+        "runCount": 5
+      },
+      "probabilityOverride": 73,
+      "evidence": [
+        {
+          "id": "ev-drought-sangonomiya-kokomi",
+          "sourceName": "Rerun Drought Model (v5.6 · 13 patches ago)",
+          "platform": "Community",
+          "isOfficial": false,
+          "url": "https://paimon.moe/wish/tally",
+          "publishedAt": "2026-12-13T00:00:00Z",
+          "claimType": "Speculation",
+          "credibilityScore": 0.73
+        }
+      ]
+    }
+  ],
+  "weaponPredictions": [
+    {
+      "id": "feed-weapon-gest-of-the-mighty-wolf-7-3",
+      "weaponId": "gest-of-the-mighty-wolf",
+      "weaponName": "Gest of the Mighty Wolf",
+      "rarity": 5,
+      "weaponType": "Claymore",
+      "secondaryStatType": "CRIT Rate",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 1,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 80,
+      "tier": "first-rerun",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "6.4",
+        "lastEndDate": "2026-03-17",
+        "daysSinceLastRun": 270,
+        "patchesSinceLastRun": 6.4,
+        "runCount": 1
+      }
+    },
+    {
+      "id": "feed-weapon-staff-of-homa-7-3",
+      "weaponId": "staff-of-homa",
+      "weaponName": "Staff of Homa",
+      "rarity": 5,
+      "weaponType": "Polearm",
+      "secondaryStatType": "CRIT DMG",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 2,
+      "bannerType": "CHRONICLED_WISH",
+      "probabilityPercentage": 77,
+      "tier": "chronicled",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.1",
+        "lastEndDate": "2024-11-19",
+        "daysSinceLastRun": 753,
+        "patchesSinceLastRun": 17.9,
+        "runCount": 5
+      }
+    },
+    {
+      "id": "feed-weapon-the-unforged-7-3",
+      "weaponId": "the-unforged",
+      "weaponName": "The Unforged",
+      "rarity": 5,
+      "weaponType": "Claymore",
+      "secondaryStatType": "ATK",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 1,
+      "bannerType": "CHRONICLED_WISH",
+      "probabilityPercentage": 76,
+      "tier": "chronicled",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.3",
+        "lastEndDate": "2025-02-11",
+        "daysSinceLastRun": 669,
+        "patchesSinceLastRun": 15.9,
+        "runCount": 4
+      }
+    },
+    {
+      "id": "feed-weapon-summit-shaper-7-3",
+      "weaponId": "summit-shaper",
+      "weaponName": "Summit Shaper",
+      "rarity": 5,
+      "weaponType": "Sword",
+      "secondaryStatType": "ATK",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 2,
+      "bannerType": "CHRONICLED_WISH",
+      "probabilityPercentage": 76,
+      "tier": "chronicled",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.3",
+        "lastEndDate": "2025-02-11",
+        "daysSinceLastRun": 669,
+        "patchesSinceLastRun": 15.9,
+        "runCount": 4
+      }
+    },
+    {
+      "id": "feed-weapon-primordial-jade-cutter-7-3",
+      "weaponId": "primordial-jade-cutter",
+      "weaponName": "Primordial Jade Cutter",
+      "rarity": 5,
+      "weaponType": "Sword",
+      "secondaryStatType": "CRIT Rate",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 1,
+      "bannerType": "CHRONICLED_WISH",
+      "probabilityPercentage": 76,
+      "tier": "chronicled",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.3",
+        "lastEndDate": "2025-02-11",
+        "daysSinceLastRun": 669,
+        "patchesSinceLastRun": 15.9,
+        "runCount": 5
+      }
+    },
+    {
+      "id": "feed-weapon-the-daybreak-chronicles-7-4",
+      "weaponId": "the-daybreak-chronicles",
+      "weaponName": "The Daybreak Chronicles",
+      "rarity": 5,
+      "weaponType": "Bow",
+      "secondaryStatType": "CRIT DMG",
+      "estimatedVersion": "7.4",
+      "estimatedPhase": 2,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 76,
+      "tier": "first-rerun",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "6.2",
+        "lastEndDate": "2025-12-23",
+        "daysSinceLastRun": 354,
+        "patchesSinceLastRun": 8.4,
+        "runCount": 1
+      }
+    },
+    {
+      "id": "feed-weapon-uraku-misugiri-7-4",
+      "weaponId": "uraku-misugiri",
+      "weaponName": "Uraku Misugiri",
+      "rarity": 5,
+      "weaponType": "Sword",
+      "secondaryStatType": "CRIT DMG",
+      "estimatedVersion": "7.4",
+      "estimatedPhase": 1,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 73,
+      "tier": "overdue-rerun",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.6",
+        "lastEndDate": "2025-06-17",
+        "daysSinceLastRun": 543,
+        "patchesSinceLastRun": 12.9,
+        "runCount": 3
+      }
+    },
+    {
+      "id": "feed-weapon-thundering-pulse-7-4",
+      "weaponId": "thundering-pulse",
+      "weaponName": "Thundering Pulse",
+      "rarity": 5,
+      "weaponType": "Bow",
+      "secondaryStatType": "CRIT DMG",
+      "estimatedVersion": "7.4",
+      "estimatedPhase": 2,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 73,
+      "tier": "overdue-rerun",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.6",
+        "lastEndDate": "2025-06-17",
+        "daysSinceLastRun": 543,
+        "patchesSinceLastRun": 12.9,
+        "runCount": 6
+      }
+    },
+    {
+      "id": "feed-weapon-redhorn-stonethresher-7-4",
+      "weaponId": "redhorn-stonethresher",
+      "weaponName": "Redhorn Stonethresher",
+      "rarity": 5,
+      "weaponType": "Claymore",
+      "secondaryStatType": "CRIT DMG",
+      "estimatedVersion": "7.4",
+      "estimatedPhase": 1,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 73,
+      "tier": "overdue-rerun",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.6",
+        "lastEndDate": "2025-06-17",
+        "daysSinceLastRun": 543,
+        "patchesSinceLastRun": 12.9,
+        "runCount": 5
+      }
+    },
+    {
+      "id": "feed-weapon-mistsplitter-reforged-7-4",
+      "weaponId": "mistsplitter-reforged",
+      "weaponName": "Mistsplitter Reforged",
+      "rarity": 5,
+      "weaponType": "Sword",
+      "secondaryStatType": "CRIT DMG",
+      "estimatedVersion": "7.4",
+      "estimatedPhase": 2,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 73,
+      "tier": "overdue-rerun",
+      "lastUpdated": "2026-12-13T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.6",
+        "lastEndDate": "2025-06-17",
+        "daysSinceLastRun": 543,
+        "patchesSinceLastRun": 12.9,
+        "runCount": 5
+      }
     }
   ]
 }
