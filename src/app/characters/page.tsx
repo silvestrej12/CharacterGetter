@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "@/components/layout/app-shell";
 import { CharacterCard } from "@/components/ui/character-card";
@@ -11,7 +12,13 @@ import { characterCatalogRepo } from "@/lib/repositories/CharacterCatalogReposit
 import { playerCharacterRepo } from "@/lib/repositories/PlayerCharacterRepository";
 import { weaponCatalogRepo, SharedWeaponSummary } from "@/lib/repositories/WeaponCatalogRepository";
 import { playerWeaponRepo } from "@/lib/repositories/PlayerWeaponRepository";
-import { usePlayerCharacters, usePlayerWeapons } from "@/lib/hooks/use-local-player";
+import { usePlayerCharacters, usePlayerResources, usePlayerWeapons } from "@/lib/hooks/use-local-player";
+import { ResourceIcon } from "@/components/ui/resource-icon";
+import {
+  calculateCharacterMaterialRequirements,
+  getCharacterMaterialMap,
+  getResourceById,
+} from "@/lib/data/resources";
 import { getCharacterPortrait } from "@/lib/data/character-portraits";
 import type { GameCharacterType } from "@/lib/data/schemas";
 import { Button } from "@/components/ui/button";
@@ -123,6 +130,10 @@ function Portrait({ urls, name, element }: { urls: (string | undefined)[]; name:
   const list = urls.filter(Boolean) as string[];
   const [index, setIndex] = React.useState(0);
 
+  React.useEffect(() => {
+    setIndex(0);
+  }, [name]);
+
   if (index < list.length) {
     return (
       <img
@@ -147,6 +158,13 @@ function Portrait({ urls, name, element }: { urls: (string | undefined)[]; name:
 export default function CharactersPage() {
   const { characters: dexieCharacters } = usePlayerCharacters();
   const { weapons: ownedWeapons } = usePlayerWeapons();
+  const { resources: localResources } = usePlayerResources();
+
+  const ownedByResourceId = React.useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of localResources) map.set(r.itemId, r.quantity);
+    return map;
+  }, [localResources]);
   const [weaponCatalog, setWeaponCatalog] = React.useState<SharedWeaponSummary[]>([]);
   const [showWeaponPicker, setShowWeaponPicker] = React.useState(false);
   const [weaponPickerSearch, setWeaponPickerSearch] = React.useState("");
@@ -601,14 +619,60 @@ export default function CharactersPage() {
   React.useEffect(() => {
     const requestedId = searchParams.get("characterId");
     if (!requestedId) return;
-    const match = characters.find((c) => c.characterId === requestedId);
+    const normalizedReq = requestedId.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const match = characters.find(
+      (c) =>
+        c.characterId === requestedId ||
+        c.characterId.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedReq ||
+        c.name.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedReq
+    );
     if (match) {
       setActiveModalChar(match);
       setModalTab("overview");
       setSelectedPlaystyleId(null);
       setSearchParams({}, { replace: true });
+      return;
     }
-  }, [searchParams, characters, setSearchParams]);
+
+    // Fallback: open character preview from shared catalog / genshin-db if not yet owned
+    const catalogMatch =
+      sharedCatalog.find(
+        (c) =>
+          c.id === requestedId ||
+          c.id.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedReq ||
+          c.name.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedReq
+      ) ??
+      GENSHIN_DB_CHARACTERS.find(
+        (c) =>
+          c.id === requestedId ||
+          c.id.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedReq ||
+          c.name.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedReq
+      );
+
+    if (catalogMatch) {
+      setActiveModalChar({
+        characterId: catalogMatch.id,
+        name: catalogMatch.name,
+        title: catalogMatch.title ?? "",
+        element: catalogMatch.element,
+        weaponType: catalogMatch.weaponType,
+        rarity: catalogMatch.rarity,
+        level: 1,
+        ascension: 0,
+        constellation: 0,
+        friendshipLevel: 1,
+        talentNormal: 1,
+        talentSkill: 1,
+        talentBurst: 1,
+        weaponName: "",
+        isTarget: false,
+        acquiredAt: "",
+      } as unknown as OwnedCharacter);
+      setModalTab("overview");
+      setSelectedPlaystyleId(null);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, characters, sharedCatalog, setSearchParams]);
 
   const rankedPlaystyles = [...characterPlaystyles].sort(
     (a, b) =>
@@ -979,9 +1043,11 @@ return (
     )}
 
     {/* Character Detail Modal: responsive layout, keeps sidebar and fixed header visible */}
-    {activeModalChar && (
+    {activeModalChar &&
+      typeof document !== "undefined" &&
+      createPortal(
       <div
-        className="fixed inset-x-0 bottom-0 top-14 lg:left-64 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
+        className="cg-modal-backdrop z-[100] flex items-center justify-center p-3 sm:p-5 md:p-6 overscroll-contain animate-in fade-in duration-200"
         onClick={(e) => {
           if (e.target === e.currentTarget) setActiveModalChar(null);
         }}
@@ -990,17 +1056,17 @@ return (
           role="dialog"
           aria-modal="true"
           aria-label={`${activeModalChar.name} details`}
-          className="genshin-modal w-full max-w-7xl max-h-full sm:h-[min(74vh,100%)] flex flex-col rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden"
+          className="genshin-modal w-full max-w-7xl max-h-full sm:h-[min(84vh,100%)] flex flex-col rounded-xl sm:rounded-2xl overflow-hidden"
         >
           {/* Modal Header */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-border/60 bg-muted/20">
             <div className="flex items-center gap-3 min-w-0">
               <div className="min-w-0">
-                <h3 className="text-xl font-bold text-foreground leading-tight truncate">
+                <h3 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight truncate">
                   {activeModalChar.name}
                 </h3>
                 {activeModalChar.title && (
-                  <p className="text-xs text-muted-foreground font-serif italic truncate">
+                  <p className="text-sm sm:text-base text-muted-foreground font-serif italic truncate">
                     {activeModalChar.title}
                   </p>
                 )}
@@ -1127,18 +1193,18 @@ return (
               </div>
 
               {/* Level & Ascension */}
-              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
+              <div className="p-3.5 rounded-lg bg-card border border-border/70 space-y-2.5 text-sm">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-muted-foreground">Level &amp; Ascension</span>
-                  <span className="font-bold text-base">
+                  <span className="text-muted-foreground font-medium">Level &amp; Ascension</span>
+                  <span className="font-bold text-lg">
                     {isEditing ? draft.level : activeModalChar.level}
-                    <span className="text-muted-foreground text-xs font-normal"> /90 · A{isEditing ? draft.ascension : (activeModalChar.ascension ?? getAscension(activeModalChar.level))}</span>
+                    <span className="text-muted-foreground text-sm font-normal"> /90 · A{isEditing ? draft.ascension : (activeModalChar.ascension ?? getAscension(activeModalChar.level))}</span>
                   </span>
                 </div>
                 {isEditing ? (
-                  <div className="space-y-2 pt-1">
+                  <div className="space-y-2.5 pt-1">
                     <div className="flex items-center gap-2">
-                      <label htmlFor="char-level-input" className="text-[11px] text-muted-foreground w-14 shrink-0">Level</label>
+                      <label htmlFor="char-level-input" className="text-xs text-muted-foreground w-14 shrink-0">Level</label>
                       <AmountStepper
                         id="char-level-input"
                         ariaLabel="Character level"
@@ -1147,7 +1213,7 @@ return (
                         max={90}
                         step={1}
                         fullWidth
-                        heightClass="h-8"
+                        heightClass="h-9"
                         onChange={(lv) => {
                           const clampedLv = clamp(lv, 1, 90);
                           const validAscs = getValidAscensionsForLevel(clampedLv);
@@ -1159,8 +1225,8 @@ return (
                         }}
                       />
                     </div>
-                    <div className="space-y-1">
-                      <span className="text-[11px] text-muted-foreground">Valid Ascension Phase</span>
+                    <div className="space-y-1.5">
+                      <span className="text-xs text-muted-foreground">Valid Ascension Phase</span>
                       <div className="grid grid-cols-7 gap-1">
                         {[0, 1, 2, 3, 4, 5, 6].map((asc) => {
                           const valid = getValidAscensionsForLevel(draft.level).includes(asc);
@@ -1170,7 +1236,7 @@ return (
                               type="button"
                               disabled={!valid}
                               onClick={() => setDraft((d) => ({ ...d, ascension: asc }))}
-                              className={`h-7 rounded text-[11px] font-mono font-semibold border transition-colors ${draft.ascension === asc
+                              className={`h-8 rounded text-xs font-mono font-semibold border transition-colors ${draft.ascension === asc
                                   ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A]"
                                   : valid
                                     ? "bg-muted/40 text-foreground border-border hover:border-[#D7B66D]/60"
@@ -1185,7 +1251,7 @@ return (
                     </div>
                   </div>
                 ) : (
-                  <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                  <div className="h-2 rounded-full bg-muted/60 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-gold-500"
                       style={{ width: `${Math.min(100, (activeModalChar.level / 90) * 100)}%` }}
@@ -1195,10 +1261,10 @@ return (
               </div>
 
               {/* Constellation */}
-              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
+              <div className="p-3.5 rounded-lg bg-card border border-border/70 space-y-2.5 text-sm">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-muted-foreground">Constellation</span>
-                  <span className="font-bold text-base">C{isEditing ? draft.constellation : activeModalChar.constellation}</span>
+                  <span className="text-muted-foreground font-medium">Constellation</span>
+                  <span className="font-bold text-lg">C{isEditing ? draft.constellation : activeModalChar.constellation}</span>
                 </div>
                 {isEditing ? (
                   <div className="grid grid-cols-7 gap-1 pt-1">
@@ -1207,7 +1273,7 @@ return (
                         key={c}
                         type="button"
                         onClick={() => setDraft((d) => ({ ...d, constellation: c }))}
-                        className={`h-7 rounded text-[11px] font-mono font-semibold border transition-colors ${draft.constellation === c
+                        className={`h-8 rounded text-xs font-mono font-semibold border transition-colors ${draft.constellation === c
                             ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A]"
                             : "bg-muted/40 text-foreground border-border hover:border-[#D7B66D]/60"
                           }`}
@@ -1217,11 +1283,11 @@ return (
                     ))}
                   </div>
                 ) : (
-                  <div className="flex gap-1">
+                  <div className="flex gap-1.5">
                     {Array.from({ length: 6 }).map((_, i) => (
                       <span
                         key={i}
-                        className={`h-1.5 flex-1 rounded-full ${i < activeModalChar.constellation ? "bg-gold-500" : "bg-muted/60"
+                        className={`h-2 flex-1 rounded-full ${i < activeModalChar.constellation ? "bg-gold-500" : "bg-muted/60"
                           }`}
                       />
                     ))}
@@ -1230,10 +1296,10 @@ return (
               </div>
 
               {/* Friendship */}
-              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
+              <div className="p-3.5 rounded-lg bg-card border border-border/70 space-y-2 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Friendship</span>
-                  <span className="font-bold text-base">Lv. {isEditing ? draft.friendshipLevel : (activeModalChar.friendshipLevel ?? 1)}</span>
+                  <span className="text-muted-foreground font-medium">Friendship</span>
+                  <span className="font-bold text-lg">Lv. {isEditing ? draft.friendshipLevel : (activeModalChar.friendshipLevel ?? 1)}</span>
                 </div>
                 {isEditing && (
                   <div className="pt-1">
@@ -1245,7 +1311,7 @@ return (
                       max={10}
                       step={1}
                       fullWidth
-                      heightClass="h-8"
+                      heightClass="h-9"
                       onChange={(n) => setDraft((d) => ({ ...d, friendshipLevel: clamp(n, 1, 10) }))}
                     />
                   </div>
@@ -1253,8 +1319,8 @@ return (
               </div>
 
               {/* Talents */}
-              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2.5 text-xs">
-                <span className="font-semibold text-foreground">Talent Investment</span>
+              <div className="p-3.5 rounded-lg bg-card border border-border/70 space-y-3 text-sm">
+                <span className="font-bold text-base text-foreground block">Talent Investment</span>
                 {isEditing ? (
                   <div className="grid grid-cols-3 gap-2 pt-1">
                     {[
@@ -1263,7 +1329,7 @@ return (
                       { label: "Burst", key: "talentBurst" as const },
                     ].map((t) => (
                       <div key={t.key} className="space-y-1">
-                        <label htmlFor={`char-${t.key}`} className="text-[10px] text-muted-foreground block">{t.label}</label>
+                        <label htmlFor={`char-${t.key}`} className="text-xs text-muted-foreground block">{t.label}</label>
                         <AmountStepper
                           id={`char-${t.key}`}
                           ariaLabel={`${t.label} talent level`}
@@ -1272,7 +1338,7 @@ return (
                           max={10}
                           step={1}
                           fullWidth
-                          heightClass="h-7"
+                          heightClass="h-8"
                           onChange={(n) => setDraft((d) => ({ ...d, [t.key]: clamp(n, 1, 10) }))}
                         />
                       </div>
@@ -1280,14 +1346,14 @@ return (
                   </div>
                 ) : (
                   talents.map((t) => (
-                    <div key={t.label} className="space-y-1">
+                    <div key={t.label} className="space-y-1.5">
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground">{t.label}</span>
-                        <span className="font-mono font-semibold text-foreground">{t.value}</span>
+                        <span className="font-mono font-bold text-base text-foreground">{t.value}</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                      <div className="h-2 rounded-full bg-muted/60 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gold-500/80"
+                          className="h-full rounded-full bg-gold-500/85"
                           style={{ width: `${Math.min(100, (t.value / 10) * 100)}%` }}
                         />
                       </div>
@@ -1297,9 +1363,9 @@ return (
               </div>
 
               {/* Equipped Build (Connected to Locally Owned Weapons & Weapons Catalog) */}
-              <div className="p-3 rounded-lg bg-card border border-border/70 space-y-2.5 text-xs">
+              <div className="p-3.5 rounded-lg bg-card border border-border/70 space-y-3 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-foreground">Equipped Build</span>
+                  <span className="font-bold text-base text-foreground">Equipped Build</span>
                   {isEditing && (
                     <Button
                       type="button"
@@ -1308,18 +1374,18 @@ return (
                       onClick={() => setShowWeaponPicker((v) => !v)}
                       className={
                         showWeaponPicker
-                          ? "h-7 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
-                          : "h-7 px-2 text-[11px] gap-1 border-[#D7B66D]/40 text-[#F2D38A]"
+                          ? "h-8 px-2.5 text-xs gap-1 text-muted-foreground hover:text-foreground"
+                          : "h-8 px-2.5 text-xs gap-1 border-[#D7B66D]/40 text-[#F2D38A]"
                       }
                     >
                       {showWeaponPicker ? (
                         <>
-                          <X className="w-3 h-3" />
+                          <X className="w-3.5 h-3.5" />
                           Cancel
                         </>
                       ) : (
                         <>
-                          <Sword className="w-3 h-3" />
+                          <Sword className="w-3.5 h-3.5" />
                           {activeEquippedWeapon ? "Change" : "Equip Weapon"}
                         </>
                       )}
@@ -1328,25 +1394,25 @@ return (
                 </div>
 
                 {activeEquippedWeapon ? (
-                  <div className="p-2 rounded-lg bg-muted/30 border border-[#D7B66D]/30 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
+                  <div className="p-2.5 rounded-lg bg-muted/30 border border-[#D7B66D]/30 flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       {activeEquippedWeapon.catalog?.iconUrl ? (
                         <img
                           src={activeEquippedWeapon.catalog.iconUrl}
                           alt={activeEquippedWeapon.catalog.name}
                           loading="lazy"
-                          className="w-9 h-9 rounded object-contain bg-muted/50 p-0.5 shrink-0"
+                          className="w-11 h-11 rounded object-contain bg-muted/50 p-0.5 shrink-0"
                         />
                       ) : (
-                        <div className="w-9 h-9 rounded bg-muted/50 flex items-center justify-center shrink-0">
-                          <Sword className="w-4 h-4 text-amber-400" />
+                        <div className="w-11 h-11 rounded bg-muted/50 flex items-center justify-center shrink-0">
+                          <Sword className="w-5 h-5 text-amber-400" />
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="font-semibold text-foreground truncate">
+                        <p className="font-bold text-sm text-foreground truncate">
                           {activeEquippedWeapon.catalog?.name ?? activeEquippedWeapon.instance.name}
                         </p>
-                        <p className="text-[11px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono">
                           Lv.{activeEquippedWeapon.instance.level} · R{activeEquippedWeapon.instance.refinement}
                           {activeEquippedWeapon.catalog?.rarity ? ` · ${activeEquippedWeapon.catalog.rarity}★` : ""}
                         </p>
@@ -1360,7 +1426,7 @@ return (
                         onClick={async () => {
                           await playerWeaponRepo.unequipWeapon(activeEquippedWeapon.instance.id);
                         }}
-                        className="h-7 px-2 text-[11px] text-red-400 hover:text-red-300 shrink-0"
+                        className="h-8 px-2.5 text-xs text-red-400 hover:text-red-300 shrink-0"
                       >
                         Unequip
                       </Button>
@@ -1492,7 +1558,7 @@ return (
               {modalTab === "overview" && (
                 <div className="space-y-4">
                   {characterPlaystyles.length === 0 ? (
-                    <div className="p-10 text-center border border-dashed border-border rounded-xl text-xs text-muted-foreground">
+                    <div className="p-8 text-center border border-dashed border-border/80 rounded-xl text-base text-muted-foreground">
                       Playstyles for {activeModalChar.name} are currently undergoing theorycrafting verification.
                     </div>
                   ) : (
@@ -1563,25 +1629,25 @@ return (
                   )}
 
                   {/* Recommended Weapons Based on Priority Substats */}
-                  <div className="p-4 rounded-xl border border-border/70 bg-card/80 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="p-5 rounded-xl border border-border/70 bg-card/85 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
-                          <Sword className="w-4 h-4 text-gold-500" />
+                        <h4 className="font-bold text-lg text-foreground flex items-center gap-2">
+                          <Sword className="w-5 h-5 text-gold-400" />
                           Recommended {activeModalChar.weaponType}s (By Substat)
-                          <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0">
+                          <Badge variant="outline" className="text-xs font-mono px-2 py-0.5">
                             {substatRecommendedWeapons.length}
                           </Badge>
                         </h4>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                        <p className="text-sm text-muted-foreground mt-0.5">
                           Matched against {activeModalChar.name}&apos;s priority substats
                         </p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setSelectedRecSubstat("All")}
-                          className={`text-[10px] px-2 py-0.5 rounded-full border font-mono transition-colors ${selectedRecSubstat === "All"
+                          className={`text-xs sm:text-sm px-3 py-1 rounded-full border font-mono transition-colors ${selectedRecSubstat === "All"
                               ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A] font-semibold"
                               : "bg-muted/30 text-muted-foreground border-border/70 hover:text-foreground hover:border-[#D7B66D]/50"
                             }`}
@@ -1595,7 +1661,7 @@ return (
                               key={stat}
                               type="button"
                               onClick={() => setSelectedRecSubstat(isSelected ? "All" : stat)}
-                              className={`text-[10px] px-2 py-0.5 rounded-full border font-mono transition-colors ${isSelected
+                              className={`text-xs sm:text-sm px-3 py-1 rounded-full border font-mono transition-colors ${isSelected
                                   ? "bg-[#D7B66D] text-[#101B35] border-[#F2D38A] font-semibold"
                                   : "bg-muted/30 text-muted-foreground border-border/70 hover:text-foreground hover:border-[#D7B66D]/50"
                                 }`}
@@ -1608,22 +1674,22 @@ return (
                     </div>
 
                     {substatRecommendedWeapons.length === 0 ? (
-                      <p className="text-xs text-muted-foreground py-3">
+                      <p className="text-sm text-muted-foreground py-4">
                         No matching {activeModalChar.weaponType} substat recommendations found in catalog.
                       </p>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
                         {substatRecommendedWeapons.map(({ weapon, matchedStat, isSignature, isOwned, isEquipped }) => (
                           <div
                             key={weapon.id}
-                            className={`p-2.5 rounded-lg border flex items-center gap-2.5 min-w-0 ${
+                            className={`p-3.5 rounded-xl border flex items-center gap-3.5 min-w-0 ${
                               isEquipped
-                                ? "border-gold-500/50 bg-gold-500/10"
+                                ? "border-gold-500/50 bg-gold-500/12"
                                 : isSignature
                                   ? "border-amber-400/50 bg-amber-500/10"
                                   : isOwned
-                                    ? "border-emerald-500/35 bg-emerald-500/5"
-                                    : "border-border/60 bg-muted/20"
+                                    ? "border-emerald-500/35 bg-emerald-500/8"
+                                    : "border-border/70 bg-muted/25"
                             }`}
                           >
                             {weapon.iconUrl ? (
@@ -1631,45 +1697,45 @@ return (
                                 src={weapon.iconUrl}
                                 alt={weapon.name}
                                 loading="lazy"
-                                className="w-10 h-10 rounded-lg object-contain bg-muted/40 p-0.5 shrink-0"
+                                className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-contain bg-muted/40 p-1 shrink-0"
                               />
                             ) : (
-                              <div className="w-10 h-10 rounded-lg bg-muted/40 flex items-center justify-center shrink-0">
-                                <Sword className="w-4 h-4 text-muted-foreground" />
+                              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-muted/40 flex items-center justify-center shrink-0">
+                                <Sword className="w-5 h-5 text-muted-foreground" />
                               </div>
                             )}
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1">
-                                <p className="text-xs font-semibold text-foreground truncate" title={weapon.name}>
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="text-sm sm:text-base font-bold text-foreground truncate" title={weapon.name}>
                                   {weapon.name}
                                 </p>
                                 <span
-                                  className={`text-[10px] font-mono shrink-0 ${weapon.rarity >= 5 ? "text-amber-400" : "text-purple-400"
+                                  className={`text-xs sm:text-sm font-mono font-semibold shrink-0 ${weapon.rarity >= 5 ? "text-amber-400" : "text-purple-400"
                                     }`}
                                 >
                                   {weapon.rarity}★
                                 </span>
                               </div>
-                              <p className="text-[11px] text-gold-600 dark:text-gold-400 font-mono truncate">
+                              <p className="text-sm text-gold-600 dark:text-gold-300 font-mono truncate">
                                 {weapon.secondaryStatType}
                                 {weapon.secondaryStatValue ? ` ${weapon.secondaryStatValue}` : ""}
                               </p>
-                              <div className="flex items-center justify-between gap-1 mt-0.5 text-[10px] text-muted-foreground">
-                                <span className="truncate">
-                                  {weapon.baseAtk ? `ATK ${weapon.baseAtk}` : matchedStat}
+                              <div className="flex items-center justify-between gap-2 pt-0.5 text-xs sm:text-sm text-muted-foreground">
+                                <span className="truncate font-mono">
+                                  {weapon.baseAtk ? `ATK ${Math.round(weapon.baseAtk)}` : matchedStat}
                                 </span>
-                                <div className="flex items-center gap-1 shrink-0">
+                                <div className="flex items-center gap-1.5 shrink-0">
                                   {isSignature && (
-                                    <Badge variant="gold" className="text-[9px] px-1.5 py-0">
+                                    <Badge variant="gold" className="text-xs px-2 py-0">
                                       Signature
                                     </Badge>
                                   )}
                                   {isEquipped ? (
-                                    <Badge variant="gold" className="text-[9px] px-1.5 py-0">
+                                    <Badge variant="gold" className="text-xs px-2 py-0">
                                       Equipped
                                     </Badge>
                                   ) : isOwned ? (
-                                    <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-emerald-500/40 text-emerald-400">
+                                    <Badge variant="outline" className="text-xs px-2 py-0 border-emerald-500/40 text-emerald-400">
                                       Owned
                                     </Badge>
                                   ) : null}
@@ -1681,6 +1747,118 @@ return (
                       </div>
                     )}
                   </div>
+
+                  {/* Character Ascension & Talent Materials (connected to shared Resource Catalog & Dexie Inventory) */}
+                  {(() => {
+                    const matMap = getCharacterMaterialMap(activeModalChar.characterId);
+                    if (!matMap) return null;
+                    const startAsc = activeModalChar.ascension ?? 0;
+                    const targetAsc = Math.max(startAsc, 6);
+                    const curTalents: [number, number, number] = [
+                      activeModalChar.talentNormal ?? 1,
+                      activeModalChar.talentSkill ?? 1,
+                      activeModalChar.talentBurst ?? 1,
+                    ];
+                    const targetTalents: [number, number, number] = [
+                      Math.max(curTalents[0], 9),
+                      Math.max(curTalents[1], 9),
+                      Math.max(curTalents[2], 9),
+                    ];
+                    const reqs = calculateCharacterMaterialRequirements({
+                      characterId: activeModalChar.characterId,
+                      currentAscension: startAsc,
+                      targetAscension: targetAsc,
+                      currentTalents: curTalents,
+                      targetTalents,
+                      ownedByResourceId,
+                    });
+                    const normalBoss = matMap.normalBossMaterialId ? getResourceById(matMap.normalBossMaterialId) : undefined;
+                    const weeklyBoss = matMap.weeklyBossMaterialId ? getResourceById(matMap.weeklyBossMaterialId) : undefined;
+                    const talentBooks = matMap.talentBookIds.map((id) => getResourceById(id)).filter(Boolean);
+
+                    return (
+                      <div className="p-5 rounded-lg bg-card border border-border/70 space-y-3.5 text-base">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div>
+                            <h4 className="font-bold text-lg text-foreground">
+                              Ascension &amp; Talent Materials
+                            </h4>
+                            <p className="text-sm text-muted-foreground">
+                              {matMap.domainName ? `${matMap.domainName}` : "Talent & Boss drops"}
+                              {matMap.farmingDays?.length ? ` · ${matMap.farmingDays.map((d) => d.slice(0, 3)).join("/")}` : ""}
+                            </p>
+                          </div>
+                          <Link to="/progression" className="text-sm font-medium text-gold-400 hover:underline">
+                            Open Farming Planner
+                          </Link>
+                        </div>
+
+                        {/* Key Signature Materials */}
+                        <div className="flex flex-wrap gap-2">
+                          {talentBooks.map((book) =>
+                            book ? (
+                              <div
+                                key={book.id}
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60"
+                              >
+                                <ResourceIcon resourceId={book.id} name={book.name} iconUrl={book.iconUrl} className="w-6 h-6" />
+                                <span className="text-sm font-medium text-foreground">{book.name}</span>
+                              </div>
+                            ) : null
+                          )}
+                          {normalBoss && (
+                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60">
+                              <ResourceIcon resourceId={normalBoss.id} name={normalBoss.name} iconUrl={normalBoss.iconUrl} className="w-6 h-6" />
+                              <span className="text-sm font-medium text-foreground">{normalBoss.name}</span>
+                            </div>
+                          )}
+                          {weeklyBoss && (
+                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60">
+                              <ResourceIcon resourceId={weeklyBoss.id} name={weeklyBoss.name} iconUrl={weeklyBoss.iconUrl} className="w-6 h-6" />
+                              <span className="text-sm font-medium text-foreground">{weeklyBoss.name}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Remaining Required vs Owned */}
+                        {reqs.length > 0 ? (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            {reqs.map((m) => (
+                              <div
+                                key={m.resourceId}
+                                className={`flex items-center gap-3 p-3 rounded-lg border ${
+                                  m.missing === 0
+                                    ? "border-emerald-500/30 bg-emerald-500/5"
+                                    : "border-border/60 bg-background/40"
+                                }`}
+                              >
+                                <ResourceIcon resourceId={m.resourceId} name={m.name} iconUrl={m.iconUrl} className="w-9 h-9" />
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-base font-medium text-foreground truncate" title={m.name}>
+                                    {m.name}
+                                  </p>
+                                  <p className="text-sm font-mono text-muted-foreground">
+                                    {m.owned.toLocaleString()} / {m.required.toLocaleString()}
+                                  </p>
+                                </div>
+                                {m.missing === 0 ? (
+                                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                                ) : (
+                                  <span className="text-sm font-mono text-amber-300 shrink-0">
+                                    -{m.missing.toLocaleString()}
+                                  </span>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-base text-emerald-400">
+                            ✓ All ascension (A6) and talent (9/9/9) targets are already met.
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -1688,7 +1866,7 @@ return (
               {modalTab === "playstyles" && (
                 <div className="space-y-4">
                   {characterPlaystyles.length === 0 ? (
-                    <div className="p-10 text-center border border-dashed border-border rounded-xl text-xs text-muted-foreground">
+                    <div className="p-8 text-center border border-dashed border-border/80 rounded-xl text-base text-muted-foreground">
                       Playstyles for {activeModalChar.name} are currently undergoing theorycrafting verification.
                     </div>
                   ) : (
@@ -1865,66 +2043,86 @@ return (
             </section>
           </div>
         </div>
-      </div>
+      </div>,
+      document.body
     )}
     {/* Add Character Modal (from Shared Firestore Catalog) */}
-    {showAddPanel && (
+    {showAddPanel &&
+      typeof document !== "undefined" &&
+      createPortal(
       <div
-        className="fixed inset-x-0 bottom-0 top-14 lg:left-64 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overscroll-contain"
+        className="cg-modal-backdrop z-[100] flex items-center justify-center p-4 sm:p-6 overscroll-contain animate-in fade-in duration-150"
         onClick={dismissAddPanel}
       >
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Add Character from Shared Catalog"
-          style={{ width: "min(var(--character-modal-width), 100%)", height: "min(78vh, 100%)" }}
-          className="cg-wide-modal genshin-modal flex flex-col rounded-2xl shadow-2xl overflow-hidden"
+          style={{ width: "min(var(--character-modal-width), 100%)", height: "min(82vh, 100%)" }}
+          className="cg-wide-modal genshin-modal flex flex-col rounded-2xl overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="shrink-0 p-4 border-b border-border flex items-center justify-between gap-3">
+          <div className="shrink-0 px-6 py-5 border-b border-border/70 bg-muted/15 flex items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+              <h3 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3 flex-wrap">
                 Add Character from Shared Catalog
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs sm:text-sm px-2.5 py-0.5">
                   {catalogSource === "firestore" ? "Firestore Live" : catalogSource === "cache" ? "Cached" : "Built-in"}
                 </Badge>
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm sm:text-base text-muted-foreground mt-1">
                 {addableCharacters.length} unowned characters available · Select one or more characters, then click Add
               </p>
             </div>
-            <Button size="icon" variant="ghost" onClick={dismissAddPanel} disabled={addingChar} aria-label="Close">
-              <X className="w-4 h-4" />
+            <Button size="icon" variant="ghost" onClick={dismissAddPanel} disabled={addingChar} aria-label="Close" className="h-10 w-10">
+              <X className="w-5 h-5" />
             </Button>
           </div>
 
-          <div className="shrink-0 p-3 border-b border-border">
+          <div className="shrink-0 px-6 py-4 border-b border-border/70 bg-muted/10">
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={addSearch}
                 onChange={(e) => setAddSearch(e.target.value)}
                 placeholder="Search by name, element, or weapon type..."
-                className="pl-9"
+                className="pl-11 h-12 text-base"
                 autoFocus
               />
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6">
             {addableCharacters.length === 0 ? (
-              <p className="text-center text-xs text-muted-foreground py-8">
+              <p className="text-center text-base text-muted-foreground py-12">
                 No matching unowned characters found.
               </p>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {pagedAddable.map((char) => {
                   const portraitUrl = (char as { portraitUrl?: string }).portraitUrl;
-                  const iconName = portraitUrl?.split("/").pop();
-                  const enkaUrl = iconName ? `https://enka.network/ui/${iconName}` : undefined;
+                  const fallbackNameKey = char.name.replace(/[^A-Za-z0-9]/g, "");
+                  const iconFile =
+                    portraitUrl?.match(/(UI_AvatarIcon_[^/?#]+\.png)/i)?.[1] ??
+                    portraitUrl?.split("/").pop() ??
+                    (fallbackNameKey ? `UI_AvatarIcon_${fallbackNameKey}.png` : undefined);
+                  const muakasanUrl = iconFile
+                    ? `https://raw.githubusercontent.com/muakasan/genshin-portraits/master/assets/${iconFile}`
+                    : undefined;
+                  const yattaUrl = iconFile
+                    ? `https://gi.yatta.moe/assets/UI/${iconFile}`
+                    : undefined;
+                  const enkaUrl = iconFile ? `https://enka.network/ui/${iconFile}` : undefined;
+                  const kgirtxdUrl = iconFile
+                    ? `https://raw.githubusercontent.com/kgirtxd/Genshin-Assets/master/CharacterPortrait/${iconFile}`
+                    : undefined;
                   const localPortrait = getCharacterPortrait(char.id, char.name)?.src;
                   const hasElement = (char.element as string) !== "None";
                   const isSelected = pendingAddIdSet.has(char.id);
+                  const rarityBg =
+                    char.rarity >= 5
+                      ? "bg-gradient-to-b from-amber-500/30 via-[#1c2d52] to-[#0f1c38] border-amber-400/45"
+                      : "bg-gradient-to-b from-purple-500/30 via-[#1c2d52] to-[#0f1c38] border-purple-400/45";
                   return (
                     <button
                       key={char.id}
@@ -1932,40 +2130,40 @@ return (
                       disabled={addingChar}
                       aria-pressed={isSelected}
                       onClick={() => togglePendingAddChar(char)}
-                      className={`text-left flex flex-col justify-between overflow-hidden rounded-xl border p-3 gap-2.5 transition-all ${isSelected
-                          ? "border-[#F2D38A] ring-2 ring-[#F2D38A]/60 bg-[#D7B66D]/15"
-                          : "border-border/70 bg-background/60 hover:border-amber-500/40"
+                      className={`text-left flex flex-col justify-between overflow-hidden rounded-xl border p-4 gap-3 transition-all ${isSelected
+                          ? "border-[#F2D38A] ring-2 ring-[#F2D38A]/70 bg-[#D7B66D]/18 shadow-md"
+                          : "border-border/70 bg-background/60 hover:border-amber-500/50 hover:bg-background/80"
                         }`}
                     >
-                      {/* Smaller centered portrait */}
-                      <div className="relative mx-auto w-20 h-20 rounded-xl overflow-hidden bg-muted/60 border border-border/50 shrink-0">
+                      {/* Transparent Genshin Avatar Icon Portrait (muakasan / genshin-db / yatta / enka) */}
+                      <div className={`relative mx-auto w-28 h-28 sm:w-32 sm:h-32 rounded-xl overflow-hidden border shrink-0 shadow-inner ${rarityBg}`}>
                         <Portrait
-                          urls={[localPortrait, enkaUrl, portraitUrl]}
+                          urls={[muakasanUrl, yattaUrl, enkaUrl, kgirtxdUrl, portraitUrl, localPortrait]}
                           name={char.name}
                           element={char.element}
                         />
                       </div>
 
-                      <div className="space-y-1 min-w-0 w-full text-center">
-                        <p className="text-sm font-semibold text-foreground truncate">{char.name}</p>
-                        <p className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground truncate">
+                      <div className="space-y-1.5 min-w-0 w-full text-center">
+                        <p className="text-base sm:text-lg font-bold text-foreground truncate">{char.name}</p>
+                        <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground truncate">
                           {hasElement && (
                             <>
-                              <ElementIcon element={char.element} size="xs" />
+                              <ElementIcon element={char.element} size="sm" />
                               <span>{char.element}</span>
                               <span>·</span>
                             </>
                           )}
                           <span>{char.weaponType}</span>
                           <span>·</span>
-                          <span>{char.rarity}★</span>
+                          <span className="text-amber-300 font-semibold">{char.rarity}★</span>
                         </p>
                       </div>
 
-                      <div className="pt-1.5 border-t border-border/50 w-full text-center text-[11px]">
+                      <div className="pt-2 border-t border-border/60 w-full text-center text-sm">
                         {isSelected ? (
-                          <span className="text-[#F2D38A] font-semibold inline-flex items-center gap-1">
-                            <Check className="w-3 h-3" />
+                          <span className="text-[#F2D38A] font-semibold inline-flex items-center gap-1.5">
+                            <Check className="w-4 h-4" />
                             Selected
                           </span>
                         ) : (
@@ -1980,21 +2178,22 @@ return (
           </div>
 
           {addTotalPages > 1 && (
-            <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-2 border-t border-border/60 text-xs text-muted-foreground">
-              <span>
+            <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-3 border-t border-border/70 text-sm sm:text-base text-muted-foreground bg-muted/10">
+              <span className="font-mono">
                 {safeAddPage * ADD_PAGE_SIZE + 1}–
                 {Math.min((safeAddPage + 1) * ADD_PAGE_SIZE, addableCharacters.length)} of {addableCharacters.length}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={safeAddPage === 0 || addingChar}
                   onClick={() => setAddPage(safeAddPage - 1)}
+                  className="h-10 px-4 text-sm"
                 >
                   Prev
                 </Button>
-                <span>
+                <span className="font-mono font-medium text-foreground">
                   Page {safeAddPage + 1} / {addTotalPages}
                 </span>
                 <Button
@@ -2002,6 +2201,7 @@ return (
                   variant="outline"
                   disabled={safeAddPage >= addTotalPages - 1 || addingChar}
                   onClick={() => setAddPage(safeAddPage + 1)}
+                  className="h-10 px-4 text-sm"
                 >
                   Next
                 </Button>
@@ -2010,14 +2210,14 @@ return (
           )}
 
           {/* Confirmation Footer: Cancel discards without saving; Add persists all selected characters */}
-          <div className="shrink-0 px-4 py-3 border-t border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0 flex-1 text-xs">
+          <div className="shrink-0 px-6 py-4 border-t border-border/70 bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 text-sm sm:text-base">
               {pendingAddChars.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-2 min-w-0">
-                  <Badge variant="gold" className="text-[11px] shrink-0">
+                <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                  <Badge variant="gold" className="text-sm px-2.5 py-0.5 shrink-0">
                     {pendingAddChars.length} Selected
                   </Badge>
-                  <p className="text-foreground truncate">
+                  <p className="text-foreground font-medium truncate">
                     {pendingAddChars
                       .slice(0, 3)
                       .map((c) => c.name)
@@ -2028,7 +2228,7 @@ return (
                     type="button"
                     disabled={addingChar}
                     onClick={() => setPendingAddChars([])}
-                    className="text-[11px] text-muted-foreground hover:text-foreground underline shrink-0"
+                    className="text-sm text-muted-foreground hover:text-foreground underline shrink-0"
                   >
                     Clear
                   </button>
@@ -2039,14 +2239,14 @@ return (
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+            <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 disabled={addingChar}
                 onClick={dismissAddPanel}
-                className="h-9 px-4 text-xs"
+                className="h-10 px-5 text-sm sm:text-base"
               >
                 Cancel
               </Button>
@@ -2055,9 +2255,9 @@ return (
                 size="sm"
                 disabled={pendingAddChars.length === 0 || addingChar}
                 onClick={() => addCharacters(pendingAddChars)}
-                className="h-9 px-4 text-xs gap-1.5 bg-[#D7B66D] text-[#101B35] hover:bg-[#F2D38A] font-semibold"
+                className="h-10 px-5 text-sm sm:text-base gap-1.5 bg-[#D7B66D] text-[#101B35] hover:bg-[#F2D38A] font-semibold"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-4 h-4" />
                 {addingChar
                   ? "Adding..."
                   : pendingAddChars.length > 1
@@ -2067,7 +2267,8 @@ return (
             </div>
           </div>
         </div>
-      </div>
+      </div>,
+      document.body
     )}
   </AppShell>
 );

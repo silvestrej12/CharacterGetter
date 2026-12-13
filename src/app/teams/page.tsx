@@ -11,14 +11,12 @@ import {
 } from "@/lib/data/team-data";
 import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
 import { getDemoData } from "@/lib/data/demo-provider";
+import { ElementIcon, getElementColor } from "@/components/ui/element-icon";
 
-const ELEMENT_COLORS: Record<string, string> = {
-  Pyro: "red", Hydro: "blue", Anemo: "teal", Electro: "purple",
-  Dendro: "green", Cryo: "sky", Geo: "yellow",
-};
-
-const DIFFICULTY_COLORS: Record<string, string> = {
-  Easy: "green", Medium: "amber", Advanced: "red",
+const DIFFICULTY_BADGE_CLASSES: Record<string, string> = {
+  Easy: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+  Medium: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
+  Advanced: "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30",
 };
 
 export default function TeamsPage() {
@@ -61,15 +59,12 @@ export default function TeamsPage() {
   return (
     <AppShell>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border/60">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
             Team Compositions
-            <span className="text-xs font-mono font-normal px-2 py-0.5 rounded bg-green-500/15 text-green-600 dark:text-green-400 border border-green-500/30">
-              Milestone 2
-            </span>
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-sm text-muted-foreground mt-1">
             Synergy matrix, elemental resonance, and custom team builder.
           </p>
         </div>
@@ -107,7 +102,7 @@ export default function TeamsPage() {
                     <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{team.description}</p>
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
-                    <Badge className={`text-xs bg-${DIFFICULTY_COLORS[team.difficulty]}-500/10 text-${DIFFICULTY_COLORS[team.difficulty]}-600 dark:text-${DIFFICULTY_COLORS[team.difficulty]}-400 border-${DIFFICULTY_COLORS[team.difficulty]}-500/30`}>
+                    <Badge className={`text-xs ${DIFFICULTY_BADGE_CLASSES[team.difficulty] ?? ""}`}>
                       {team.difficulty}
                     </Badge>
                     <span className={`text-xs font-medium ${allOwned ? "text-green-500" : "text-muted-foreground"}`}>
@@ -121,7 +116,6 @@ export default function TeamsPage() {
                   {team.slots.map((slot) => {
                     const canon = CANONICAL_CHARACTERS.find((c) => c.id === slot.characterId);
                     const isOwned = ownedIds.has(slot.characterId);
-                    const color = ELEMENT_COLORS[canon?.element ?? ""] ?? "gray";
                     return (
                       <div
                         key={slot.characterId}
@@ -131,7 +125,9 @@ export default function TeamsPage() {
                             : "border-border/40 bg-muted/10 opacity-60"
                         }`}
                       >
-                        <div className={`w-2 h-2 rounded-full bg-${color}-500 mx-auto`} />
+                        <div className="flex justify-center">
+                          <ElementIcon element={canon?.element ?? ""} size="sm" showBg />
+                        </div>
                         <p className="text-xs font-medium text-foreground leading-tight">
                           {canon?.name ?? slot.characterId}
                         </p>
@@ -159,7 +155,6 @@ export default function TeamsPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {builderSlots.map((id, i) => {
               const canon = id ? CANONICAL_CHARACTERS.find((c) => c.id === id) : null;
-              const color = canon ? (ELEMENT_COLORS[canon.element] ?? "gray") : "gray";
               return (
                 <div key={i} className="relative">
                   <Card
@@ -170,7 +165,7 @@ export default function TeamsPage() {
                   >
                     {canon ? (
                       <>
-                        <div className={`w-3 h-3 rounded-full bg-${color}-500`} />
+                        <ElementIcon element={canon.element} size="md" showBg />
                         <p className="text-sm font-semibold text-foreground">{canon.name}</p>
                         <p className="text-xs text-muted-foreground">{canon.element} · {canon.weaponType}</p>
                         <Badge variant={canon.rarity === 5 ? "five-star" : "four-star"} className="text-xs">
@@ -205,12 +200,22 @@ export default function TeamsPage() {
                 <h4 className="text-sm font-semibold text-foreground">Active Resonances</h4>
               </div>
               <div className="space-y-2">
-                {resonances.map((r) => (
-                  <div key={r.id} className="flex items-start gap-3 text-sm">
-                    <span className={`font-semibold text-${r.color}-500 shrink-0`}>{r.name}</span>
-                    <span className="text-muted-foreground">{r.effect}</span>
-                  </div>
-                ))}
+                {resonances.map((r) => {
+                  const singleElement = r.elements.length === 1 ? r.elements[0] : null;
+                  return (
+                    <div key={r.id} className="flex items-start gap-2.5 text-sm">
+                      <span className={`inline-flex items-center gap-1.5 font-semibold shrink-0 ${singleElement ? getElementColor(singleElement) : "text-foreground"}`}>
+                        {singleElement ? (
+                          <ElementIcon element={singleElement} size="xs" />
+                        ) : (
+                          <Shield className="w-3.5 h-3.5 text-gold-400 shrink-0" />
+                        )}
+                        {r.name}
+                      </span>
+                      <span className="text-muted-foreground">{r.effect}</span>
+                    </div>
+                  );
+                })}
               </div>
             </Card>
           )}
@@ -236,7 +241,6 @@ export default function TeamsPage() {
                     return ao - bo || b.rarity - a.rarity || a.name.localeCompare(b.name);
                   })
                   .map((c) => {
-                    const color = ELEMENT_COLORS[c.element] ?? "gray";
                     const alreadySlotted = builderSlots.includes(c.id);
                     const isOwned = ownedIds.has(c.id);
                     return (
@@ -253,10 +257,10 @@ export default function TeamsPage() {
                         }`}
                       >
                         <div className="flex items-center gap-1.5 mb-0.5">
-                          <div className={`w-1.5 h-1.5 rounded-full bg-${color}-500 shrink-0`} />
+                          <ElementIcon element={c.element} size="xs" className="shrink-0" />
                           <span className="text-xs font-semibold text-foreground truncate">{c.name}</span>
                         </div>
-                        <p className="text-xs text-muted-foreground">{c.element}</p>
+                        <p className={`text-xs ${getElementColor(c.element)}`}>{c.element}</p>
                       </button>
                     );
                   })}

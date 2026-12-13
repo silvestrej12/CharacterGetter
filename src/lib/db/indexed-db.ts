@@ -145,6 +145,7 @@ export type WishResultType =
 export interface LocalWishHistoryRecord {
   id?: number;
   bannerType: "CHARACTER_EVENT" | "WEAPON_EVENT" | "STANDARD" | "CHRONICLED";
+  bannerId?: string; // e.g., "CHARACTER_EVENT_1" | "CHARACTER_EVENT_2" | version-phase ID
   itemName: string;
   itemType?: "character" | "weapon";
   characterId?: string;
@@ -161,6 +162,50 @@ export interface LocalBannerTracking {
   isGuaranteed: boolean;
   epitomizedPathPoints?: number;
   targetCharacterId?: string;
+  lastFiveStar?: string;
+  lastFiveStarFeatured?: boolean;
+  rulesetVersion?: string; // e.g. "5.0-capturing-radiance"
+  updatedAt: string;
+}
+
+export type CharacterTargetPriority = "MUST_PULL" | "HIGH" | "MEDIUM" | "LOW";
+
+export type CharacterTargetStatus =
+  | "PLANNED"
+  | "UPCOMING"
+  | "AVAILABLE"
+  | "PULLING"
+  | "OBTAINED"
+  | "SKIPPED"
+  | "PAUSED";
+
+export type WishAllocationMode = "priority" | "manual" | "balanced";
+
+export interface LocalCharacterTargetRecord {
+  id: string; // Primary key (e.g. `target-${characterId}`)
+  characterId: string; // Stable catalog character ID
+  targetConstellation: number; // 0..6 (C0..C6)
+  currentConstellationSnapshot?: number;
+  priority: CharacterTargetPriority;
+  sortOrder: number;
+  status: CharacterTargetStatus;
+  bannerId?: string; // Optional associated/expected banner label or version
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LocalWishAllocationRecord {
+  targetId: string; // Primary key referencing LocalCharacterTargetRecord.id
+  allocatedWishes: number;
+  updatedAt: string;
+}
+
+export interface MultiTargetPlannerSettings {
+  allocationMode: WishAllocationMode;
+  projectedSavingsEnabled: boolean;
+  projectedWishes: number;
+  rulesetVersion: string;
   updatedAt: string;
 }
 
@@ -197,6 +242,8 @@ export class CharacterGetterLocalDB extends Dexie {
   wishHistory!: Table<LocalWishHistoryRecord, number>;
   bannerTracking!: Table<LocalBannerTracking, string>;
   pullTargets!: Table<LocalPlayerTarget, number>;
+  characterTargets!: Table<LocalCharacterTargetRecord, string>;
+  wishAllocations!: Table<LocalWishAllocationRecord, string>;
   builds!: Table<LocalEquippedBuild, number>;
   teams!: Table<LocalTeamRecord, number>;
   settings!: Table<LocalSettingRecord, string>;
@@ -254,6 +301,30 @@ export class CharacterGetterLocalDB extends Dexie {
       wishHistory: "++id, bannerType, timestamp, [bannerType+timestamp], characterId, rarity, [bannerType+rarity]",
       bannerTracking: "bannerType, updatedAt",
       pullTargets: "++id, characterId, priority, targetVersion",
+      builds: "++id, characterId, playstyleId, updatedAt",
+      teams: "++id, name, updatedAt",
+      settings: "key, updatedAt",
+    });
+
+    // V4: Add Multi-Character Target & Wish Allocation tables (preserves all V1-V3 player data)
+    this.version(4).stores({
+      player_profiles: "id, updatedAt",
+      player_targets: "++id, characterId, priority, targetVersion",
+      player_inventory: "++id, itemId, category",
+      player_equipped_builds: "++id, characterId, playstyleId",
+      player_pity: "++id, bannerType",
+      radar_watchlists: "++id, characterId",
+      profiles: "id, updatedAt",
+      resources: "itemId, category, updatedAt",
+      characters: "characterId, owned, updatedAt",
+      characterProgression: "characterId, updatedAt",
+      weapons: "id, weaponId, equippedTo, updatedAt",
+      artifacts: "id, setName, slot, equippedTo, updatedAt",
+      wishHistory: "++id, bannerType, timestamp, [bannerType+timestamp], characterId, rarity, [bannerType+rarity]",
+      bannerTracking: "bannerType, updatedAt",
+      pullTargets: "++id, characterId, priority, targetVersion",
+      characterTargets: "id, characterId, priority, sortOrder, status, updatedAt",
+      wishAllocations: "targetId, updatedAt",
       builds: "++id, characterId, playstyleId, updatedAt",
       teams: "++id, name, updatedAt",
       settings: "key, updatedAt",

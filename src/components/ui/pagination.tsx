@@ -63,7 +63,7 @@ export function Pagination({
       <div className="flex items-center gap-3 flex-wrap">
         {/* Page size selector */}
         {onPageSizeChange && (
-          <label className="flex items-center gap-1.5 text-sm text-muted-foreground dark:text-[#AEBBD0]">
+          <label className="flex items-center gap-2 text-sm sm:text-[15px] text-muted-foreground dark:text-[#C5D2E4]">
             Per page
             <select
               value={pageSize}
@@ -71,7 +71,7 @@ export function Pagination({
                 onPageSizeChange(Number(e.target.value));
                 onPageChange(1);
               }}
-              className="h-8 rounded-md border border-border dark:border-[#D7B66D]/30 bg-card dark:bg-[#172746] px-2 text-sm text-foreground dark:text-[#EAEAF0] focus:outline-none focus:ring-2 focus:ring-[#F2D38A]"
+              className="h-9 rounded-md border border-border dark:border-[#D7B66D]/35 bg-card dark:bg-[#172746] px-2.5 text-sm sm:text-[15px] text-foreground dark:text-[#F2F5FA] focus:outline-none focus:ring-2 focus:ring-[#F2D38A]"
             >
               {pageSizes.map((s) => (
                 <option key={s} value={s}>
@@ -83,11 +83,11 @@ export function Pagination({
         )}
 
         {/* Prev / page numbers / Next */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <Button
             variant="outline"
             size="sm"
-            className="h-8 w-8 p-0 border-border dark:border-[#D7B66D]/30 bg-card dark:bg-[#172746] text-foreground dark:text-[#EAEAF0] hover:bg-muted dark:hover:bg-[#243F6B] disabled:opacity-40"
+            className="h-9 w-9 p-0 border-border dark:border-[#D7B66D]/35 bg-card dark:bg-[#172746] text-foreground dark:text-[#F2F5FA] hover:bg-muted dark:hover:bg-[#243F6B] disabled:opacity-40"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
             aria-label="Previous page"
@@ -97,7 +97,7 @@ export function Pagination({
 
           {pageNums.map((n, idx) =>
             n === "…" ? (
-              <span key={`ellipsis-${idx}`} className="px-1 text-sm text-muted-foreground select-none">
+              <span key={`ellipsis-${idx}`} className="px-1.5 text-sm text-muted-foreground select-none">
                 …
               </span>
             ) : (
@@ -105,10 +105,10 @@ export function Pagination({
                 key={n}
                 variant={n === page ? "default" : "outline"}
                 size="sm"
-                className={`h-8 min-w-[2rem] px-2 text-sm border-border dark:border-[#D7B66D]/30 ${
+                className={`h-9 min-w-[2.25rem] px-2.5 text-sm border-border dark:border-[#D7B66D]/35 ${
                   n === page
                     ? "bg-primary text-primary-foreground dark:bg-[#D7B66D] dark:text-[#101B35] dark:border-[#F2D38A] font-bold"
-                    : "bg-card dark:bg-[#172746] text-foreground dark:text-[#EAEAF0] hover:bg-muted dark:hover:bg-[#243F6B]"
+                    : "bg-card dark:bg-[#172746] text-foreground dark:text-[#F2F5FA] hover:bg-muted dark:hover:bg-[#243F6B]"
                 }`}
                 onClick={() => onPageChange(n as number)}
                 aria-label={`Page ${n}`}
@@ -122,7 +122,7 @@ export function Pagination({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 w-8 p-0 border-border dark:border-[#D7B66D]/30 bg-card dark:bg-[#172746] text-foreground dark:text-[#EAEAF0] hover:bg-muted dark:hover:bg-[#243F6B] disabled:opacity-40"
+            className="h-9 w-9 p-0 border-border dark:border-[#D7B66D]/35 bg-card dark:bg-[#172746] text-foreground dark:text-[#F2F5FA] hover:bg-muted dark:hover:bg-[#243F6B] disabled:opacity-40"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
             aria-label="Next page"

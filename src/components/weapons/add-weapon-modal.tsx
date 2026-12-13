@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { SharedWeaponSummary } from "@/lib/repositories/WeaponCatalogRepository";
 import { WeaponIcon } from "@/components/ui/weapon-card";
 import { Badge } from "@/components/ui/badge";
@@ -154,25 +155,27 @@ export function AddWeaponModal({
     }
   }
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-x-0 bottom-0 top-14 lg:left-64 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overscroll-contain"
+      className="cg-modal-backdrop z-[100] flex items-center justify-center p-4 sm:p-6 overscroll-contain animate-in fade-in duration-150"
       onClick={handleDismiss}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Add Weapon from Shared Catalog"
-        style={{ width: "min(var(--weapon-modal-width), 100%)", height: "min(78vh, 100%)" }}
+        style={{ width: "min(var(--weapon-modal-width), 100%)", height: "min(82vh, 100%)" }}
         className="cg-wide-modal genshin-modal flex flex-col rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 p-4 border-b border-border flex items-center justify-between gap-3">
+        <div className="shrink-0 px-6 py-5 border-b border-border/70 bg-muted/15 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="text-base font-bold text-foreground flex items-center flex-wrap gap-2">
+            <h3 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center flex-wrap gap-3">
               <span>Add Weapon from Shared Catalog</span>
-              <Badge variant="outline" className="text-[10px] shrink-0">
+              <Badge variant="outline" className="text-xs sm:text-sm px-2.5 py-0.5 shrink-0">
                 {catalogSource === "firestore"
                   ? "Firestore Live"
                   : catalogSource === "cache"
@@ -180,7 +183,7 @@ export function AddWeaponModal({
                     : "Built-in"}
               </Badge>
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-sm sm:text-base text-muted-foreground mt-1">
               {filteredWeapons.length} matching weapons · Select a weapon below, then confirm to save (Lv.1, A0, R1)
             </p>
           </div>
@@ -191,34 +194,34 @@ export function AddWeaponModal({
             onClick={handleDismiss}
             disabled={isSubmitting}
             aria-label="Close"
-            className="shrink-0"
+            className="h-10 w-10 shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </Button>
         </div>
 
         {/* Search & Filters */}
-        <div className="shrink-0 p-3 border-b border-border space-y-2.5 bg-muted/10">
-          <div className="flex flex-col sm:flex-row gap-2">
+        <div className="shrink-0 px-6 py-4 border-b border-border/70 space-y-3 bg-muted/10">
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by weapon name, type, or secondary stat..."
-                className="pl-9 h-9 text-xs"
+                className="pl-11 h-11 text-base"
                 autoFocus
               />
             </div>
-            <div className="flex items-center rounded-lg border border-border/80 p-0.5 bg-muted/30 self-start">
+            <div className="flex items-center rounded-lg border border-border/80 p-1 bg-muted/30 self-start">
               {(["All", "Unowned", "Owned"] as const).map((status) => (
                 <button
                   key={status}
                   type="button"
                   onClick={() => setOwnershipFilter(status)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
                     ownershipFilter === status
-                      ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                      ? "bg-gold-500/20 text-gold-600 dark:text-gold-300 font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -230,28 +233,28 @@ export function AddWeaponModal({
               type="button"
               aria-pressed={only3D}
               onClick={() => setOnly3D((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium rounded-lg border transition-colors ${
                 only3D
                   ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 font-semibold"
                   : "border-border/80 bg-muted/30 text-muted-foreground hover:text-foreground"
               }`}
               title="Show only weapons with a 3D model available"
             >
-              <Box className="w-3.5 h-3.5" />
+              <Box className="w-4 h-4" />
               3D Only
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center rounded-lg border border-border/80 p-1 bg-muted/30">
               {WEAPON_TYPES.map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTypeFilter(t)}
-                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors ${
+                  className={`px-3 py-1 text-sm font-medium rounded-md transition-colors ${
                     typeFilter === t
-                      ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                      ? "bg-gold-500/20 text-gold-600 dark:text-gold-300 font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -259,15 +262,15 @@ export function AddWeaponModal({
                 </button>
               ))}
             </div>
-            <div className="flex items-center rounded-lg border border-border/80 p-0.5 bg-muted/30">
+            <div className="flex items-center rounded-lg border border-border/80 p-1 bg-muted/30">
               {RARITIES.map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRarityFilter(r)}
-                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors ${
+                  className={`px-3 py-1 text-sm font-medium rounded-md transition-colors ${
                     rarityFilter === r
-                      ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold"
+                      ? "bg-gold-500/20 text-gold-600 dark:text-gold-300 font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -280,15 +283,15 @@ export function AddWeaponModal({
 
         {/* Scrollable Grid Container (scrolls independently while background page is locked) */}
         <div
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6"
           style={{ touchAction: "pan-y" }}
         >
           {filteredWeapons.length === 0 ? (
-            <p className="text-center text-xs text-muted-foreground py-10">
+            <p className="text-center text-base text-muted-foreground py-12">
               No matching weapons found.
             </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {pagedWeapons.map((weapon) => {
                 const ownedCount = ownedCountsByWeaponId.get(weapon.id) ?? 0;
                 const isSelected = selectedWeapon?.id === weapon.id;
@@ -303,54 +306,54 @@ export function AddWeaponModal({
                       setSubmitError(null);
                       setSelectedWeapon((prev) => (prev?.id === weapon.id ? null : weapon));
                     }}
-                    className={`text-left flex flex-col justify-between rounded-xl border p-3.5 gap-3 transition-all ${
+                    className={`text-left flex flex-col justify-between rounded-xl border p-4 gap-3.5 transition-all ${
                       isSelected
-                        ? "border-[#F2D38A] ring-2 ring-[#F2D38A]/60 bg-[#D7B66D]/15 shadow-sm"
+                        ? "border-[#F2D38A] ring-2 ring-[#F2D38A]/70 bg-[#D7B66D]/18 shadow-md"
                         : ownedCount > 0
-                          ? "border-gold-500/45 bg-gold-500/[0.05] hover:border-gold-500/70"
-                          : "border-border/70 bg-background/60 hover:border-amber-500/40"
+                          ? "border-gold-500/45 bg-gold-500/[0.06] hover:border-gold-500/75"
+                          : "border-border/70 bg-background/60 hover:border-amber-500/50 hover:bg-background/80"
                     }`}
                   >
                     {/* Top Meta Row: Rarity + Ownership Status */}
                     <div className="flex items-center justify-between gap-2 min-w-0 w-full">
-                      <span className="text-xs font-mono font-semibold text-amber-400 flex items-center gap-1 shrink-0">
+                      <span className="text-sm font-mono font-bold text-amber-400 flex items-center gap-1 shrink-0">
                         {weapon.rarity}
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                        <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
                       </span>
                       {ownedCount > 0 ? (
                         <Badge
                           variant="gold"
-                          className="text-[11px] px-2 py-0.5 whitespace-nowrap shrink-0"
+                          className="text-xs px-2.5 py-0.5 whitespace-nowrap shrink-0"
                         >
                           Owned ({ownedCount})
                         </Badge>
                       ) : (
-                        <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">
+                        <span className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap shrink-0">
                           Unowned
                         </span>
                       )}
                     </div>
 
                     {/* Artwork + Name + Substat */}
-                    <div className="flex items-center gap-3 min-w-0 w-full">
+                    <div className="flex items-center gap-3.5 min-w-0 w-full">
                       <WeaponIcon
                         src={weapon.iconUrl}
                         alt={weapon.name}
-                        className="w-16 h-16 rounded-xl border border-border/50 shrink-0"
-                        iconClassName="w-7 h-7"
+                        className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-border/60 shrink-0"
+                        iconClassName="w-9 h-9"
                       />
                       <div className="min-w-0 flex-1 space-y-1">
                         <p
-                          className="text-sm font-semibold text-foreground line-clamp-2 leading-snug"
+                          className="text-base sm:text-lg font-bold text-foreground line-clamp-2 leading-snug"
                           title={weapon.name}
                         >
                           {weapon.name}
                         </p>
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-sm text-muted-foreground truncate">
                           {weapon.weaponType}
                         </p>
                         {weapon.secondaryStatType && (
-                          <p className="text-[11px] text-muted-foreground/90 truncate">
+                          <p className="text-xs sm:text-sm text-gold-300/90 truncate">
                             {weapon.secondaryStatType}
                           </p>
                         )}
@@ -358,11 +361,11 @@ export function AddWeaponModal({
                     </div>
 
                     {/* Selection State Pill */}
-                    <div className="pt-1.5 border-t border-border/50 w-full flex items-center justify-between text-[11px]">
-                      <span className={isSelected ? "text-[#F2D38A] font-semibold flex items-center gap-1" : "text-muted-foreground"}>
+                    <div className="pt-2 border-t border-border/60 w-full flex items-center justify-between text-sm">
+                      <span className={isSelected ? "text-[#F2D38A] font-semibold flex items-center gap-1.5" : "text-muted-foreground"}>
                         {isSelected ? (
                           <>
-                            <Check className="w-3.5 h-3.5" />
+                            <Check className="w-4 h-4" />
                             Selected
                           </>
                         ) : ownedCount > 0 ? (
@@ -372,7 +375,7 @@ export function AddWeaponModal({
                         )}
                       </span>
                       {weapon.baseAtk ? (
-                        <span className="font-mono text-muted-foreground">ATK {weapon.baseAtk}</span>
+                        <span className="font-mono font-semibold text-muted-foreground">ATK {weapon.baseAtk}</span>
                       ) : null}
                     </div>
                   </button>
@@ -384,23 +387,24 @@ export function AddWeaponModal({
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-2 border-t border-border/60 text-xs text-muted-foreground bg-muted/10">
-            <span>
+          <div className="shrink-0 flex items-center justify-between gap-3 px-6 py-3 border-t border-border/70 text-sm sm:text-base text-muted-foreground bg-muted/10">
+            <span className="font-mono">
               {safePage * ADD_PAGE_SIZE + 1}–
               {Math.min((safePage + 1) * ADD_PAGE_SIZE, filteredWeapons.length)} of{" "}
               {filteredWeapons.length}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 disabled={safePage === 0 || isSubmitting}
                 onClick={() => setPage(safePage - 1)}
+                className="h-10 px-4 text-sm"
               >
                 Prev
               </Button>
-              <span>
+              <span className="font-mono font-medium text-foreground">
                 Page {safePage + 1} / {totalPages}
               </span>
               <Button
@@ -409,6 +413,7 @@ export function AddWeaponModal({
                 variant="outline"
                 disabled={safePage >= totalPages - 1 || isSubmitting}
                 onClick={() => setPage(safePage + 1)}
+                className="h-10 px-4 text-sm"
               >
                 Next
               </Button>
@@ -417,26 +422,26 @@ export function AddWeaponModal({
         )}
 
         {/* Confirmation Footer: explicit Confirm vs Cancel */}
-        <div className="shrink-0 px-4 py-3 border-t border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0 flex-1 text-xs">
+        <div className="shrink-0 px-6 py-4 border-t border-border/70 bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 text-sm sm:text-base">
             {submitError ? (
               <p className="text-red-400 font-medium">{submitError}</p>
             ) : selectedWeapon ? (
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 <WeaponIcon
                   src={selectedWeapon.iconUrl}
                   alt={selectedWeapon.name}
-                  className="w-9 h-9 rounded-lg border border-border/60 shrink-0"
-                  iconClassName="w-4 h-4"
+                  className="w-11 h-11 rounded-lg border border-border/60 shrink-0"
+                  iconClassName="w-5 h-5"
                 />
                 <div className="min-w-0">
-                  <p className="font-semibold text-foreground truncate">
+                  <p className="font-bold text-foreground truncate">
                     {selectedWeapon.name}{" "}
                     <span className="text-muted-foreground font-normal">
                       ({selectedWeapon.rarity}★ {selectedWeapon.weaponType})
                     </span>
                   </p>
-                  <p className="text-[11px] text-muted-foreground truncate">
+                  <p className="text-sm text-muted-foreground truncate">
                     {selectedOwnedCount > 0
                       ? `Already owned (${selectedOwnedCount}) — will add a separate Lv.1 R1 copy`
                       : "Unsaved selection — click Add Weapon to save to your collection"}
@@ -450,14 +455,14 @@ export function AddWeaponModal({
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+          <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={isSubmitting}
               onClick={handleDismiss}
-              className="h-9 px-4 text-xs"
+              className="h-10 px-5 text-sm sm:text-base"
             >
               Cancel
             </Button>
@@ -466,9 +471,9 @@ export function AddWeaponModal({
               size="sm"
               disabled={!selectedWeapon || isSubmitting}
               onClick={handleConfirmAdd}
-              className="h-9 px-4 text-xs gap-1.5 bg-[#D7B66D] text-[#101B35] hover:bg-[#F2D38A] font-semibold"
+              className="h-10 px-5 text-sm sm:text-base gap-1.5 bg-[#D7B66D] text-[#101B35] hover:bg-[#F2D38A] font-semibold"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               {isSubmitting
                 ? "Adding..."
                 : selectedOwnedCount > 0
@@ -478,6 +483,7 @@ export function AddWeaponModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

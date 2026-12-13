@@ -1,8 +1,27 @@
 import * as React from "react";
 
+export type WeaponModelSourceType =
+  | "official_release"
+  | "extracted_game_asset"
+  | "community_model";
+
+export type WeaponModelAvailability =
+  | "available"
+  | "local_file_missing"
+  | "manual_review_required"
+  | "unavailable";
+
 export interface WeaponModelEntry {
+  weaponId?: string;
+  weaponName?: string;
   url: string;
   fileName?: string;
+  format?: "glb" | "gltf" | "fbx";
+  sourceRepo?: string;
+  sourceType?: WeaponModelSourceType;
+  licenseNotes?: string;
+  availability?: WeaponModelAvailability;
+  assetVersion?: string;
   scale?: number;
   rotation?: [number, number, number];
   yOffset?: number;
@@ -10,6 +29,7 @@ export interface WeaponModelEntry {
 
 export interface WeaponModelManifest {
   generatedAt?: string;
+  assetVersion?: string;
   models: Record<string, WeaponModelEntry>;
 }
 
@@ -25,6 +45,12 @@ export function slugifyWeaponKey(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+export function isWeaponModelAvailable(entry: WeaponModelEntry | null | undefined): boolean {
+  if (!entry?.url) return false;
+  if (entry.availability && entry.availability !== "available") return false;
+  return true;
+}
+
 export async function loadWeaponModelManifest(): Promise<WeaponModelManifest> {
   if (cachedManifest) return cachedManifest;
   if (!inflightManifest) {
@@ -34,6 +60,7 @@ export async function loadWeaponModelManifest(): Promise<WeaponModelManifest> {
         const json = (await res.json()) as Partial<WeaponModelManifest>;
         return {
           generatedAt: json.generatedAt,
+          assetVersion: json.assetVersion,
           models: json.models && typeof json.models === "object" ? json.models : {},
         };
       })
@@ -89,7 +116,7 @@ export function useWeaponModelManifest() {
 
   const has3DModel = React.useCallback(
     (weaponId: string, weaponName: string) =>
-      Boolean(resolveWeaponModelEntry(manifest, weaponId, weaponName)),
+      isWeaponModelAvailable(resolveWeaponModelEntry(manifest, weaponId, weaponName)),
     [manifest]
   );
 
@@ -104,5 +131,5 @@ export function useWeaponModelEntry(weaponId: string, weaponName: string) {
     [manifest, weaponId, weaponName]
   );
 
-  return { entry, loading };
+  return { entry, available: isWeaponModelAvailable(entry), loading };
 }

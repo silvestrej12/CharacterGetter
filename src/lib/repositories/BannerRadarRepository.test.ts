@@ -41,13 +41,13 @@ describe("BannerRadarRepository hybrid merge", () => {
       sourcesChecked: [{ name: "paimon.moe", status: "ok" }],
       predictions: [
         {
-          id: "feed-hutao-7-3",
+          id: "feed-hutao-7-4",
           characterId: "hu-tao",
           characterName: "Hu Tao",
           rarity: 5,
           element: "Pyro",
           weaponType: "Polearm",
-          estimatedVersion: "7.3",
+          estimatedVersion: "7.4",
           estimatedPhase: 1,
           bannerType: "CHRONICLED_WISH",
           isRerun: true,
@@ -73,6 +73,32 @@ describe("BannerRadarRepository hybrid merge", () => {
             },
           ],
         },
+        {
+          id: "feed-ganyu-7-3-excess",
+          characterId: "ganyu",
+          characterName: "Ganyu",
+          rarity: 5,
+          element: "Cryo",
+          weaponType: "Bow",
+          estimatedVersion: "7.3",
+          estimatedPhase: 2,
+          bannerType: "CHRONICLED_WISH",
+          isRerun: true,
+          automationSource: "drought-engine",
+          lastUpdated: "2026-11-29T10:00:00Z",
+          probabilityOverride: 72,
+          evidence: [
+            {
+              id: "ev-2",
+              sourceName: "Rerun Drought Model",
+              platform: "Community",
+              url: "https://paimon.moe/wish/tally",
+              publishedAt: "2026-11-29T10:00:00Z",
+              claimType: "Speculation",
+              credibilityScore: 0.72,
+            },
+          ],
+        },
       ],
     };
 
@@ -80,12 +106,14 @@ describe("BannerRadarRepository hybrid merge", () => {
 
     expect(result.mode).toBe("hybrid");
     const ids = result.predictions.map((p) => p.characterId);
-    // Hu Tao appears only once (deduplicated between feed & live drought engine)
+    // Hu Tao on v7.4 appears once (deduplicated between feed & live drought engine)
     expect(ids.filter((id) => id === "hu-tao")).toHaveLength(1);
     // Active v7.2 characters excluded
     expect(ids).not.toContain("zibai");
     expect(ids).not.toContain("linnea");
-    // Curated debuts (e.g. Anastasya) remain merged alongside automated reruns
+    // Officially confirmed v7.3 Phase 1 & Phase 2 characters remain
     expect(ids).toContain("anastasya");
+    // Unconfirmed excess banner on v7.3 is stripped because v7.3 already has official Phase 1 & 2
+    expect(ids).not.toContain("ganyu");
   });
 });

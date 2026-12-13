@@ -13,7 +13,9 @@
     "sync:genshin-db": "tsx scripts/sync-genshin-db.ts",
     "sync:backgrounds": "python scripts/fetch_banners.py",
     "sync:radar": "python scripts/sync_banner_radar.py",
-    "sync:weapon-models": "node scripts/sync-weapon-models-manifest.mjs"
+    "sync:weapon-models": "node scripts/sync-weapon-models-manifest.mjs",
+    "import:resources": "tsx scripts/import-resource-catalog.ts",
+    "import:weapon-models": "tsx scripts/import-weapon-models.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

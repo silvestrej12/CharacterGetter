@@ -10,7 +10,11 @@ import {
   LocalTeamRecord,
   LocalSettingRecord,
 } from "@/lib/db/indexed-db";
-import { RESOURCE_CATALOGUE } from "@/lib/data/resources";
+import {
+  RESOURCE_CATALOGUE,
+  LEGACY_RESOURCE_ID_MAP,
+  getResourceById,
+} from "@/lib/data/resources";
 
 export const DEFAULT_PROFILE_ID = "default-traveler";
 
@@ -96,33 +100,47 @@ export class LocalPlayerRepository {
         }
       }
 
-      // 2. Migrate or seed resources (never overwrite existing)
+      // 2. Migrate or seed resources (never overwrite existing player quantities)
       const existingResourceCount = await this.db.resources.count();
       if (existingResourceCount === 0) {
         const now = new Date().toISOString();
-        const initialResources: LocalResourceRecord[] = RESOURCE_CATALOGUE.map((r) => ({
-          itemId: r.id,
-          name: r.name,
-          category: r.category,
-          quantity: DEFAULT_DEMO_QUANTITIES[r.id]?.quantity ?? 0,
-          targetQuantity: DEFAULT_DEMO_QUANTITIES[r.id]?.target ?? 0,
-          updatedAt: now,
-        }));
-        await this.db.resources.bulkPut(initialResources);
+        // Seed only core defaults when starting a brand-new local database
+        const initialResources: LocalResourceRecord[] = Object.entries(DEFAULT_DEMO_QUANTITIES)
+          .map(([id, vals]) => {
+            const def = getResourceById(id);
+            return {
+              itemId: id,
+              name: def?.name ?? id,
+              category: def?.category ?? "common_material",
+              quantity: vals.quantity,
+              targetQuantity: vals.target,
+              updatedAt: now,
+            };
+          });
+        if (initialResources.length > 0) {
+          await this.db.resources.bulkPut(initialResources);
+        }
       } else {
-        // Preserve existing inventory, only add newly introduced catalog items
-        const existingIds = new Set(await this.db.resources.toCollection().primaryKeys());
+        // Safely migrate legacy snake_case IDs to canonical kebab-case IDs without losing quantities
+        const allExisting = await this.db.resources.toArray();
+        const byId = new Map(allExisting.map((r) => [r.itemId, r]));
         const now = new Date().toISOString();
-        const missing = RESOURCE_CATALOGUE.filter((r) => !existingIds.has(r.id)).map((r) => ({
-          itemId: r.id,
-          name: r.name,
-          category: r.category,
-          quantity: 0,
-          targetQuantity: 0,
-          updatedAt: now,
-        }));
-        if (missing.length > 0) {
-          await this.db.resources.bulkPut(missing);
+        for (const [legacyId, canonicalId] of Object.entries(LEGACY_RESOURCE_ID_MAP)) {
+          const legacyRec = byId.get(legacyId);
+          if (!legacyRec) continue;
+          const existingCanon = byId.get(canonicalId);
+          const def = getResourceById(canonicalId);
+          await this.db.resources.put({
+            itemId: canonicalId,
+            name: def?.name ?? existingCanon?.name ?? legacyRec.name,
+            category: def?.category ?? existingCanon?.category ?? legacyRec.category,
+            quantity: existingCanon ? Math.max(existingCanon.quantity, legacyRec.quantity) : legacyRec.quantity,
+            targetQuantity: existingCanon
+              ? Math.max(existingCanon.targetQuantity, legacyRec.targetQuantity)
+              : legacyRec.targetQuantity,
+            updatedAt: now,
+          });
+          await this.db.resources.delete(legacyId);
         }
       }
 

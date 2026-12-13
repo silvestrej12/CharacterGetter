@@ -69,47 +69,47 @@ export const CharacterCard = React.memo(function CharacterCard({
         )}
       />
 
-      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-start justify-between gap-2">
-            <h4 className="font-bold text-base tracking-tight text-foreground group-hover:text-gold-500 transition-colors leading-snug min-w-0">
-              {name}
-            </h4>
-            <Badge variant={elementBadgeVariant} className="text-[11px] capitalize flex items-center gap-1 pl-1.5 pr-2 py-0.5 shrink-0">
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex items-center justify-between gap-1.5 flex-wrap">
+            <Badge variant={elementBadgeVariant} className="text-[11px] capitalize inline-flex items-center gap-1 pl-1.5 pr-2 py-0.5 shrink-0 whitespace-nowrap">
               <ElementIcon element={element} size="xs" />
               <span>{element}</span>
             </Badge>
+            <span className="font-mono text-[11px] text-muted-foreground truncate">
+              {weaponType}
+            </span>
           </div>
+          <h4 className="font-bold text-sm sm:text-base tracking-tight text-foreground group-hover:text-gold-500 transition-colors leading-snug break-words">
+            {name}
+          </h4>
           {title && (
-            <p className="text-xs text-muted-foreground italic leading-snug w-full" title={title}>
+            <p className="text-xs text-muted-foreground italic leading-snug line-clamp-2" title={title}>
               {title}
             </p>
           )}
         </div>
 
-        {/* Bottom-anchored details: Rarity, Weapon Type, and Progression */}
-        <div className="mt-auto space-y-2.5 pt-1">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <div className="flex items-center gap-1">
-              {Array.from({ length: rarity }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={cn(
-                    "w-3.5 h-3.5 fill-current",
-                    isFiveStar ? "text-amber-500" : "text-purple-400"
-                  )}
-                />
-              ))}
-            </div>
-            <span className="font-mono text-xs">{weaponType}</span>
+        {/* Bottom-anchored details: Rarity and Progression */}
+        <div className="mt-auto space-y-2 pt-1 min-w-0">
+          <div className="flex items-center gap-0.5">
+            {Array.from({ length: rarity }).map((_, i) => (
+              <Star
+                key={i}
+                className={cn(
+                  "w-3.5 h-3.5 fill-current shrink-0",
+                  isFiveStar ? "text-amber-500" : "text-purple-400"
+                )}
+              />
+            ))}
           </div>
 
-          <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs">
-            <span className="font-semibold text-foreground">
+          <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-foreground whitespace-nowrap">
               Lv. <span className="font-mono">{level}</span>
               <span className="text-muted-foreground">/90</span>
             </span>
-            <span className="px-2 py-0.5 rounded bg-muted font-mono font-medium text-[11px]">
+            <span className="px-2 py-0.5 rounded bg-muted font-mono font-medium text-[11px] shrink-0">
               C{constellation}
             </span>
           </div>

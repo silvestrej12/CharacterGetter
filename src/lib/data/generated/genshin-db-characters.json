@@ -1103,6 +1103,7 @@
     "affiliation": "Royal Energy Commission of Snezhnaya",
     "description": "An exceptionally ingenious energy specialist and a master of the fine art of \"schedule-dodging.\"",
     "substat": "CRIT DMG",
+    "portraitUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mitya.png",
     "releaseVersion": "7.2",
     "source": "genshin-db (theBowja/genshin-db)"
   },
@@ -1552,6 +1553,7 @@
     "affiliation": "Fatui Grenadier Guards First Regiment",
     "description": "Commander of the Special Assignments Battalion. A soldier skilled at protecting key personnel and keeping operations on track.",
     "substat": "ATK",
+    "portraitUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Valeriy.png",
     "releaseVersion": "7.2",
     "source": "genshin-db (theBowja/genshin-db)"
   },

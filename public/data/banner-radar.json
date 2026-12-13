@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T00:00:00Z",
+  "generatedAt": "2026-12-09T00:00:00Z",
   "currentVersion": "7.2",
   "activeCharacters": [
     "astral-vultures-crimson-plumage",
@@ -17,6 +17,10 @@
   ],
   "sourcesChecked": [
     {
+      "name": "HoYoverse v7.3 Special Program (The World She Loves)",
+      "status": "ok (4 official banners confirmed)"
+    },
+    {
       "name": "paimon.moe banners.js",
       "status": "ok (109 character banners)"
     },
@@ -27,36 +31,106 @@
   ],
   "predictions": [
     {
-      "id": "feed-drought-varka-7-3",
+      "id": "feed-official-anastasya-7-3",
+      "characterId": "anastasya",
+      "characterName": "Anastasya (The Tsaritsa)",
+      "rarity": 5,
+      "element": "Cryo",
+      "weaponType": "Bow",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 1,
+      "bannerType": "CHARACTER_EVENT",
+      "isRerun": false,
+      "automationSource": "paimon-moe-scheduled",
+      "lastUpdated": "2026-12-09T00:00:00Z",
+      "evidence": [
+        {
+          "id": "ev-official-anastasya-7-3",
+          "sourceName": "HoYoverse v7.3 Special Program — The World She Loves (Dec 16, 2026)",
+          "platform": "Official",
+          "isOfficial": true,
+          "url": "https://genshin.hoyoverse.com/en/news",
+          "publishedAt": "2026-12-04T12:00:00Z",
+          "claimType": "Official Teaser",
+          "credibilityScore": 1.0
+        }
+      ]
+    },
+    {
+      "id": "feed-official-danica-7-3",
+      "characterId": "danica",
+      "characterName": "Danica",
+      "rarity": 5,
+      "element": "Electro",
+      "weaponType": "Claymore",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 1,
+      "bannerType": "CHARACTER_EVENT",
+      "isRerun": false,
+      "automationSource": "paimon-moe-scheduled",
+      "lastUpdated": "2026-12-09T00:00:00Z",
+      "evidence": [
+        {
+          "id": "ev-official-danica-7-3",
+          "sourceName": "HoYoverse v7.3 Special Program — The World She Loves (Dec 16, 2026)",
+          "platform": "Official",
+          "isOfficial": true,
+          "url": "https://genshin.hoyoverse.com/en/news",
+          "publishedAt": "2026-12-04T12:00:00Z",
+          "claimType": "Official Teaser",
+          "credibilityScore": 1.0
+        }
+      ]
+    },
+    {
+      "id": "feed-official-nicole-7-3",
+      "characterId": "nicole",
+      "characterName": "Nicole",
+      "rarity": 5,
+      "element": "Pyro",
+      "weaponType": "Catalyst",
+      "estimatedVersion": "7.3",
+      "estimatedPhase": 2,
+      "bannerType": "CHARACTER_EVENT",
+      "isRerun": true,
+      "automationSource": "paimon-moe-scheduled",
+      "lastUpdated": "2026-12-09T00:00:00Z",
+      "evidence": [
+        {
+          "id": "ev-official-nicole-7-3",
+          "sourceName": "HoYoverse v7.3 Special Program — The World She Loves (Phase 2)",
+          "platform": "Official",
+          "isOfficial": true,
+          "url": "https://genshin.hoyoverse.com/en/news",
+          "publishedAt": "2026-12-04T12:00:00Z",
+          "claimType": "Official Teaser",
+          "credibilityScore": 1.0
+        }
+      ]
+    },
+    {
+      "id": "feed-official-varka-7-3",
       "characterId": "varka",
       "characterName": "Varka",
       "rarity": 5,
       "element": "Anemo",
       "weaponType": "Claymore",
       "estimatedVersion": "7.3",
-      "estimatedPhase": 1,
+      "estimatedPhase": 2,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
-      "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-08T00:00:00Z",
-      "droughtStats": {
-        "lastVersion": "6.4",
-        "lastEndDate": "2026-03-17",
-        "daysSinceLastRun": 265,
-        "patchesSinceLastRun": 6.3,
-        "runCount": 1
-      },
-      "probabilityOverride": 81,
+      "automationSource": "paimon-moe-scheduled",
+      "lastUpdated": "2026-12-09T00:00:00Z",
       "evidence": [
         {
-          "id": "ev-drought-varka",
-          "sourceName": "First Rerun Window (v6.4 \u00b7 6 patches ago)",
-          "platform": "Community",
-          "isOfficial": false,
-          "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-08T00:00:00Z",
-          "claimType": "Event Leak",
-          "credibilityScore": 0.81
+          "id": "ev-official-varka-7-3",
+          "sourceName": "HoYoverse v7.3 Special Program — The World She Loves (Phase 2)",
+          "platform": "Official",
+          "isOfficial": true,
+          "url": "https://genshin.hoyoverse.com/en/news",
+          "publishedAt": "2026-12-04T12:00:00Z",
+          "claimType": "Official Teaser",
+          "credibilityScore": 1.0
         }
       ]
     },

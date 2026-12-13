@@ -76,11 +76,11 @@ export const Sidebar = React.memo(function Sidebar({ className }: { className?: 
               <Compass className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-bold text-[18px] leading-tight tracking-tight text-[#EAEAF0] flex items-center gap-1.5 whitespace-nowrap">
+              <h1 className="font-bold text-[19px] leading-tight tracking-tight text-[#F4F6FB] flex items-center gap-1.5 whitespace-nowrap">
                 Character Getter
-                <Star className="w-3.5 h-3.5 text-[#F2D38A] fill-[#F2D38A] shrink-0" />
+                <Star className="w-4 h-4 text-[#F2D38A] fill-[#F2D38A] shrink-0" />
               </h1>
-              <p className="text-[13.5px] text-[#AEBBD0] font-serif italic truncate">Teyvat Companion</p>
+              <p className="text-[14px] text-[#C5D2E4] font-serif italic truncate">Teyvat Companion</p>
             </div>
           </div>
         </div>
@@ -97,23 +97,23 @@ export const Sidebar = React.memo(function Sidebar({ className }: { className?: 
                   onMouseEnter={() => preloadRoute(item.href)}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "flex items-center justify-between px-3.5 min-h-[44px] py-2.5 rounded-xl text-[15.5px] font-medium transition-all relative z-10 whitespace-nowrap",
+                    "flex items-center justify-between px-3.5 min-h-[46px] py-2.5 rounded-xl text-[16.5px] font-medium transition-all relative z-10 whitespace-nowrap",
                     isActive
-                      ? "bg-gradient-to-r from-[#D7B66D]/25 via-[#D7B66D]/12 to-transparent text-[#F2D38A] font-semibold border border-[#D7B66D]/45 shadow-[inset_0_0_12px_rgba(215,182,109,0.18)]"
-                      : "text-[#AEBBD0] hover:bg-[#1C3154]/80 hover:text-[#EAEAF0]"
+                      ? "bg-gradient-to-r from-[#D7B66D]/28 via-[#D7B66D]/14 to-transparent text-[#F5DC9B] font-semibold border border-[#D7B66D]/55 shadow-[inset_0_0_14px_rgba(215,182,109,0.22)]"
+                      : "text-[#C5D2E4] hover:bg-[#1C3154]/85 hover:text-[#F4F6FB]"
                   )}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
                       className={cn(
-                        "w-5 h-5 shrink-0 transition-colors",
-                        isActive ? "text-[#F2D38A]" : "text-[#AEBBD0] group-hover:text-[#EAEAF0]"
+                        "w-[21px] h-[21px] shrink-0 transition-colors",
+                        isActive ? "text-[#F2D38A]" : "text-[#B8C7DC] group-hover:text-[#F4F6FB]"
                       )}
                     />
                     <span className="truncate">{item.title}</span>
                   </div>
                   {item.badge && (
-                    <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#D7B66D]/20 text-[#F2D38A] border border-[#D7B66D]/35 shrink-0">
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-[#D7B66D]/22 text-[#F2D38A] border border-[#D7B66D]/40 shrink-0">
                       {item.badge}
                     </span>
                   )}

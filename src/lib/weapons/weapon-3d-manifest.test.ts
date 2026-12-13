@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { resolveWeaponModelEntry, slugifyWeaponKey } from "./weapon-3d-manifest";
+import {
+  isWeaponModelAvailable,
+  resolveWeaponModelEntry,
+  slugifyWeaponKey,
+} from "./weapon-3d-manifest";
 
 describe("weapon-3d-manifest", () => {
   it("slugifies weapon names with apostrophes and spaces cleanly", () => {
@@ -29,5 +33,21 @@ describe("weapon-3d-manifest", () => {
       "/models/weapons/wolfs_gravestone.glb"
     );
     expect(resolveWeaponModelEntry(manifest, "unknown-id", "Dull Blade")).toBeNull();
+  });
+
+  it("distinguishes available models from missing local binaries", () => {
+    expect(
+      isWeaponModelAvailable({
+        url: "/models/weapons/staff-of-homa.glb",
+        availability: "available",
+      })
+    ).toBe(true);
+    expect(
+      isWeaponModelAvailable({
+        url: "/models/weapons/staff-of-homa.glb",
+        availability: "local_file_missing",
+      })
+    ).toBe(false);
+    expect(isWeaponModelAvailable(null)).toBe(false);
   });
 });

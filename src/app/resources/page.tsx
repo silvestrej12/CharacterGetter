@@ -7,121 +7,174 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AmountStepper } from "@/components/ui/amount-stepper";
-import {
-  Coins, Package, Gem, Sparkles, BookOpen, Crown,
-  TrendingUp, Minus, Plus, RefreshCw, AlertCircle,
-} from "lucide-react";
-import { RESOURCE_CATALOGUE, ResourceDefinition } from "@/lib/data/resources";
-import { usePlayerResources } from "@/lib/hooks/use-local-player";
+import { Calendar, RefreshCw, Star, Search } from "lucide-react";
+import { RESOURCE_CATALOGUE, ResourceCategory, ResourceDefinition } from "@/lib/data/resources";
+import { resourceCatalogRepo } from "@/lib/repositories/ResourceCatalogRepository";
+import { localPlayerRepo } from "@/lib/repositories/LocalPlayerRepository";
+import { usePlayerProfile, usePlayerResources } from "@/lib/hooks/use-local-player";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { Pagination } from "@/components/ui/pagination";
+import { ResourceIcon } from "@/components/ui/resource-icon";
 
-// Demo resource quantities (M2 uses live DB in future; here we show interactive client state)
 type ResourceEntry = ResourceDefinition & { quantity: number; target: number };
 
+const CATEGORY_ORDER: Array<"all" | ResourceCategory> = [
+  "all",
+  "talent_book",
+  "boss_material",
+  "talent_boss",
+  "crown",
+  "ascension_gem",
+  "local_specialty",
+  "common_material",
+  "weapon_material",
+  "exp",
+  "weapon_exp",
+  "currency",
+];
+
 const CATEGORY_LABELS: Record<string, string> = {
+  all: "All",
   currency: "Currency",
-  exp: "EXP Books",
+  exp: "Character EXP",
+  weapon_exp: "Weapon EXP",
   ascension_gem: "Ascension Gems",
   talent_book: "Talent Books",
-  talent_boss: "Boss Materials & Crowns",
-  boss_material: "Boss Materials",
-  common_material: "Common Materials",
+  boss_material: "Normal Boss",
+  talent_boss: "Weekly Boss",
+  crown: "Crowns",
+  local_specialty: "Local Specialties",
+  common_material: "Common & Elite Drops",
+  weapon_material: "Weapon Materials",
 };
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  Coins, Package, Gem, Sparkles, BookOpen, Crown,
+const RESOURCE_BG_CLASSES: Record<string, string> = {
+  amber: "bg-amber-500/15 text-amber-400",
+  orange: "bg-orange-500/15 text-orange-400",
+  yellow: "bg-yellow-500/15 text-yellow-400",
+  purple: "bg-purple-500/15 text-purple-400",
+  blue: "bg-blue-500/15 text-blue-400",
+  sky: "bg-sky-500/15 text-sky-400",
+  cyan: "bg-cyan-500/15 text-cyan-400",
+  red: "bg-red-500/15 text-red-400",
+  green: "bg-green-500/15 text-green-400",
+  emerald: "bg-emerald-500/15 text-emerald-400",
+  teal: "bg-teal-500/15 text-teal-400",
+  gold: "bg-gold-500/15 text-gold-400",
 };
 
-const DEMO_QUANTITIES: Record<string, { quantity: number; target: number }> = {
-  mora: { quantity: 5842100, target: 10000000 },
-  primogems: { quantity: 14880, target: 0 },
-  "intertwined-fate": { quantity: 12, target: 0 },
-  "heros-wit": { quantity: 428, target: 600 },
-  "adventurers-experience": { quantity: 44, target: 0 },
-  "wanderers-advice": { quantity: 12, target: 0 },
-  "agnidus-agate-chunk": { quantity: 6, target: 12 },
-  "varunada-lazurite-chunk": { quantity: 3, target: 6 },
-  "vajrada-amethyst-chunk": { quantity: 8, target: 6 },
-  "nagadus-emerald-chunk": { quantity: 2, target: 9 },
-  "shivada-jade-chunk": { quantity: 4, target: 9 },
-  "teachings-of-freedom": { quantity: 0, target: 9 },
-  "guide-to-freedom": { quantity: 15, target: 20 },
-  "philosophies-of-freedom": { quantity: 8, target: 16 },
-  "teachings-of-ballad": { quantity: 3, target: 9 },
-  "guide-to-ballad": { quantity: 9, target: 20 },
-  "philosophies-of-ballad": { quantity: 4, target: 16 },
-  "crown-of-insight": { quantity: 6, target: 10 },
-  "shadow-of-the-warrior": { quantity: 2, target: 4 },
+const RARITY_STAR_CLASSES: Record<number, string> = {
+  5: "text-amber-400",
+  4: "text-purple-400",
+  3: "text-sky-400",
+  2: "text-emerald-400",
+  1: "text-muted-foreground",
 };
-
-const PAGE_SIZE = 9;
-// Categories that get paginated ("all" is the All tab)
-const PAGINATED = new Set(["all", "talent_book", "talent_boss", "boss_material"]);
 
 export default function ResourcesPage() {
   const { resources: storedResources, upsertResource } = usePlayerResources();
+  const { profile } = usePlayerProfile();
+
+  const [catalog, setCatalog] = React.useState<ResourceDefinition[]>(RESOURCE_CATALOGUE);
+  const [catalogSource, setCatalogSource] = React.useState<"firestore" | "cache" | "builtin">("builtin");
+  const [loadingCatalog, setLoadingCatalog] = React.useState(true);
+
+  const loadCatalog = React.useCallback(async (forceRefresh = false) => {
+    setLoadingCatalog(true);
+    try {
+      const res = await resourceCatalogRepo.listAll({ forceRefresh });
+      setCatalog(res.resources);
+      setCatalogSource(res.source);
+    } finally {
+      setLoadingCatalog(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadCatalog(false);
+  }, [loadCatalog]);
 
   const resources: ResourceEntry[] = React.useMemo(() => {
     const byId = new Map(storedResources.map((r) => [r.itemId, r]));
-    return RESOURCE_CATALOGUE.map((r) => {
+    return catalog.map((r) => {
       const saved = byId.get(r.id);
+      let quantity = saved?.quantity ?? 0;
+      // Keep Primogems & Fates unified with Dexie player profile balance
+      if (r.id === "primogems" && profile) quantity = profile.primogems;
+      else if (r.id === "intertwined-fate" && profile) quantity = profile.intertwinedFates;
+      else if (r.id === "acquaint-fate" && profile) quantity = profile.acquaintFates;
       return {
         ...r,
-        quantity: saved?.quantity ?? 0,
+        quantity,
         target: saved?.targetQuantity ?? 0,
       };
     });
-  }, [storedResources]);
+  }, [catalog, storedResources, profile]);
 
   const [filter, setFilter] = React.useState("");
   const debouncedFilter = useDebouncedValue(filter, 150);
   const [activeCategory, setActiveCategory] = React.useState<string>("all");
-  const [page, setPage] = React.useState(0);
+  const [rarityFilter, setRarityFilter] = React.useState<number | "all">("all");
+  const [ownedOnly, setOwnedOnly] = React.useState(false);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(24);
 
   React.useEffect(() => {
-    setPage(0);
-  }, [debouncedFilter, activeCategory]);
+    setPage(1);
+  }, [debouncedFilter, activeCategory, rarityFilter, ownedOnly, pageSize]);
 
-  const categories = React.useMemo(
-    () => ["all", ...Array.from(new Set(RESOURCE_CATALOGUE.map((r) => r.category)))],
-    []
+  const categoryCounts = React.useMemo(() => {
+    const counts: Record<string, number> = { all: resources.length };
+    for (const r of resources) {
+      counts[r.category] = (counts[r.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [resources]);
+
+  const filtered = React.useMemo(() => {
+    const q = debouncedFilter.trim().toLowerCase();
+    return resources.filter((r) => {
+      if (activeCategory !== "all" && r.category !== activeCategory) return false;
+      if (rarityFilter !== "all" && r.rarity !== rarityFilter) return false;
+      if (ownedOnly && r.quantity <= 0) return false;
+      if (q) {
+        const hay = [
+          r.name,
+          r.subcategory,
+          r.domainName,
+          r.bossName,
+          ...(r.farmingDays ?? []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [resources, activeCategory, rarityFilter, ownedOnly, debouncedFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const visible = React.useMemo(
+    () => filtered.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filtered, safePage, pageSize]
   );
-
-  const filtered = React.useMemo(
-    () =>
-      resources.filter((r) => {
-        const matchCat = activeCategory === "all" || r.category === activeCategory;
-        const matchSearch = r.name.toLowerCase().includes(debouncedFilter.toLowerCase());
-        return matchCat && matchSearch;
-      }),
-    [resources, activeCategory, debouncedFilter]
-  );
-
-  const paginate = PAGINATED.has(activeCategory);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages - 1);
-  const visible = paginate
-    ? filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE)
-    : filtered;
-
-  function adjust(id: string, delta: number) {
-    const item = resources.find((r) => r.id === id);
-    if (!item) return;
-    const nextQty = Math.max(0, item.quantity + delta);
-    upsertResource({
-      itemId: item.id,
-      name: item.name,
-      category: item.category,
-      quantity: nextQty,
-      targetQuantity: item.target,
-    }).catch(console.error);
-  }
 
   function setQuantity(id: string, val: number) {
     const item = resources.find((r) => r.id === id);
     if (!item || !Number.isFinite(val)) return;
     const nextQty = Math.max(0, Math.floor(val));
+
+    // Synchronize currency balances with local player profile as well
+    if (id === "primogems") {
+      localPlayerRepo.saveProfile({ primogems: nextQty }).catch(console.error);
+    } else if (id === "intertwined-fate") {
+      localPlayerRepo.saveProfile({ intertwinedFates: nextQty }).catch(console.error);
+    } else if (id === "acquaint-fate") {
+      localPlayerRepo.saveProfile({ acquaintFates: nextQty }).catch(console.error);
+    }
+
     upsertResource({
       itemId: item.id,
       name: item.name,
@@ -139,152 +192,272 @@ export default function ResourcesPage() {
   return (
     <AppShell>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border/60">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5 flex-wrap">
             Resource Inventory
-            <span className="text-xs font-mono font-normal px-2 py-0.5 rounded bg-green-500/15 text-green-600 dark:text-green-400 border border-green-500/30">
-              Milestone 2
-            </span>
+            <Badge variant="outline" className="text-xs sm:text-sm font-mono">
+              {catalog.length} Materials
+            </Badge>
+            <Badge variant="secondary" className="text-xs font-mono">
+              {catalogSource === "firestore"
+                ? "Firestore Live"
+                : catalogSource === "cache"
+                  ? "Offline Cache"
+                  : "Local Catalog"}
+            </Badge>
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Track Mora, EXP books, ascension gems, and talent materials.
+          <p className="text-sm text-muted-foreground mt-1">
+            Centralized Genshin Impact material catalog (Talent Books, World &amp; Weekly Boss drops, Crowns, Gems, Specialties, Weapon Materials). Quantities are saved locally in IndexedDB.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded px-2 py-1">
-            <AlertCircle className="w-3.5 h-3.5" />
-            Demo Data — quantities shown are illustrative
-          </div>
-        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => loadCatalog(true)}
+          disabled={loadingCatalog}
+          className="gap-1.5 shrink-0"
+        >
+          <RefreshCw className={`w-4 h-4 ${loadingCatalog ? "animate-spin" : ""}`} />
+          Sync Catalog
+        </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         {[
-          { label: "Mora", value: totalMora.toLocaleString(), icon: Coins, color: "amber" },
-          { label: "Hero's Wit", value: `${totalWits} Books`, icon: BookOpen, color: "orange" },
-          { label: "Crowns", value: `${totalCrowns} Crowns`, icon: Crown, color: "yellow" },
-          { label: "Intertwined Fates", value: `${totalFates} Fates`, icon: Sparkles, color: "purple" },
-        ].map((s) => {
-          const Icon = s.icon;
-          return (
-            <Card key={s.label} className="p-4 border-border/70 flex items-center gap-3">
-              <div className={`p-2.5 rounded-lg bg-${s.color}-500/10 text-${s.color}-500`}>
-                <Icon className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground uppercase font-medium">{s.label}</p>
-                <p className="text-sm font-bold font-mono">{s.value}</p>
-              </div>
-            </Card>
-          );
-        })}
+          { id: "mora", label: "Mora", value: totalMora.toLocaleString(), fallbackIcon: "Coins", colorCls: "bg-amber-500/15 text-amber-400" },
+          { id: "heros-wit", label: "Hero's Wit", value: `${totalWits.toLocaleString()} Books`, fallbackIcon: "BookOpen", colorCls: "bg-orange-500/15 text-orange-400" },
+          { id: "crown-of-insight", label: "Crowns", value: `${totalCrowns.toLocaleString()} Crowns`, fallbackIcon: "Crown", colorCls: "bg-yellow-500/15 text-yellow-400" },
+          { id: "intertwined-fate", label: "Intertwined Fates", value: `${totalFates.toLocaleString()} Fates`, fallbackIcon: "Sparkles", colorCls: "bg-purple-500/15 text-purple-400" },
+        ].map((s) => (
+          <Card key={s.label} className="p-4 border-border/70 flex items-center gap-3.5">
+            <div className={`p-2 rounded-lg shrink-0 ${s.colorCls}`}>
+              <ResourceIcon resourceId={s.id} name={s.label} fallbackIcon={s.fallbackIcon} className="w-8 h-8" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase font-semibold">{s.label}</p>
+              <p className="text-base sm:text-lg font-bold font-mono">{s.value}</p>
+            </div>
+          </Card>
+        ))}
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Input
-          placeholder="Search resources…"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="sm:max-w-xs"
-        />
-        <div className="flex flex-wrap gap-1.5">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`text-xs px-2.5 py-1 rounded border transition-colors ${activeCategory === cat
-                ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 border-gold-500/40"
-                : "bg-muted/40 text-muted-foreground border-border/60 hover:border-border"
+      {/* Search, Rarity & Owned Filter Row */}
+      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div className="relative flex-1 sm:max-w-sm">
+          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Input
+            placeholder="Search by material, boss, domain, or day…"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Rarity Filter */}
+          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-muted/40 border border-border/60">
+            {(["all", 5, 4, 3, 2, 1] as const).map((r) => (
+              <button
+                key={String(r)}
+                type="button"
+                onClick={() => setRarityFilter(r)}
+                className={`text-xs px-2 py-1 rounded transition-colors ${
+                  rarityFilter === r
+                    ? "bg-gold-500/20 text-gold-400 font-semibold border border-gold-500/40"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
-            >
-              {cat === "all" ? "All" : CATEGORY_LABELS[cat] ?? cat}
-            </button>
+              >
+                {r === "all" ? "All ★" : `${r}★`}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOwnedOnly((v) => !v)}
+            className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+              ownedOnly
+                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-semibold"
+                : "bg-muted/40 text-muted-foreground border-border/60 hover:text-foreground"
+            }`}
+          >
+            Owned Only
+          </button>
+        </div>
+      </div>
+
+      {/* Category Filter Tabs */}
+      <div className="flex flex-wrap gap-1.5">
+        {CATEGORY_ORDER.filter((cat) => (categoryCounts[cat] ?? 0) > 0).map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setActiveCategory(cat)}
+            className={`text-xs px-2.5 py-1 rounded border transition-colors ${
+              activeCategory === cat
+                ? "bg-gold-500/20 text-gold-600 dark:text-gold-400 border-gold-500/40 font-semibold"
+                : "bg-muted/40 text-muted-foreground border-border/60 hover:border-border hover:text-foreground"
+            }`}
+          >
+            {CATEGORY_LABELS[cat] ?? cat}
+            <span className="ml-1.5 opacity-70 font-mono text-[11px]">
+              {categoryCounts[cat] ?? 0}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Loading Skeleton */}
+      {loadingCatalog && catalog.length === 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {Array.from({ length: 9 }).map((_, idx) => (
+            <Card key={idx} className="p-4 border-border/70 space-y-3 animate-pulse">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-lg bg-muted/60" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-2/3 bg-muted/60 rounded" />
+                  <div className="h-3 w-1/3 bg-muted/40 rounded" />
+                </div>
+              </div>
+              <div className="h-8 w-full bg-muted/40 rounded" />
+            </Card>
           ))}
         </div>
-      </div>
+      ) : (
+        <>
+          {/* Resource Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {visible.map((r) => {
+              const hasTarget = r.target > 0;
+              const pct = hasTarget ? Math.min(100, Math.round((r.quantity / r.target) * 100)) : null;
+              const isMet = hasTarget && r.quantity >= r.target;
 
-      {/* Resource Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {visible.map((r) => {
-          const Icon = ICON_MAP[r.icon] ?? Package;
-          const hasTarget = r.target > 0;
-          const pct = hasTarget ? Math.min(100, Math.round((r.quantity / r.target) * 100)) : null;
-          const isMet = hasTarget && r.quantity >= r.target;
+              return (
+                <Card key={r.id} className="p-4 border-border/70 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`p-1.5 rounded-lg shrink-0 ${
+                            RESOURCE_BG_CLASSES[r.color] ?? "bg-muted/30 text-muted-foreground"
+                          }`}
+                        >
+                          <ResourceIcon
+                            resourceId={r.id}
+                            name={r.name}
+                            iconUrl={r.iconUrl}
+                            fallbackIcon={r.icon}
+                            className="w-10 h-10"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-base font-semibold text-foreground leading-snug truncate" title={r.name}>
+                            {r.name}
+                          </p>
+                          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                            <span className="text-xs sm:text-sm text-muted-foreground">
+                              {r.subcategory || CATEGORY_LABELS[r.category] || r.category}
+                            </span>
+                            <span
+                              className={`inline-flex items-center text-xs font-mono ${
+                                RARITY_STAR_CLASSES[r.rarity] ?? "text-muted-foreground"
+                              }`}
+                              title={`${r.rarity}-Star`}
+                            >
+                              <Star className="w-3 h-3 fill-current mr-0.5" />
+                              {r.rarity}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      {hasTarget && (
+                        <Badge variant={isMet ? "default" : "secondary"} className="text-xs shrink-0">
+                          {isMet ? "✓ Met" : `${pct}%`}
+                        </Badge>
+                      )}
+                    </div>
 
-          return (
-            <Card key={r.id} className="p-4 border-border/70 space-y-3">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
-                  <div className={`p-2 rounded-lg bg-${r.color}-500/10 text-${r.color}-500`}>
-                    <Icon className="w-4 h-4" />
+                    {/* Domain / Boss / Farming Days */}
+                    {(r.bossName || r.domainName || (r.farmingDays && r.farmingDays.length > 0)) && (
+                      <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 bg-muted/25 rounded px-2 py-1 border border-border/40">
+                        {r.bossName && <span className="truncate">Boss: {r.bossName}</span>}
+                        {r.domainName && <span className="truncate">{r.domainName}</span>}
+                        {r.farmingDays && r.farmingDays.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-gold-400/90 font-medium">
+                            <Calendar className="w-3 h-3" />
+                            {r.farmingDays.map((d) => d.slice(0, 3)).join("/")}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground leading-tight">{r.name}</p>
-                    <p className="text-xs text-muted-foreground">{CATEGORY_LABELS[r.category] ?? r.category}</p>
-                  </div>
-                </div>
-                {hasTarget && (
-                  <Badge variant={isMet ? "default" : "secondary"} className="text-xs">
-                    {isMet ? "✓ Met" : `${pct}%`}
-                  </Badge>
-                )}
-              </div>
 
-              {/* Progress bar */}
-              {hasTarget && (
-                <div className="space-y-1">
-                  <div className="h-1.5 w-full rounded-full bg-muted/60">
-                    <div
-                      className={`h-1.5 rounded-full transition-all ${isMet ? "bg-green-500" : "bg-gold-500"}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground text-right">
-                    Target: {r.target.toLocaleString()}
-                  </p>
-                </div>
-              )}
+                  {/* Progress bar */}
+                  {hasTarget && (
+                    <div className="space-y-1">
+                      <div className="h-1.5 w-full rounded-full bg-muted/60 overflow-hidden">
+                        <div
+                          className={`h-1.5 rounded-full transition-all ${isMet ? "bg-green-500" : "bg-gold-500"}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-muted-foreground text-right">
+                        Target: {r.target.toLocaleString()}
+                      </p>
+                    </div>
+                  )}
 
-              {/* Quantity adjuster */}
-              <AmountStepper
-                id={`resource-qty-${r.id}`}
-                ariaLabel={`${r.name} quantity`}
-                value={r.quantity}
-                min={0}
-                step={r.id === "mora" ? 10000 : r.id === "primogems" ? 160 : 1}
-                fullWidth
-                heightClass="h-8"
-                onChange={(n) => setQuantity(r.id, n)}
-              />
-            </Card>
-          );
-        })}
-      </div>
-      {paginate && totalPages > 1 && (
-        <div className="flex items-center justify-between gap-3 pt-2 text-xs text-muted-foreground">
-          <span>
-            {safePage * PAGE_SIZE + 1}–{Math.min((safePage + 1) * PAGE_SIZE, filtered.length)} of {filtered.length}
-          </span>
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
-              Prev
-            </Button>
-            <span>
-              Page {safePage + 1} / {totalPages}
-            </span>
-            <Button size="sm" variant="outline" disabled={safePage >= totalPages - 1} onClick={() => setPage(safePage + 1)}>
-              Next
-            </Button>
+                  {/* Quantity adjuster */}
+                  <AmountStepper
+                    id={`resource-qty-${r.id}`}
+                    ariaLabel={`${r.name} quantity`}
+                    value={r.quantity}
+                    min={0}
+                    step={r.id === "mora" ? 10000 : r.id === "primogems" ? 160 : 1}
+                    fullWidth
+                    heightClass="h-8"
+                    onChange={(n) => setQuantity(r.id, n)}
+                  />
+                </Card>
+              );
+            })}
           </div>
-        </div>
-      )}
-      {filtered.length === 0 && (
-        <div className="text-center py-16 text-muted-foreground text-sm">
-          No resources match your search.
-        </div>
+
+          <Pagination
+            page={safePage}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            pageSizes={[12, 24, 36, 48]}
+            totalItems={filtered.length}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
+
+          {filtered.length === 0 && (
+            <div className="text-center py-16 space-y-2">
+              <p className="text-muted-foreground text-sm">
+                No resources match your current filters.
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setFilter("");
+                  setActiveCategory("all");
+                  setRarityFilter("all");
+                  setOwnedOnly(false);
+                }}
+              >
+                Reset Filters
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </AppShell>
   );

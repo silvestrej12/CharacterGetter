@@ -4,8 +4,11 @@ import {
   ProbabilityEvaluationResult,
 } from "../radar/probability-engine";
 import { CANONICAL_CHARACTERS } from "./canonical-characters";
+import { GENSHIN_DB_CHARACTERS } from "./genshin-db-catalog";
 
-const CANONICAL_BY_ID = new Map(CANONICAL_CHARACTERS.map((c) => [c.id, c]));
+const CANONICAL_BY_ID = new Map(
+  [...GENSHIN_DB_CHARACTERS, ...CANONICAL_CHARACTERS].map((c) => [c.id, c])
+);
 
 export interface BannerPrediction {
   id: string;
@@ -98,20 +101,29 @@ interface RawPredictionSeed
   fallbackRarity?: number;
 }
 
-// Upcoming banner predictions (Version 7.3 / 7.4 — excludes currently active v7.2 banners)
+// Upcoming banner predictions (Version 7.3 "The World She Loves" officially confirmed + 7.4 leaks)
 const RAW_PREDICTIONS: RawPredictionSeed[] = [
   {
     id: "pred-anastasya-7-3",
     characterId: "anastasya",
-    fallbackName: "Anastasya (Cryo Archon)",
+    fallbackName: "Anastasya (The Tsaritsa)",
     fallbackElement: "Cryo",
-    fallbackWeaponType: "Catalyst",
+    fallbackWeaponType: "Bow",
     estimatedVersion: "7.3",
     estimatedPhase: 1,
     bannerType: "CHARACTER_EVENT",
     isRerun: false,
-    lastUpdated: "2026-11-26T14:00:00Z",
+    lastUpdated: "2026-12-09T00:00:00Z",
     evidence: [
+      {
+        id: "ev-ana-official",
+        source: COMMUNITY_SOURCES.hoyoverse,
+        url: "https://genshin.hoyoverse.com/en/news",
+        publishedAt: "2026-12-04T12:00:00Z",
+        stance: "Supports",
+        claimType: "Official Teaser",
+        credibilityScore: 1.0,
+      },
       {
         id: "ev-ana-1",
         source: COMMUNITY_SOURCES.homdgcat,
@@ -121,29 +133,29 @@ const RAW_PREDICTIONS: RawPredictionSeed[] = [
         claimType: "Beta Datamine",
         credibilityScore: 0.94,
       },
-      {
-        id: "ev-ana-2",
-        source: COMMUNITY_SOURCES.chalice,
-        url: "https://discord.com/channels/chalice-leaks/7-3-lineup",
-        publishedAt: "2026-11-26T12:00:00Z",
-        stance: "Supports",
-        claimType: "Event Leak",
-        credibilityScore: 0.88,
-      },
     ],
   },
   {
     id: "pred-danica-7-3",
     characterId: "danica",
     fallbackName: "Danica",
-    fallbackElement: "Cryo",
-    fallbackWeaponType: "Polearm",
+    fallbackElement: "Electro",
+    fallbackWeaponType: "Claymore",
     estimatedVersion: "7.3",
     estimatedPhase: 1,
     bannerType: "CHARACTER_EVENT",
     isRerun: false,
-    lastUpdated: "2026-11-25T16:00:00Z",
+    lastUpdated: "2026-12-09T00:00:00Z",
     evidence: [
+      {
+        id: "ev-dan-official",
+        source: COMMUNITY_SOURCES.hoyoverse,
+        url: "https://genshin.hoyoverse.com/en/news",
+        publishedAt: "2026-12-04T12:00:00Z",
+        stance: "Supports",
+        claimType: "Official Teaser",
+        credibilityScore: 1.0,
+      },
       {
         id: "ev-dan-1",
         source: COMMUNITY_SOURCES.homdgcat,
@@ -152,56 +164,6 @@ const RAW_PREDICTIONS: RawPredictionSeed[] = [
         stance: "Supports",
         claimType: "Beta Datamine",
         credibilityScore: 0.9,
-      },
-      {
-        id: "ev-dan-2",
-        source: COMMUNITY_SOURCES.foul,
-        url: "https://x.com/foul_leaks/status/73_phase1",
-        publishedAt: "2026-11-25T11:00:00Z",
-        stance: "Supports",
-        claimType: "Insider Whisper",
-        credibilityScore: 0.82,
-      },
-    ],
-  },
-  {
-    id: "pred-varka-7-3",
-    characterId: "varka",
-    fallbackName: "Varka",
-    fallbackElement: "Anemo",
-    fallbackWeaponType: "Claymore",
-    estimatedVersion: "7.3",
-    estimatedPhase: 2,
-    bannerType: "CHARACTER_EVENT",
-    isRerun: true,
-    lastUpdated: "2026-11-22T15:00:00Z",
-    evidence: [
-      {
-        id: "ev-var-1",
-        source: COMMUNITY_SOURCES.chalice,
-        url: "https://discord.com/channels/chalice/7-3-reruns",
-        publishedAt: "2026-11-20T12:00:00Z",
-        stance: "Supports",
-        claimType: "Insider Whisper",
-        credibilityScore: 0.8,
-      },
-      {
-        id: "ev-var-2",
-        source: COMMUNITY_SOURCES.white,
-        url: "https://reddit.com/r/Genshin_Impact_Leaks/comments/varka_73",
-        publishedAt: "2026-11-21T04:00:00Z",
-        stance: "Supports",
-        claimType: "Speculation",
-        credibilityScore: 0.65,
-      },
-      {
-        id: "ev-var-contra",
-        source: COMMUNITY_SOURCES.foul,
-        url: "https://x.com/foul_leaks/status/varka_74_shift",
-        publishedAt: "2026-11-22T15:00:00Z",
-        stance: "Contradicts",
-        claimType: "Insider Whisper",
-        credibilityScore: 0.72,
       },
     ],
   },
@@ -215,16 +177,39 @@ const RAW_PREDICTIONS: RawPredictionSeed[] = [
     estimatedPhase: 2,
     bannerType: "CHARACTER_EVENT",
     isRerun: true,
-    lastUpdated: "2026-11-24T09:00:00Z",
+    lastUpdated: "2026-12-09T00:00:00Z",
     evidence: [
       {
-        id: "ev-nic-1",
-        source: COMMUNITY_SOURCES.foul,
-        url: "https://x.com/foul_leaks/status/nicole_73_rerun",
-        publishedAt: "2026-11-23T20:00:00Z",
+        id: "ev-nic-official",
+        source: COMMUNITY_SOURCES.hoyoverse,
+        url: "https://genshin.hoyoverse.com/en/news",
+        publishedAt: "2026-12-04T12:00:00Z",
         stance: "Supports",
-        claimType: "Story Leak",
-        credibilityScore: 0.84,
+        claimType: "Official Teaser",
+        credibilityScore: 1.0,
+      },
+    ],
+  },
+  {
+    id: "pred-varka-7-3",
+    characterId: "varka",
+    fallbackName: "Varka",
+    fallbackElement: "Anemo",
+    fallbackWeaponType: "Claymore",
+    estimatedVersion: "7.3",
+    estimatedPhase: 2,
+    bannerType: "CHARACTER_EVENT",
+    isRerun: true,
+    lastUpdated: "2026-12-09T00:00:00Z",
+    evidence: [
+      {
+        id: "ev-var-official",
+        source: COMMUNITY_SOURCES.hoyoverse,
+        url: "https://genshin.hoyoverse.com/en/news",
+        publishedAt: "2026-12-04T12:00:00Z",
+        stance: "Supports",
+        claimType: "Official Teaser",
+        credibilityScore: 1.0,
       },
     ],
   },
@@ -232,8 +217,8 @@ const RAW_PREDICTIONS: RawPredictionSeed[] = [
     id: "pred-sandrone-7-4",
     characterId: "sandrone",
     fallbackName: "Sandrone",
-    fallbackElement: "Geo",
-    fallbackWeaponType: "Catalyst",
+    fallbackElement: "Cryo",
+    fallbackWeaponType: "Claymore",
     estimatedVersion: "7.4",
     estimatedPhase: 1,
     bannerType: "CHARACTER_EVENT",

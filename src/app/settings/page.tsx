@@ -9,7 +9,9 @@ import { CommunityDatasetImportSchema } from "@/lib/data/schemas";
 import { Settings, FileJson, CheckCircle2, AlertTriangle, RefreshCw, User, Save, Image as ImageIcon, Shuffle, Download, Upload } from "lucide-react";
 import { usePlayerProfile } from "@/lib/hooks/use-local-player";
 import { localPlayerRepo } from "@/lib/repositories/LocalPlayerRepository";
+import { localDb } from "@/lib/db/indexed-db";
 import { Input } from "@/components/ui/input";
+import { PrimogemIcon, IntertwinedFateIcon } from "@/components/ui/primogem-icon";
 import { AmountStepper } from "@/components/ui/amount-stepper";
 import { useRegionalBackground, REGIONAL_BACKGROUNDS, RegionalBackgroundId } from "@/components/theme/background-context";
 import { useChatEmojis, ChatEmojiImg, DecorationSlot } from "@/components/theme/chat-emoji-context";
@@ -27,6 +29,31 @@ export default function SettingsPage() {
     signature: "Exploring Teyvat",
   });
   const [saved, setSaved] = React.useState(false);
+  const [displayScale, setDisplayScale] = React.useState<string>(() => {
+    if (typeof window === "undefined") return "1.25";
+    const stored = window.localStorage.getItem("cg_display_scale");
+    return stored && ["1", "1.1", "1.25", "1.35", "1.5"].includes(stored) ? stored : "1.25";
+  });
+
+  React.useEffect(() => {
+    localDb.settings
+      .get("display_scale")
+      .then((rec) => {
+        if (typeof rec?.value === "string" && ["1", "1.1", "1.25", "1.35", "1.5"].includes(rec.value)) {
+          setDisplayScale(rec.value);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  function handleDisplayScaleChange(val: string) {
+    setDisplayScale(val);
+    window.localStorage.setItem("cg_display_scale", val);
+    document.documentElement.style.setProperty("--app-display-scale", val);
+    localDb.settings
+      .put({ key: "display_scale", value: val, updatedAt: new Date().toISOString() })
+      .catch(() => {});
+  }
 
   React.useEffect(() => {
     if (persistedProfile) {
@@ -196,7 +223,10 @@ export default function SettingsPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <label htmlFor="settings-primos" className="text-xs font-medium text-muted-foreground uppercase block">Primogems</label>
+                  <label htmlFor="settings-primos" className="text-xs font-medium text-muted-foreground uppercase inline-flex items-center gap-1.5">
+                    <PrimogemIcon className="w-3.5 h-3.5 shrink-0" />
+                    Primogems
+                  </label>
                   <AmountStepper
                     id="settings-primos"
                     ariaLabel="Primogems"
@@ -209,7 +239,10 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="settings-fates" className="text-xs font-medium text-muted-foreground uppercase block">Intertwined Fates</label>
+                  <label htmlFor="settings-fates" className="text-xs font-medium text-muted-foreground uppercase inline-flex items-center gap-1.5">
+                    <IntertwinedFateIcon className="w-3.5 h-3.5 shrink-0" />
+                    Intertwined Fates
+                  </label>
                   <AmountStepper
                     id="settings-fates"
                     ariaLabel="Intertwined Fates"
@@ -419,32 +452,32 @@ export default function SettingsPage() {
           {/* Display Scale Setting */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Display Scale</CardTitle>
-              <CardDescription>
-                Adjust the base interface zoom (modals maintain independent sizing).
+              <CardTitle className="text-xl">Display Scale</CardTitle>
+              <CardDescription className="text-sm">
+                Adjust the base interface scale (modals maintain independent sizing). Saved locally in IndexedDB.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
+            <CardContent className="flex flex-wrap gap-2.5">
               {[
-                { label: "90%", value: "0.9" },
                 { label: "100%", value: "1" },
                 { label: "110%", value: "1.1" },
                 { label: "125% (Default)", value: "1.25" },
+                { label: "135%", value: "1.35" },
                 { label: "150%", value: "1.5" },
-              ].map((opt) => (
-                <Button
-                  key={opt.value}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    localStorage.setItem("cg_display_scale", opt.value);
-                    document.documentElement.style.setProperty("--app-display-scale", opt.value);
-                  }}
-                >
-                  {opt.label}
-                </Button>
-              ))}
+              ].map((opt) => {
+                const isActive = displayScale === opt.value;
+                return (
+                  <Button
+                    key={opt.value}
+                    type="button"
+                    variant={isActive ? "fantasy" : "outline"}
+                    size="sm"
+                    onClick={() => handleDisplayScaleChange(opt.value)}
+                  >
+                    {opt.label}
+                  </Button>
+                );
+              })}
             </CardContent>
           </Card>
 

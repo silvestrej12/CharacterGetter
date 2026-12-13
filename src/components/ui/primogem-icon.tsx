@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 const PRIMOGEM_ICON_URL = "https://enka.network/ui/UI_ItemIcon_201.png";
 const INTERTWINED_FATE_ICON_URL = "https://enka.network/ui/UI_ItemIcon_223.png";
+const ACQUAINT_FATE_ICON_URL = "https://enka.network/ui/UI_ItemIcon_224.png";
 
 export function PrimogemIcon({ className = "w-5 h-5" }: { className?: string }) {
   const [failed, setFailed] = React.useState(false);
@@ -86,6 +87,46 @@ export function IntertwinedFateIcon({ className = "w-5 h-5" }: { className?: str
       <path
         d="M12 4.5L14 10L19.5 12L14 14L12 19.5L10 14L4.5 12L10 10L12 4.5Z"
         fill="url(#fate-grad)"
+      />
+    </svg>
+  );
+}
+
+export function AcquaintFateIcon({ className = "w-5 h-5" }: { className?: string }) {
+  const [failed, setFailed] = React.useState(false);
+
+  if (!failed) {
+    return (
+      <img
+        src={ACQUAINT_FATE_ICON_URL}
+        alt="Acquaint Fate"
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={cn("object-contain select-none", className)}
+      />
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-label="Acquaint Fate"
+      className={cn("select-none", className)}
+    >
+      <defs>
+        <linearGradient id="acquaint-fate-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="50%" stopColor="#BAE6FD" />
+          <stop offset="100%" stopColor="#818CF8" />
+        </linearGradient>
+      </defs>
+      <circle cx="12" cy="12" r="8.5" stroke="url(#acquaint-fate-grad)" strokeWidth="1.6" fill="url(#acquaint-fate-grad)" fillOpacity="0.18" />
+      <path
+        d="M12 4.5L14 10L19.5 12L14 14L12 19.5L10 14L4.5 12L10 10L12 4.5Z"
+        fill="url(#acquaint-fate-grad)"
       />
     </svg>
   );

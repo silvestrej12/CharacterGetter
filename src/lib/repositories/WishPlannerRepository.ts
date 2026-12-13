@@ -210,6 +210,10 @@ export class WishPlannerRepository {
 
   /**
    * Adds a player-logged wish entry to the canonical local wishHistory table.
+   * For limited CHARACTER_EVENT 5★ pulls, also updates the single shared
+   * Character Event pity & guarantee state, increments owned constellation (if
+   * characterId provided), and marks matching characterTargets as OBTAINED when
+   * their constellation goal is reached — preventing duplicates.
    */
   async addWishRecord(record: Omit<LocalWishHistoryRecord, "id">): Promise<number> {
     await localPlayerRepo.initialize();
@@ -220,18 +224,79 @@ export class WishPlannerRepository {
     const maxPity = record.bannerType === "WEAPON_EVENT" ? 80 : 90;
     const pityAtPull = Math.max(1, Math.min(maxPity, Math.floor(Number(record.pityAtPull) || 1)));
     const rarity: 3 | 4 | 5 = record.rarity === 5 ? 5 : record.rarity === 4 ? 4 : 3;
+    const timestamp = record.timestamp || new Date().toISOString().slice(0, 10);
+    const now = new Date().toISOString();
 
-    return localDb.wishHistory.add({
-      bannerType: record.bannerType,
-      itemName,
-      itemType: record.itemType,
-      characterId: record.characterId,
-      rarity,
-      pityAtPull,
-      isFeatured: record.isFeatured,
-      resultType: record.resultType,
-      timestamp: record.timestamp || new Date().toISOString().slice(0, 10),
-    });
+    return localDb.transaction(
+      "rw",
+      [localDb.wishHistory, localDb.bannerTracking, localDb.characters, localDb.characterTargets],
+      async () => {
+        const addedId = await localDb.wishHistory.add({
+          bannerType: record.bannerType,
+          bannerId: record.bannerId,
+          itemName,
+          itemType: record.itemType,
+          characterId: record.characterId,
+          rarity,
+          pityAtPull,
+          isFeatured: record.isFeatured,
+          resultType: record.resultType,
+          timestamp,
+        });
+
+        // Update shared Character Event pity, guarantee, constellation & target status
+        if (record.bannerType === "CHARACTER_EVENT" && rarity === 5) {
+          const existingBanner = await localDb.bannerTracking.get("CHARACTER_EVENT");
+          const lost5050 =
+            record.resultType === "lost" ||
+            (record.resultType === undefined && record.isFeatured === false);
+          const nextGuaranteed = lost5050;
+
+          await localDb.bannerTracking.put({
+            bannerType: "CHARACTER_EVENT",
+            currentPity: 0,
+            isGuaranteed: nextGuaranteed,
+            targetCharacterId: existingBanner?.targetCharacterId,
+            lastFiveStar: itemName,
+            lastFiveStarFeatured: !lost5050,
+            rulesetVersion: existingBanner?.rulesetVersion ?? "5.0-capturing-radiance",
+            updatedAt: now,
+          });
+
+          if (record.characterId) {
+            const cid = record.characterId;
+            const ownedRec = await localDb.characters.get(cid);
+            const nextConstellation = ownedRec?.owned
+              ? Math.min(6, ownedRec.constellation + 1)
+              : 0;
+
+            await localDb.characters.put({
+              characterId: cid,
+              owned: true,
+              constellation: nextConstellation,
+              obtainedAt: ownedRec?.obtainedAt ?? now,
+              updatedAt: now,
+            });
+
+            // Update matching character target progress if present
+            const matchingTargets = await localDb.characterTargets
+              .where("characterId")
+              .equals(cid)
+              .toArray();
+            for (const target of matchingTargets) {
+              const reached = nextConstellation >= target.targetConstellation;
+              await localDb.characterTargets.update(target.id, {
+                currentConstellationSnapshot: nextConstellation,
+                status: reached ? "OBTAINED" : target.status,
+                updatedAt: now,
+              });
+            }
+          }
+        }
+
+        return addedId;
+      }
+    );
   }
 
   /**

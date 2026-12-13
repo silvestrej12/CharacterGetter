@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { SharedWeaponSummary } from "@/lib/repositories/WeaponCatalogRepository";
 import { LocalWeaponRecord } from "@/lib/db/indexed-db";
@@ -16,7 +17,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AmountStepper } from "@/components/ui/amount-stepper";
 import { ElementIcon } from "@/components/ui/element-icon";
+import { ResourceIcon } from "@/components/ui/resource-icon";
 import { slugifyWeaponKey, useWeaponModelEntry } from "@/lib/weapons/weapon-3d-manifest";
+import { usePlayerResources } from "@/lib/hooks/use-local-player";
+import { calculateWeaponMaterialRequirements } from "@/lib/data/resources";
 import {
   AlertTriangle,
   Box,
@@ -77,19 +81,20 @@ export function WeaponDetailsModal({
   const [visualMode, setVisualMode] = React.useState<"2d" | "3d">("2d");
   const [expanded3D, setExpanded3D] = React.useState(false);
 
-  const { entry: weapon3DEntry } = useWeaponModelEntry(catalogWeapon.id, catalogWeapon.name);
-  const has3DModel = Boolean(weapon3DEntry);
+  const { entry: weapon3DEntry, available: has3DModel } = useWeaponModelEntry(
+    catalogWeapon.id,
+    catalogWeapon.name
+  );
+  const { resources: localResources } = usePlayerResources();
+  const ownedByResourceId = React.useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of localResources) map.set(r.itemId, r.quantity);
+    return map;
+  }, [localResources]);
   const weaponSlug = React.useMemo(
     () => slugifyWeaponKey(catalogWeapon.name || catalogWeapon.id),
     [catalogWeapon.name, catalogWeapon.id]
   );
-
-  React.useEffect(() => {
-    if (!has3DModel) {
-      setVisualMode("2d");
-      setExpanded3D(false);
-    }
-  }, [has3DModel]);
 
   const [draft, setDraft] = React.useState({
     level: ownedInstance?.level ?? 1,
@@ -299,9 +304,11 @@ export function WeaponDetailsModal({
     ? Object.entries(catalogWeapon.refinementValues).sort((a, b) => Number(a[0]) - Number(b[0]))
     : [];
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-x-0 bottom-0 top-14 lg:left-64 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200"
+      className="cg-modal-backdrop z-[100] flex items-center justify-center p-3 sm:p-5 md:p-6 overscroll-contain animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -310,16 +317,16 @@ export function WeaponDetailsModal({
         role="dialog"
         aria-modal="true"
         aria-label={`${catalogWeapon.name} details`}
-        className="genshin-modal w-full max-w-7xl max-h-full sm:h-[min(74vh,100%)] flex flex-col rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden"
+        className="genshin-modal w-full max-w-7xl max-h-full sm:h-[min(84vh,100%)] flex flex-col rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden"
       >
         {/* Modal Header */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-border/60 bg-muted/20">
           <div className="flex items-center gap-3 min-w-0">
             <div className="min-w-0">
-              <h3 className="text-xl font-bold text-foreground leading-tight truncate">
+              <h3 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight truncate">
                 {catalogWeapon.name}
               </h3>
-              <p className="text-xs text-muted-foreground truncate">
+              <p className="text-sm sm:text-base text-muted-foreground truncate">
                 {catalogWeapon.rarity}-Star {catalogWeapon.weaponType}
                 {catalogWeapon.secondaryStatType ? ` · ${catalogWeapon.secondaryStatType}` : ""}
               </p>
@@ -425,7 +432,7 @@ export function WeaponDetailsModal({
         )}
 
         {/* Modal Body */}
-        {has3DModel && visualMode === "3d" && expanded3D ? (
+        {visualMode === "3d" && expanded3D ? (
           <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 bg-muted/10">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center rounded-lg border border-border/70 bg-background/60 p-0.5">
@@ -446,18 +453,16 @@ export function WeaponDetailsModal({
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#D7B66D] text-[#101B35] transition-colors"
                 >
                   <Box className="w-3.5 h-3.5" />
-                  3D Model
+                  3D View
                 </button>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                GIAssetLib pipeline: drop any <code className="text-foreground/90">.glb</code> /{" "}
-                <code className="text-foreground/90">.gltf</code> or register{" "}
-                <code className="text-foreground/90">public/models/weapons/{weaponSlug}.glb</code>
+                Registry path: <code className="text-foreground/90">public/models/weapons/{weaponSlug}.glb</code>
               </p>
             </div>
             <React.Suspense
               fallback={
-                <div className="h-[460px] sm:h-[520px] rounded-xl border border-[#D7B66D]/35 bg-[#0b1426]/90 flex items-center justify-center text-xs text-muted-foreground">
+                <div className="h-[460px] sm:h-[520px] rounded-xl border border-[#D7B66D]/35 bg-[#0b1426]/90 flex items-center justify-center text-xs text-muted-foreground animate-pulse">
                   Loading Three.js 3D Viewer…
                 </div>
               }
@@ -468,8 +473,13 @@ export function WeaponDetailsModal({
                 weaponType={String(catalogWeapon.weaponType)}
                 rarity={catalogWeapon.rarity}
                 manifestEntry={weapon3DEntry}
+                fallbackArtworkUrl={catalogWeapon.iconUrl}
                 expanded
                 onToggleExpand={() => setExpanded3D(false)}
+                onSwitchTo2D={() => {
+                  setVisualMode("2d");
+                  setExpanded3D(false);
+                }}
               />
             </React.Suspense>
           </div>
@@ -477,49 +487,49 @@ export function WeaponDetailsModal({
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] overflow-y-auto lg:overflow-hidden">
           {/* Left Sidebar: Artwork / 3D Viewer + Progression + Equipment */}
           <aside className="lg:overflow-y-auto p-5 space-y-4 border-b lg:border-b-0 lg:border-r border-border/60 bg-muted/10">
-            {/* 2D Artwork / 3D Three.js Mode Switcher (only shown when a 3D model exists) */}
+            {/* 2D Artwork / 3D View Switcher */}
             <div className="space-y-2">
-              {has3DModel && (
-                <div className="flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center rounded-lg border border-border/70 bg-background/60 p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setVisualMode("2d")}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
-                        visualMode === "2d"
-                          ? "bg-[#D7B66D] text-[#101B35] font-semibold"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <ImageIcon className="w-3 h-3" />
-                      2D Art
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setVisualMode("3d")}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
-                        visualMode === "3d"
-                          ? "bg-[#D7B66D] text-[#101B35] font-semibold"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <Box className="w-3 h-3" />
-                      3D Model
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex items-center rounded-lg border border-border/70 bg-background/60 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setVisualMode("2d")}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                      visualMode === "2d"
+                        ? "bg-[#D7B66D] text-[#101B35] font-semibold"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <ImageIcon className="w-3 h-3" />
+                    2D Art
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisualMode("3d")}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                      visualMode === "3d"
+                        ? "bg-[#D7B66D] text-[#101B35] font-semibold"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Box className="w-3 h-3" />
+                    3D View
+                    {has3DModel && (
                       <span
                         className="w-1.5 h-1.5 rounded-full bg-emerald-400"
-                        title="Registered 3D model available"
+                        title="Verified 3D model available"
                       />
-                    </button>
-                  </div>
-                  {visualMode === "3d" && (
-                    <span className="text-[10px] font-mono text-gold-400/90">
-                      R3F · Three.js
-                    </span>
-                  )}
+                    )}
+                  </button>
                 </div>
-              )}
+                {visualMode === "3d" && (
+                  <span className="text-[10px] font-mono text-gold-400/90">
+                    R3F · Three.js
+                  </span>
+                )}
+              </div>
 
-              {!has3DModel || visualMode === "2d" ? (
+              {visualMode === "2d" ? (
                 <div className="relative rounded-xl border border-[#D7B66D]/35 bg-gradient-to-b from-[#1C3154]/60 via-[#101B35]/80 to-[#0b1426]/90 p-4 flex flex-col items-center justify-center min-h-[200px] overflow-hidden">
                   <WeaponIcon
                     src={catalogWeapon.iconUrl}
@@ -557,17 +567,15 @@ export function WeaponDetailsModal({
                       weaponType={String(catalogWeapon.weaponType)}
                       rarity={catalogWeapon.rarity}
                       manifestEntry={weapon3DEntry}
+                      fallbackArtworkUrl={catalogWeapon.iconUrl}
                       expanded={false}
                       onToggleExpand={() => setExpanded3D(true)}
+                      onSwitchTo2D={() => {
+                        setVisualMode("2d");
+                        setExpanded3D(false);
+                      }}
                     />
                   </React.Suspense>
-                  {!weapon3DEntry && (
-                    <p className="text-[10px] text-muted-foreground leading-snug px-0.5">
-                      Drop a GIAssetLib-extracted <code className="text-foreground/85">.glb</code> above or save to{" "}
-                      <code className="text-foreground/85">public/models/weapons/{weaponSlug}.glb</code> &amp; run{" "}
-                      <code className="text-foreground/85">npm run sync:weapon-models</code>.
-                    </p>
-                  )}
                 </div>
               )}
             </div>
@@ -878,38 +886,38 @@ export function WeaponDetailsModal({
           </aside>
 
           {/* Right Main Content: Weapon Info, Progression Stats, Passive & Refinement, Notes */}
-          <section className="lg:overflow-y-auto p-5 space-y-5 min-w-0">
+          <section className="lg:overflow-y-auto p-5 sm:p-6 space-y-5 min-w-0">
             {/* Weapon Stats & Progression */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-lg bg-card border border-border/70">
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+              <div className="p-4 rounded-lg bg-card border border-border/70">
+                <p className="text-xs sm:text-sm uppercase tracking-wider text-muted-foreground">
                   Base ATK {ownedInstance ? `(Lv.${displayedLevel})` : "(Max)"}
                 </p>
-                <p className="text-xl font-bold font-mono text-foreground mt-1">
+                <p className="text-2xl sm:text-3xl font-bold font-mono text-foreground mt-1">
                   {currentStats.baseAtk ?? "—"}
                 </p>
               </div>
-              <div className="p-3.5 rounded-lg bg-card border border-border/70">
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground truncate">
+              <div className="p-4 rounded-lg bg-card border border-border/70">
+                <p className="text-xs sm:text-sm uppercase tracking-wider text-muted-foreground truncate">
                   {catalogWeapon.secondaryStatType || "Secondary Stat"}
                 </p>
-                <p className="text-xl font-bold font-mono text-gold-600 dark:text-gold-400 mt-1">
+                <p className="text-2xl sm:text-3xl font-bold font-mono text-gold-600 dark:text-gold-400 mt-1">
                   {currentStats.secondaryStatValue ?? "—"}
                 </p>
               </div>
-              <div className="p-3.5 rounded-lg bg-card border border-border/70">
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              <div className="p-4 rounded-lg bg-card border border-border/70">
+                <p className="text-xs sm:text-sm uppercase tracking-wider text-muted-foreground">
                   Weapon Type
                 </p>
-                <p className="text-lg font-semibold text-foreground mt-1">
+                <p className="text-xl sm:text-2xl font-semibold text-foreground mt-1">
                   {catalogWeapon.weaponType}
                 </p>
               </div>
-              <div className="p-3.5 rounded-lg bg-card border border-border/70">
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              <div className="p-4 rounded-lg bg-card border border-border/70">
+                <p className="text-xs sm:text-sm uppercase tracking-wider text-muted-foreground">
                   {ownedInstance ? "Instance Status" : "Rarity"}
                 </p>
-                <p className="text-lg font-semibold text-foreground mt-1">
+                <p className="text-lg sm:text-xl font-semibold text-foreground mt-1">
                   {ownedInstance
                     ? `Lv.${displayedLevel} · A${displayedAsc} · R${displayedRefinement}`
                     : `${catalogWeapon.rarity}-Star`}
@@ -919,14 +927,14 @@ export function WeaponDetailsModal({
 
             {/* Description & Acquisition */}
             {(catalogWeapon.description || catalogWeapon.source || catalogWeapon.gameVersion) && (
-              <div className="p-4 rounded-lg bg-card border border-border/70 space-y-2 text-xs">
-                <h4 className="font-bold text-sm text-foreground">Weapon Information</h4>
+              <div className="p-5 rounded-lg bg-card border border-border/70 space-y-2.5 text-base">
+                <h4 className="font-bold text-lg text-foreground">Weapon Information</h4>
                 {catalogWeapon.description && (
-                  <p className="text-muted-foreground leading-relaxed text-[13px]">
+                  <p className="text-muted-foreground leading-relaxed text-base sm:text-[17px]">
                     {catalogWeapon.description}
                   </p>
                 )}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground pt-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground pt-1 text-sm sm:text-base">
                   {catalogWeapon.source && (
                     <span>
                       <span className="font-semibold text-foreground">Source:</span>{" "}
@@ -940,7 +948,7 @@ export function WeaponDetailsModal({
                     </span>
                   )}
                   {ownedInstance && (
-                    <span className="font-mono text-[11px] text-muted-foreground/80">
+                    <span className="font-mono text-xs sm:text-sm text-muted-foreground/80">
                       ID: {ownedInstance.id}
                     </span>
                   )}
@@ -949,42 +957,42 @@ export function WeaponDetailsModal({
             )}
 
             {/* Passive Ability & Refinement Effects */}
-            <div className="p-4 rounded-lg bg-gradient-to-r from-gold-500/10 to-transparent border border-gold-500/30 space-y-3 text-xs">
+            <div className="p-5 rounded-lg bg-gradient-to-r from-gold-500/10 to-transparent border border-gold-500/30 space-y-3.5 text-base">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-gold-500" />
+                <h4 className="font-bold text-lg text-foreground flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-gold-500" />
                   {catalogWeapon.passiveName || "Weapon Passive Ability"}
                 </h4>
                 {ownedInstance && (
-                  <Badge variant="gold" className="text-[10px]">
+                  <Badge variant="gold" className="text-sm">
                     Active: R{displayedRefinement}
                   </Badge>
                 )}
               </div>
 
               {catalogWeapon.passiveDescription ? (
-                <p className="text-[13px] text-muted-foreground leading-relaxed">
+                <p className="text-base sm:text-[17px] text-muted-foreground leading-relaxed">
                   {catalogWeapon.passiveDescription}
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground italic">
+                <p className="text-base text-muted-foreground italic">
                   Passive ability details are not available for this catalog entry.
                 </p>
               )}
 
               {refinementEntries.length > 0 && (
-                <div className="space-y-1.5 pt-2 border-t border-border/50">
-                  <p className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
+                <div className="space-y-2.5 pt-2.5 border-t border-border/50">
+                  <p className="text-sm uppercase tracking-wider font-semibold text-muted-foreground">
                     Refinement Scaling
                   </p>
-                  <div className="grid grid-cols-1 gap-1.5">
+                  <div className="grid grid-cols-1 gap-2">
                     {refinementEntries.map(([rankStr, desc]) => {
                       const rank = Number(rankStr);
                       const isActive = ownedInstance && rank === displayedRefinement;
                       return (
                         <div
                           key={rankStr}
-                          className={`p-2 rounded border text-xs flex items-start gap-2.5 ${
+                          className={`p-3.5 rounded-lg border text-base flex items-start gap-3 leading-relaxed ${
                             isActive
                               ? "bg-gold-500/15 border-gold-500/50 text-foreground"
                               : "bg-card/60 border-border/50 text-muted-foreground"
@@ -1005,6 +1013,65 @@ export function WeaponDetailsModal({
                 </div>
               )}
             </div>
+
+            {/* Weapon Ascension Materials (connected to shared Dexie Inventory) */}
+            {(() => {
+              const targetAsc = catalogWeapon.rarity <= 2 ? 4 : 6;
+              const startAsc = ownedInstance ? displayedAsc : 0;
+              const reqs = calculateWeaponMaterialRequirements({
+                weaponId: catalogWeapon.id,
+                currentAscension: startAsc,
+                targetAscension: targetAsc,
+                ownedByResourceId,
+              });
+              if (reqs.length === 0) return null;
+              return (
+                <div className="p-5 rounded-lg bg-card border border-border/70 space-y-3.5 text-base">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 className="font-bold text-lg text-foreground">
+                      Ascension Materials (A{startAsc} → A{targetAsc})
+                    </h4>
+                    <Link to="/resources" className="text-sm font-medium text-gold-400 hover:underline">
+                      Edit Inventory
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {reqs.map((m) => (
+                      <div
+                        key={m.resourceId}
+                        className={`flex items-center gap-3 p-3 rounded-lg border ${
+                          m.missing === 0
+                            ? "border-emerald-500/30 bg-emerald-500/5"
+                            : "border-border/60 bg-background/40"
+                        }`}
+                      >
+                        <ResourceIcon
+                          resourceId={m.resourceId}
+                          name={m.name}
+                          iconUrl={m.iconUrl}
+                          className="w-9 h-9"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-base font-medium text-foreground truncate" title={m.name}>
+                            {m.name}
+                          </p>
+                          <p className="text-sm font-mono text-muted-foreground">
+                            {m.owned.toLocaleString()} / {m.required.toLocaleString()}
+                          </p>
+                        </div>
+                        {m.missing === 0 ? (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                        ) : (
+                          <span className="text-sm font-mono text-amber-300 shrink-0">
+                            -{m.missing.toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Player Notes (for owned weapons) */}
             {ownedInstance && (
@@ -1042,6 +1109,7 @@ export function WeaponDetailsModal({
         </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

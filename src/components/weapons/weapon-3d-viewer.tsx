@@ -1,13 +1,15 @@
 import * as React from "react";
 import * as THREE from "three";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { ContactShadows, Float, OrbitControls, Sparkles } from "@react-three/drei";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import {
+  AlertTriangle,
   Box,
   Grid3X3,
+  Image as ImageIcon,
   Maximize2,
   Minimize2,
   Pause,
@@ -17,7 +19,8 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { WeaponModelEntry } from "@/lib/weapons/weapon-3d-manifest";
+import { isWeaponModelAvailable, WeaponModelEntry } from "@/lib/weapons/weapon-3d-manifest";
+import { WeaponIcon } from "@/components/ui/weapon-card";
 
 export interface Weapon3DViewerProps {
   weaponId: string;
@@ -25,8 +28,10 @@ export interface Weapon3DViewerProps {
   weaponType: string;
   rarity: number;
   manifestEntry: WeaponModelEntry | null;
+  fallbackArtworkUrl?: string;
   expanded?: boolean;
   onToggleExpand?: () => void;
+  onSwitchTo2D?: () => void;
 }
 
 type LightingPreset = "studio" | "gold" | "abyss";
@@ -82,7 +87,29 @@ function getRarityAccent(rarity: number): string {
   return "#60a5fa";
 }
 
-/** Loads, centers, normalizes, and disposes a GLB, GLTF, or FBX weapon model cleanly. */
+// Bounded in-memory cache of parsed Three.js scenes keyed by model URL
+const MAX_CACHED_MODELS = 20;
+const MODEL_SCENE_CACHE = new Map<string, THREE.Object3D>();
+
+function getCachedModelScene(url: string): THREE.Object3D | undefined {
+  const hit = MODEL_SCENE_CACHE.get(url);
+  if (!hit) return undefined;
+  // Refresh LRU order
+  MODEL_SCENE_CACHE.delete(url);
+  MODEL_SCENE_CACHE.set(url, hit);
+  return hit;
+}
+
+function setCachedModelScene(url: string, scene: THREE.Object3D) {
+  if (url.startsWith("blob:")) return; // Do not retain revoked local object URLs
+  if (MODEL_SCENE_CACHE.size >= MAX_CACHED_MODELS) {
+    const oldestKey = MODEL_SCENE_CACHE.keys().next().value;
+    if (oldestKey) MODEL_SCENE_CACHE.delete(oldestKey);
+  }
+  MODEL_SCENE_CACHE.set(url, scene);
+}
+
+/** Loads, caches, centers, normalizes, and disposes a GLB, GLTF, or FBX weapon model cleanly. */
 function LoadedWeaponMesh({
   url,
   format,
@@ -104,7 +131,6 @@ function LoadedWeaponMesh({
 
   React.useEffect(() => {
     let cancelled = false;
-    onStatusChange({ state: "loading" });
 
     function finalizeRoot(rawRoot: THREE.Object3D) {
       if (cancelled) return;
@@ -149,16 +175,42 @@ function LoadedWeaponMesh({
       setGroup(null);
       onStatusChange({
         state: "error",
-        message: err instanceof Error ? err.message : "Failed to parse 3D model (.glb/.gltf/.fbx).",
+        message: err instanceof Error ? err.message : "Failed to load 3D model (.glb/.gltf/.fbx).",
       });
     }
 
+    const cached = getCachedModelScene(url);
+    if (cached) {
+      finalizeRoot(cached);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    onStatusChange({ state: "loading" });
+
     if (format === "fbx") {
       const loader = new FBXLoader();
-      loader.load(url, (fbx) => finalizeRoot(fbx), undefined, handleErr);
+      loader.load(
+        url,
+        (fbx) => {
+          setCachedModelScene(url, fbx);
+          finalizeRoot(fbx);
+        },
+        undefined,
+        handleErr
+      );
     } else {
       const loader = new GLTFLoader();
-      loader.load(url, (gltf) => finalizeRoot(gltf.scene), undefined, handleErr);
+      loader.load(
+        url,
+        (gltf) => {
+          setCachedModelScene(url, gltf.scene);
+          finalizeRoot(gltf.scene);
+        },
+        undefined,
+        handleErr
+      );
     }
 
     return () => {
@@ -182,14 +234,13 @@ function LoadedWeaponMesh({
     });
   }, [group, wireframe]);
 
-  // Dispose geometries & cloned materials on unmount / URL change
+  // Dispose cloned materials on unmount / URL change (cached geometry stays valid for clones)
   React.useEffect(() => {
     return () => {
       if (!group) return;
       group.traverse((obj) => {
         if ((obj as THREE.Mesh).isMesh) {
           const mesh = obj as THREE.Mesh;
-          mesh.geometry?.dispose();
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           for (const mat of mats) mat?.dispose();
         }
@@ -201,178 +252,6 @@ function LoadedWeaponMesh({
   return (
     <Float speed={1.3} rotationIntensity={0.08} floatIntensity={0.22}>
       <primitive object={group} />
-    </Float>
-  );
-}
-
-/** Procedural interactive 3D weapon silhouette shown before a GIAssetLib .glb is loaded. */
-function ProceduralWeaponSilhouette({
-  weaponType,
-  rarity,
-  wireframe,
-}: {
-  weaponType: string;
-  rarity: number;
-  wireframe: boolean;
-}) {
-  const accent = getRarityAccent(rarity);
-  const type = weaponType.toLowerCase();
-  const groupRef = React.useRef<THREE.Group>(null);
-
-  useFrame((_, delta) => {
-    if (groupRef.current && type.includes("catalyst")) {
-      groupRef.current.rotation.y += delta * 0.35;
-    }
-  });
-
-  const bladeMat = (
-    <meshStandardMaterial
-      color="#e2e8f0"
-      metalness={0.85}
-      roughness={0.22}
-      emissive={accent}
-      emissiveIntensity={0.18}
-      wireframe={wireframe}
-    />
-  );
-
-  const trimMat = (
-    <meshStandardMaterial
-      color={accent}
-      metalness={0.9}
-      roughness={0.2}
-      emissive={accent}
-      emissiveIntensity={0.35}
-      wireframe={wireframe}
-    />
-  );
-
-  const gripMat = (
-    <meshStandardMaterial
-      color="#1e293b"
-      metalness={0.35}
-      roughness={0.65}
-      wireframe={wireframe}
-    />
-  );
-
-  return (
-    <Float speed={1.6} rotationIntensity={0.14} floatIntensity={0.3}>
-      <group ref={groupRef} rotation={[0, 0, type.includes("catalyst") ? 0 : -0.32]}>
-        {type.includes("polearm") ? (
-          <>
-            {/* Polearm shaft */}
-            <mesh position={[0, -0.15, 0]} castShadow>
-              <cylinderGeometry args={[0.032, 0.036, 1.95, 16]} />
-              {gripMat}
-            </mesh>
-            {/* Collar */}
-            <mesh position={[0, 0.78, 0]} castShadow>
-              <cylinderGeometry args={[0.075, 0.055, 0.16, 8]} />
-              {trimMat}
-            </mesh>
-            {/* Spear blade */}
-            <mesh position={[0, 1.15, 0]} scale={[1, 1, 0.32]} castShadow>
-              <coneGeometry args={[0.14, 0.66, 4]} />
-              {bladeMat}
-            </mesh>
-            {/* Pommel */}
-            <mesh position={[0, -1.16, 0]} castShadow>
-              <octahedronGeometry args={[0.07]} />
-              {trimMat}
-            </mesh>
-          </>
-        ) : type.includes("claymore") ? (
-          <>
-            {/* Broad claymore blade */}
-            <mesh position={[0, 0.36, 0]} castShadow>
-              <boxGeometry args={[0.24, 1.48, 0.045]} />
-              {bladeMat}
-            </mesh>
-            <mesh position={[0, 1.24, 0]} scale={[1, 1, 0.25]} castShadow>
-              <coneGeometry args={[0.17, 0.32, 4]} />
-              {bladeMat}
-            </mesh>
-            {/* Crossguard */}
-            <mesh position={[0, -0.4, 0]} castShadow>
-              <boxGeometry args={[0.56, 0.1, 0.1]} />
-              {trimMat}
-            </mesh>
-            {/* Grip */}
-            <mesh position={[0, -0.72, 0]} castShadow>
-              <cylinderGeometry args={[0.042, 0.042, 0.56, 12]} />
-              {gripMat}
-            </mesh>
-            <mesh position={[0, -1.04, 0]} castShadow>
-              <octahedronGeometry args={[0.09]} />
-              {trimMat}
-            </mesh>
-          </>
-        ) : type.includes("bow") ? (
-          <>
-            {/* Curved bow limbs */}
-            <mesh position={[-0.1, 0, 0]} rotation={[0, 0, -Math.PI / 2]} castShadow>
-              <torusGeometry args={[0.92, 0.042, 12, 36, Math.PI * 1.15]} />
-              {trimMat}
-            </mesh>
-            {/* Grip center */}
-            <mesh position={[0.82, 0, 0]} castShadow>
-              <cylinderGeometry args={[0.055, 0.055, 0.28, 12]} />
-              {gripMat}
-            </mesh>
-            {/* Glowing bowstring */}
-            <mesh position={[-0.3, 0, 0]}>
-              <cylinderGeometry args={[0.008, 0.008, 1.75, 8]} />
-              <meshStandardMaterial
-                color={accent}
-                emissive={accent}
-                emissiveIntensity={1.2}
-                wireframe={wireframe}
-              />
-            </mesh>
-          </>
-        ) : type.includes("catalyst") ? (
-          <>
-            {/* Orbiting arcane core & rings */}
-            <mesh castShadow>
-              <octahedronGeometry args={[0.42]} />
-              {bladeMat}
-            </mesh>
-            <mesh rotation={[Math.PI / 3, 0.4, 0]}>
-              <torusGeometry args={[0.72, 0.028, 14, 48]} />
-              {trimMat}
-            </mesh>
-            <mesh rotation={[-Math.PI / 3, -0.4, Math.PI / 4]}>
-              <torusGeometry args={[0.88, 0.02, 12, 48]} />
-              {trimMat}
-            </mesh>
-          </>
-        ) : (
-          <>
-            {/* Default: Sword */}
-            <mesh position={[0, 0.34, 0]} castShadow>
-              <boxGeometry args={[0.13, 1.38, 0.032]} />
-              {bladeMat}
-            </mesh>
-            <mesh position={[0, 1.15, 0]} scale={[1, 1, 0.28]} castShadow>
-              <coneGeometry args={[0.095, 0.28, 4]} />
-              {bladeMat}
-            </mesh>
-            <mesh position={[0, -0.36, 0]} castShadow>
-              <boxGeometry args={[0.44, 0.075, 0.085]} />
-              {trimMat}
-            </mesh>
-            <mesh position={[0, -0.62, 0]} castShadow>
-              <cylinderGeometry args={[0.032, 0.032, 0.46, 12]} />
-              {gripMat}
-            </mesh>
-            <mesh position={[0, -0.88, 0]} castShadow>
-              <octahedronGeometry args={[0.07]} />
-              {trimMat}
-            </mesh>
-          </>
-        )}
-      </group>
     </Float>
   );
 }
@@ -398,11 +277,68 @@ function CameraRig({
   return null;
 }
 
+/** Static artwork fallback shown whenever WebGL fails, model fails to load, or no 3D binary is present. */
+function StaticArtworkFallback({
+  weaponName,
+  artworkUrl,
+  reason,
+  subtext,
+  onUploadClick,
+  onSwitchTo2D,
+}: {
+  weaponName: string;
+  artworkUrl?: string;
+  reason: string;
+  subtext: string;
+  onUploadClick: () => void;
+  onSwitchTo2D?: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center h-full px-4 py-8 text-center gap-2.5">
+      <div className="relative">
+        <WeaponIcon
+          src={artworkUrl}
+          alt={weaponName}
+          className="w-24 h-24 rounded-xl bg-[#101B35]/80 border border-[#D7B66D]/30 p-2"
+          iconClassName="w-10 h-10"
+        />
+        <span className="absolute -bottom-1.5 -right-1.5 p-1 rounded-full bg-[#070d19] border border-amber-400/50 text-amber-300">
+          <AlertTriangle className="w-3 h-3" />
+        </span>
+      </div>
+      <div className="space-y-0.5 max-w-xs">
+        <p className="text-xs font-semibold text-foreground">{reason}</p>
+        <p className="text-[11px] text-muted-foreground leading-relaxed">{subtext}</p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <button
+          type="button"
+          onClick={onUploadClick}
+          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#101B35] bg-[#D7B66D] hover:bg-[#F2D38A] px-2.5 py-1 rounded-md transition-colors"
+        >
+          <Upload className="w-3 h-3" />
+          Load Local .glb / .fbx
+        </button>
+        {onSwitchTo2D && (
+          <button
+            type="button"
+            onClick={onSwitchTo2D}
+            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground bg-[#101B35]/80 hover:bg-[#1C3154] border border-border/70 px-2.5 py-1 rounded-md transition-colors"
+          >
+            <ImageIcon className="w-3 h-3" />
+            View 2D Art
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 class WebGLErrorBoundary extends React.Component<
-  { children: React.ReactNode },
+  { children: React.ReactNode; fallback: React.ReactNode },
   { hasError: boolean }
 > {
-  constructor(props: { children: React.ReactNode }) {
+  constructor(props: { children: React.ReactNode; fallback: React.ReactNode }) {
     super(props);
     this.state = { hasError: false };
   }
@@ -411,15 +347,7 @@ class WebGLErrorBoundary extends React.Component<
   }
   render() {
     if (this.state.hasError) {
-      return (
-        <div className="flex flex-col items-center justify-center h-full p-4 text-center space-y-2">
-          <Box className="w-8 h-8 text-amber-400/70" />
-          <p className="text-xs font-semibold text-foreground">WebGL 3D context unavailable</p>
-          <p className="text-[11px] text-muted-foreground">
-            Switch back to 2D Art or enable hardware acceleration in your browser.
-          </p>
-        </div>
-      );
+      return this.props.fallback;
     }
     return this.props.children;
   }
@@ -427,11 +355,12 @@ class WebGLErrorBoundary extends React.Component<
 
 export function Weapon3DViewer({
   weaponName,
-  weaponType,
   rarity,
   manifestEntry,
+  fallbackArtworkUrl,
   expanded = false,
   onToggleExpand,
+  onSwitchTo2D,
 }: Weapon3DViewerProps) {
   const [autoRotate, setAutoRotate] = React.useState(true);
   const [wireframe, setWireframe] = React.useState(false);
@@ -454,7 +383,8 @@ export function Weapon3DViewer({
     };
   }, [localModel?.url]);
 
-  const activeUrl = localModel?.url ?? manifestEntry?.url ?? null;
+  const manifestAvailable = isWeaponModelAvailable(manifestEntry);
+  const activeUrl = localModel?.url ?? (manifestAvailable ? manifestEntry!.url : null);
   const activeFileName = localModel?.fileName ?? manifestEntry?.fileName ?? manifestEntry?.url ?? "";
   const activeFormat: "gltf" | "fbx" = /\.fbx$/i.test(activeFileName) ? "fbx" : "gltf";
   const activePreset = LIGHTING_PRESETS[lighting];
@@ -465,12 +395,13 @@ export function Weapon3DViewer({
     if (!/\.(glb|gltf|fbx)$/i.test(file.name)) {
       setLoadStatus({
         state: "error",
-        message: "Please drop a .glb, .gltf, or .fbx file exported from AnimeStudio / Blender / Sketchfab.",
+        message: "Unsupported file format. Please select a .glb, .gltf, or .fbx weapon model.",
       });
       return;
     }
     if (localModel?.url) URL.revokeObjectURL(localModel.url);
     const objectUrl = URL.createObjectURL(file);
+    setLoadStatus({ state: "loading" });
     setLocalModel({ url: objectUrl, fileName: file.name });
   }
 
@@ -490,6 +421,22 @@ export function Weapon3DViewer({
     setLighting((cur) => (cur === "studio" ? "gold" : cur === "gold" ? "abyss" : "studio"));
   }
 
+  const showFallback = !activeUrl || loadStatus.state === "error";
+
+  const fallbackReason =
+    loadStatus.state === "error"
+      ? "3D model failed to load"
+      : manifestEntry?.availability === "local_file_missing"
+        ? "3D model binary not installed locally"
+        : "3D model unavailable for this weapon";
+
+  const fallbackSubtext =
+    loadStatus.state === "error"
+      ? loadStatus.message || "Showing static weapon artwork instead."
+      : manifestEntry?.availability === "local_file_missing"
+        ? `Registered in Weapon Model Registry (${manifestEntry.fileName}), but binary meshes are excluded from Git for copyright compliance. Drop a local .glb/.fbx file to inspect in 3D.`
+        : "Showing official static artwork. You can load a local .glb, .gltf, or .fbx model to inspect in 3D.";
+
   return (
     <div
       onDragOver={(e) => {
@@ -498,8 +445,8 @@ export function Weapon3DViewer({
       }}
       onDragLeave={() => setIsDragging(false)}
       onDrop={handleDrop}
-      className={`relative w-full rounded-xl border border-[#D7B66D]/35 bg-[radial-gradient(ellipse_at_center,_rgba(28,49,84,0.75)_0%,_rgba(12,21,42,0.94)_65%,_rgba(7,13,25,1)_100%)] overflow-hidden select-none transition-all ${
-        expanded ? "h-[460px] sm:h-[520px]" : "h-[240px]"
+      className={`relative w-full rounded-xl border border-[#D7B66D]/35 bg-[radial-gradient(ellipse_at_center,_rgba(28,49,84,0.75)_0%,_rgba(12,21,42,0.94)_65%,_rgba(7,13,25,1)_100%)] overflow-hidden select-none touch-none transition-all ${
+        expanded ? "h-[460px] sm:h-[520px]" : "h-[260px]"
       }`}
     >
       <input
@@ -512,14 +459,14 @@ export function Weapon3DViewer({
 
       {/* Top Overlay Toolbar */}
       <div className="absolute top-2 left-2 right-2 z-10 flex items-center justify-between gap-1.5 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-1 bg-[#070d19]/75 backdrop-blur-md border border-border/70 rounded-md px-2 py-1">
+        <div className="pointer-events-auto flex items-center gap-1 bg-[#070d19]/80 backdrop-blur-md border border-border/70 rounded-md px-2 py-1">
           <Box className="w-3 h-3 text-gold-500 shrink-0" />
           <span className="text-[10px] font-medium text-foreground truncate max-w-[130px] sm:max-w-[180px]">
             {localModel
               ? localModel.fileName
-              : manifestEntry
+              : manifestAvailable && manifestEntry
                 ? manifestEntry.fileName ?? `${weaponName}.glb`
-                : "3D Stage Preview"}
+                : "Static Fallback"}
           </span>
           {localModel && (
             <button
@@ -537,93 +484,115 @@ export function Weapon3DViewer({
           )}
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1 bg-[#070d19]/75 backdrop-blur-md border border-border/70 rounded-md p-0.5">
-          <button
-            type="button"
-            onClick={() => setAutoRotate((v) => !v)}
-            title={autoRotate ? "Pause rotation" : "Auto-rotate"}
-            aria-label={autoRotate ? "Pause rotation" : "Auto-rotate"}
-            className={`p-1 rounded transition-colors ${
-              autoRotate ? "text-gold-400 bg-gold-500/15" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {autoRotate ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-          </button>
-          <button
-            type="button"
-            onClick={cycleLighting}
-            title={`Lighting: ${activePreset.label}`}
-            aria-label={`Lighting: ${activePreset.label}`}
-            className="p-1 rounded text-muted-foreground hover:text-gold-400 transition-colors"
-          >
-            <Sun className="w-3 h-3" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setWireframe((v) => !v)}
-            title="Toggle wireframe"
-            aria-label="Toggle wireframe"
-            className={`p-1 rounded transition-colors ${
-              wireframe ? "text-emerald-400 bg-emerald-500/15" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Grid3X3 className="w-3 h-3" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setResetTrigger((n) => n + 1)}
-            title="Reset camera"
-            aria-label="Reset camera"
-            className="p-1 rounded text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <RotateCcw className="w-3 h-3" />
-          </button>
-          {onToggleExpand && (
+        {!showFallback && (
+          <div className="pointer-events-auto flex items-center gap-1 bg-[#070d19]/80 backdrop-blur-md border border-border/70 rounded-md p-0.5">
             <button
               type="button"
-              onClick={onToggleExpand}
-              title={expanded ? "Compact 3D view" : "Expand 3D view"}
-              aria-label={expanded ? "Compact 3D view" : "Expand 3D view"}
+              onClick={() => setAutoRotate((v) => !v)}
+              title={autoRotate ? "Pause rotation" : "Auto-rotate"}
+              aria-label={autoRotate ? "Pause rotation" : "Auto-rotate"}
+              className={`p-1 rounded transition-colors ${
+                autoRotate ? "text-gold-400 bg-gold-500/15" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {autoRotate ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            </button>
+            <button
+              type="button"
+              onClick={cycleLighting}
+              title={`Lighting: ${activePreset.label}`}
+              aria-label={`Lighting: ${activePreset.label}`}
               className="p-1 rounded text-muted-foreground hover:text-gold-400 transition-colors"
             >
-              {expanded ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+              <Sun className="w-3 h-3" />
             </button>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => setWireframe((v) => !v)}
+              title="Toggle wireframe"
+              aria-label="Toggle wireframe"
+              className={`p-1 rounded transition-colors ${
+                wireframe ? "text-emerald-400 bg-emerald-500/15" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Grid3X3 className="w-3 h-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setResetTrigger((n) => n + 1)}
+              title="Reset camera"
+              aria-label="Reset camera"
+              className="p-1 rounded text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <RotateCcw className="w-3 h-3" />
+            </button>
+            {onToggleExpand && (
+              <button
+                type="button"
+                onClick={onToggleExpand}
+                title={expanded ? "Compact 3D view" : "Expand 3D view"}
+                aria-label={expanded ? "Compact 3D view" : "Expand 3D view"}
+                className="p-1 rounded text-muted-foreground hover:text-gold-400 transition-colors"
+              >
+                {expanded ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Three.js / React Three Fiber Canvas (offsetSize avoids CSS zoom double-scaling) */}
-      <WebGLErrorBoundary>
-        <Canvas
-          shadows
-          dpr={[1, 2]}
-          resize={{ offsetSize: true }}
-          camera={{ position: [0, 0.2, 3.75], fov: 38 }}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          aria-label={`Interactive 3D viewer for ${weaponName}`}
+      {/* Interactive 3D Canvas OR Static Artwork Fallback */}
+      {showFallback ? (
+        <StaticArtworkFallback
+          weaponName={weaponName}
+          artworkUrl={fallbackArtworkUrl}
+          reason={fallbackReason}
+          subtext={fallbackSubtext}
+          onUploadClick={() => fileInputRef.current?.click()}
+          onSwitchTo2D={onSwitchTo2D}
+        />
+      ) : (
+        <WebGLErrorBoundary
+          fallback={
+            <StaticArtworkFallback
+              weaponName={weaponName}
+              artworkUrl={fallbackArtworkUrl}
+              reason="WebGL 3D context unavailable"
+              subtext="Hardware acceleration is disabled or unsupported in this browser. Showing static artwork instead."
+              onUploadClick={() => fileInputRef.current?.click()}
+              onSwitchTo2D={onSwitchTo2D}
+            />
+          }
         >
-          <ambientLight intensity={activePreset.ambient} />
-          <hemisphereLight args={["#dbeafe", "#0f172a", 0.65]} />
-          <directionalLight
-            position={[3.5, 5, 4]}
-            intensity={activePreset.keyIntensity}
-            color={activePreset.keyColor}
-            castShadow
-            shadow-mapSize={[512, 512]}
-          />
-          <directionalLight
-            position={[-4, 2, -2]}
-            intensity={activePreset.fillIntensity}
-            color={activePreset.fillColor}
-          />
-          <pointLight
-            position={[0, -1.5, 2.5]}
-            intensity={activePreset.rimIntensity}
-            color={activePreset.rimColor}
-            distance={8}
-          />
+          <Canvas
+            shadows
+            dpr={[1, 2]}
+            resize={{ offsetSize: true }}
+            camera={{ position: [0, 0.2, 3.75], fov: 38 }}
+            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+            aria-label={`Interactive 3D viewer for ${weaponName}`}
+          >
+            <ambientLight intensity={activePreset.ambient} />
+            <hemisphereLight args={["#dbeafe", "#0f172a", 0.65]} />
+            <directionalLight
+              position={[3.5, 5, 4]}
+              intensity={activePreset.keyIntensity}
+              color={activePreset.keyColor}
+              castShadow
+              shadow-mapSize={[512, 512]}
+            />
+            <directionalLight
+              position={[-4, 2, -2]}
+              intensity={activePreset.fillIntensity}
+              color={activePreset.fillColor}
+            />
+            <pointLight
+              position={[0, -1.5, 2.5]}
+              intensity={activePreset.rimIntensity}
+              color={activePreset.rimColor}
+              distance={8}
+            />
 
-          {activeUrl ? (
             <LoadedWeaponMesh
               url={activeUrl}
               format={activeFormat}
@@ -633,51 +602,51 @@ export function Weapon3DViewer({
               yOffset={manifestEntry?.yOffset ?? 0}
               onStatusChange={setLoadStatus}
             />
-          ) : (
-            <ProceduralWeaponSilhouette
-              weaponType={weaponType}
-              rarity={rarity}
-              wireframe={wireframe}
+
+            {/* Subtle glowing rarity pedestal ring */}
+            <mesh position={[0, -1.32, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.68, 0.74, 48]} />
+              <meshBasicMaterial color={accent} transparent opacity={0.45} side={THREE.DoubleSide} />
+            </mesh>
+
+            <Sparkles
+              count={22}
+              scale={[2.6, 2.6, 2.6]}
+              size={1.6}
+              speed={0.35}
+              opacity={0.45}
+              color={accent}
             />
-          )}
 
-          {/* Subtle glowing rarity pedestal ring */}
-          <mesh position={[0, -1.32, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.68, 0.74, 48]} />
-            <meshBasicMaterial color={accent} transparent opacity={0.45} side={THREE.DoubleSide} />
-          </mesh>
+            <ContactShadows
+              position={[0, -1.33, 0]}
+              opacity={0.55}
+              scale={4.5}
+              blur={2.2}
+              far={2.5}
+              color="#020617"
+            />
 
-          <Sparkles
-            count={22}
-            scale={[2.6, 2.6, 2.6]}
-            size={1.6}
-            speed={0.35}
-            opacity={0.45}
-            color={accent}
-          />
-
-          <ContactShadows
-            position={[0, -1.33, 0]}
-            opacity={0.55}
-            scale={4.5}
-            blur={2.2}
-            far={2.5}
-            color="#020617"
-          />
-
-          <OrbitControls
-            ref={controlsRef}
-            makeDefault
-            enableDamping
-            dampingFactor={0.08}
-            autoRotate={autoRotate}
-            autoRotateSpeed={1.6}
-            minDistance={1.15}
-            maxDistance={7.5}
-          />
-          <CameraRig controlsRef={controlsRef} resetTrigger={resetTrigger} />
-        </Canvas>
-      </WebGLErrorBoundary>
+            <OrbitControls
+              ref={controlsRef}
+              makeDefault
+              enableDamping
+              dampingFactor={0.08}
+              enableZoom
+              enableRotate
+              touches={{
+                ONE: THREE.TOUCH.ROTATE,
+                TWO: THREE.TOUCH.DOLLY_ROTATE,
+              }}
+              autoRotate={autoRotate}
+              autoRotateSpeed={1.6}
+              minDistance={1.15}
+              maxDistance={7.5}
+            />
+            <CameraRig controlsRef={controlsRef} resetTrigger={resetTrigger} />
+          </Canvas>
+        </WebGLErrorBoundary>
+      )}
 
       {/* Drag-and-drop highlight overlay */}
       {isDragging && (
@@ -687,37 +656,32 @@ export function Weapon3DViewer({
         </div>
       )}
 
-      {/* Loading / Error pill */}
-      {loadStatus.state === "loading" && (
-        <div className="absolute inset-x-0 bottom-10 z-10 flex justify-center pointer-events-none">
-          <span className="text-[11px] bg-[#070d19]/85 border border-gold-500/30 text-gold-300 px-2.5 py-1 rounded-full">
+      {/* Loading skeleton pill */}
+      {loadStatus.state === "loading" && !showFallback && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#070d19]/55 backdrop-blur-[2px] pointer-events-none">
+          <span className="text-xs font-medium bg-[#070d19]/90 border border-gold-500/40 text-gold-300 px-3 py-1.5 rounded-full animate-pulse">
             Loading 3D mesh…
           </span>
         </div>
       )}
-      {loadStatus.state === "error" && (
-        <div className="absolute inset-x-2 bottom-10 z-10 flex justify-center">
-          <span className="text-[11px] bg-rose-950/90 border border-rose-500/40 text-rose-200 px-2.5 py-1 rounded-md text-center">
-            {loadStatus.message}
+
+      {/* Bottom Action Bar (shown when viewing an active 3D model) */}
+      {!showFallback && (
+        <div className="absolute bottom-2 left-2 right-2 z-10 flex items-center justify-between gap-2 pointer-events-none">
+          <span className="text-[10px] text-muted-foreground/90 bg-[#070d19]/80 backdrop-blur-md px-2 py-0.5 rounded border border-border/50">
+            Drag / touch to orbit · Scroll / pinch to zoom
           </span>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="pointer-events-auto inline-flex items-center gap-1 text-[10px] font-medium text-gold-300 hover:text-gold-200 bg-[#070d19]/85 hover:bg-[#1C3154]/90 border border-[#D7B66D]/40 px-2 py-0.5 rounded transition-colors"
+            title="Load a local .glb, .gltf, or .fbx weapon model"
+          >
+            <Upload className="w-3 h-3" />
+            Load .glb / .fbx
+          </button>
         </div>
       )}
-
-      {/* Bottom Action Bar */}
-      <div className="absolute bottom-2 left-2 right-2 z-10 flex items-center justify-between gap-2 pointer-events-none">
-        <span className="text-[10px] text-muted-foreground/90 bg-[#070d19]/75 backdrop-blur-md px-2 py-0.5 rounded border border-border/50">
-          Drag to orbit · Scroll to zoom
-        </span>
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="pointer-events-auto inline-flex items-center gap-1 text-[10px] font-medium text-gold-300 hover:text-gold-200 bg-[#070d19]/85 hover:bg-[#1C3154]/90 border border-[#D7B66D]/40 px-2 py-0.5 rounded transition-colors"
-          title="Load a local .glb, .gltf, or .fbx weapon model from AnimeStudio, Blender, or Sketchfab"
-        >
-          <Upload className="w-3 h-3" />
-          Load .glb / .fbx
-        </button>
-      </div>
     </div>
   );
 }

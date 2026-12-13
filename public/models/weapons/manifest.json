@@ -1,446 +1,1327 @@
 {
-  "$comment": "Drop GIAssetLib-extracted weapon .glb/.gltf files in public/models/weapons/<weapon-id>.glb and run `npm run sync:weapon-models` to register them here.",
-  "generatedAt": "2026-11-29T14:40:17.558Z",
+  "$comment": "Centralized Weapon 3D Model Registry. Place verified .glb/.gltf/.fbx files in public/models/weapons/<weapon-id>.glb and run `npm run sync:weapon-models` to verify local availability.",
+  "generatedAt": "2026-12-09T06:04:11.839Z",
+  "assetVersion": "1.1.0",
   "models": {
     "a-thousand-floating-dreams": {
+      "weaponId": "a-thousand-floating-dreams",
+      "weaponName": "A Thousand Floating Dreams",
       "url": "/models/weapons/a-thousand-floating-dreams.glb",
-      "fileName": "a-thousand-floating-dreams.glb"
+      "fileName": "a-thousand-floating-dreams.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "akuoumaru": {
+      "weaponId": "akuoumaru",
+      "weaponName": "Akuoumaru",
       "url": "/models/weapons/akuoumaru.glb",
-      "fileName": "akuoumaru.glb"
+      "fileName": "akuoumaru.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "amenoma-kageuchi": {
+      "weaponId": "amenoma-kageuchi",
+      "weaponName": "Amenoma Kageuchi",
       "url": "/models/weapons/amenoma-kageuchi.glb",
-      "fileName": "amenoma-kageuchi.glb"
+      "fileName": "amenoma-kageuchi.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "amos-bow": {
+      "weaponId": "amos-bow",
+      "weaponName": "Amos' Bow",
       "url": "/models/weapons/amos-bow.glb",
-      "fileName": "amos-bow.glb"
+      "fileName": "amos-bow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "aquila-favonia": {
+      "weaponId": "aquila-favonia",
+      "weaponName": "Aquila Favonia",
       "url": "/models/weapons/aquila-favonia.glb",
-      "fileName": "aquila-favonia.glb"
+      "fileName": "aquila-favonia.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "ballad-of-the-boundless-blue": {
+      "weaponId": "ballad-of-the-boundless-blue",
+      "weaponName": "Ballad of the Boundless Blue",
       "url": "/models/weapons/ballad-of-the-boundless-blue.glb",
-      "fileName": "ballad-of-the-boundless-blue.glb"
+      "fileName": "ballad-of-the-boundless-blue.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "ballad-of-the-fjords": {
+      "weaponId": "ballad-of-the-fjords",
+      "weaponName": "Ballad of the Fjords",
       "url": "/models/weapons/ballad-of-the-fjords.glb",
-      "fileName": "ballad-of-the-fjords.glb"
+      "fileName": "ballad-of-the-fjords.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "beacon-of-the-reed-sea": {
+      "weaponId": "beacon-of-the-reed-sea",
+      "weaponName": "Beacon of the Reed Sea",
       "url": "/models/weapons/beacon-of-the-reed-sea.glb",
-      "fileName": "beacon-of-the-reed-sea.glb"
+      "fileName": "beacon-of-the-reed-sea.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "beginners-protector": {
+      "weaponId": "beginners-protector",
+      "weaponName": "beginners-protector",
       "url": "/models/weapons/beginners-protector.glb",
-      "fileName": "beginners-protector.glb"
+      "fileName": "beginners-protector.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "blackcliff-longsword": {
+      "weaponId": "blackcliff-longsword",
+      "weaponName": "Blackcliff Longsword",
       "url": "/models/weapons/blackcliff-longsword.glb",
-      "fileName": "blackcliff-longsword.glb"
+      "fileName": "blackcliff-longsword.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "blackcliff-warbow": {
+      "weaponId": "blackcliff-warbow",
+      "weaponName": "Blackcliff Warbow",
       "url": "/models/weapons/blackcliff-warbow.glb",
-      "fileName": "blackcliff-warbow.glb"
+      "fileName": "blackcliff-warbow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "cinnabar-spindle": {
+      "weaponId": "cinnabar-spindle",
+      "weaponName": "Cinnabar Spindle",
       "url": "/models/weapons/cinnabar-spindle.glb",
-      "fileName": "cinnabar-spindle.glb"
+      "fileName": "cinnabar-spindle.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "compound-bow": {
+      "weaponId": "compound-bow",
+      "weaponName": "Compound Bow",
       "url": "/models/weapons/compound-bow.glb",
-      "fileName": "compound-bow.glb"
+      "fileName": "compound-bow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "crescent-pike": {
+      "weaponId": "crescent-pike",
+      "weaponName": "Crescent Pike",
       "url": "/models/weapons/crescent-pike.glb",
-      "fileName": "crescent-pike.glb"
+      "fileName": "crescent-pike.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "crimson-moons-semblance": {
+      "weaponId": "crimson-moons-semblance",
+      "weaponName": "crimson-moons-semblance",
       "url": "/models/weapons/crimson-moons-semblance.glb",
-      "fileName": "crimson-moons-semblance.glb"
+      "fileName": "crimson-moons-semblance.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "dark-iron-sword": {
+      "weaponId": "dark-iron-sword",
+      "weaponName": "Dark Iron Sword",
       "url": "/models/weapons/dark-iron-sword.glb",
-      "fileName": "dark-iron-sword.glb"
+      "fileName": "dark-iron-sword.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "deathmatch": {
+      "weaponId": "deathmatch",
+      "weaponName": "Deathmatch",
       "url": "/models/weapons/deathmatch.glb",
-      "fileName": "deathmatch.glb"
+      "fileName": "deathmatch.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "debate-club": {
+      "weaponId": "debate-club",
+      "weaponName": "Debate Club",
       "url": "/models/weapons/debate-club.glb",
-      "fileName": "debate-club.glb"
+      "fileName": "debate-club.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "dialogues-of-the-desert-sages": {
+      "weaponId": "dialogues-of-the-desert-sages",
+      "weaponName": "Dialogues of the Desert Sages",
       "url": "/models/weapons/dialogues-of-the-desert-sages.glb",
-      "fileName": "dialogues-of-the-desert-sages.glb"
+      "fileName": "dialogues-of-the-desert-sages.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "dragons-bane": {
+      "weaponId": "dragons-bane",
+      "weaponName": "dragons-bane",
       "url": "/models/weapons/dragons-bane.glb",
-      "fileName": "dragons-bane.glb"
+      "fileName": "dragons-bane.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "dragonspine-spear": {
+      "weaponId": "dragonspine-spear",
+      "weaponName": "Dragonspine Spear",
       "url": "/models/weapons/dragonspine-spear.glb",
-      "fileName": "dragonspine-spear.glb"
+      "fileName": "dragonspine-spear.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "elegy-for-the-end": {
+      "weaponId": "elegy-for-the-end",
+      "weaponName": "Elegy for the End",
       "url": "/models/weapons/elegy-for-the-end.glb",
-      "fileName": "elegy-for-the-end.glb"
+      "fileName": "elegy-for-the-end.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "emerald-orb": {
+      "weaponId": "emerald-orb",
+      "weaponName": "Emerald Orb",
       "url": "/models/weapons/emerald-orb.glb",
-      "fileName": "emerald-orb.glb"
+      "fileName": "emerald-orb.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "end-of-the-line": {
+      "weaponId": "end-of-the-line",
+      "weaponName": "End of the Line",
       "url": "/models/weapons/end-of-the-line.glb",
-      "fileName": "end-of-the-line.glb"
+      "fileName": "end-of-the-line.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "everlasting-moonglow": {
+      "weaponId": "everlasting-moonglow",
+      "weaponName": "Everlasting Moonglow",
       "url": "/models/weapons/everlasting-moonglow.glb",
-      "fileName": "everlasting-moonglow.glb"
+      "fileName": "everlasting-moonglow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "fading-twilight": {
+      "weaponId": "fading-twilight",
+      "weaponName": "Fading Twilight",
       "url": "/models/weapons/fading-twilight.glb",
-      "fileName": "fading-twilight.glb"
+      "fileName": "fading-twilight.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "favonius-lance": {
+      "weaponId": "favonius-lance",
+      "weaponName": "Favonius Lance",
       "url": "/models/weapons/favonius-lance.glb",
-      "fileName": "favonius-lance.glb"
+      "fileName": "favonius-lance.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "favonius-warbow": {
+      "weaponId": "favonius-warbow",
+      "weaponName": "Favonius Warbow",
       "url": "/models/weapons/favonius-warbow.glb",
-      "fileName": "favonius-warbow.glb"
+      "fileName": "favonius-warbow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "ferrous-shadow": {
+      "weaponId": "ferrous-shadow",
+      "weaponName": "Ferrous Shadow",
       "url": "/models/weapons/ferrous-shadow.glb",
-      "fileName": "ferrous-shadow.glb"
+      "fileName": "ferrous-shadow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "festering-desire": {
+      "weaponId": "festering-desire",
+      "weaponName": "Festering Desire",
       "url": "/models/weapons/festering-desire.glb",
-      "fileName": "festering-desire.glb"
+      "fileName": "festering-desire.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "fillet-blade": {
+      "weaponId": "fillet-blade",
+      "weaponName": "Fillet Blade",
       "url": "/models/weapons/fillet-blade.glb",
-      "fileName": "fillet-blade.glb"
+      "fileName": "fillet-blade.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "fleuve-cendre-ferryman": {
+      "weaponId": "fleuve-cendre-ferryman",
+      "weaponName": "Fleuve Cendre Ferryman",
       "url": "/models/weapons/fleuve-cendre-ferryman.glb",
-      "fileName": "fleuve-cendre-ferryman.glb"
+      "fileName": "fleuve-cendre-ferryman.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "forest-regalia": {
+      "weaponId": "forest-regalia",
+      "weaponName": "Forest Regalia",
       "url": "/models/weapons/forest-regalia.glb",
-      "fileName": "forest-regalia.glb"
+      "fileName": "forest-regalia.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "frostbearer": {
+      "weaponId": "frostbearer",
+      "weaponName": "Frostbearer",
       "url": "/models/weapons/frostbearer.glb",
-      "fileName": "frostbearer.glb"
+      "fileName": "frostbearer.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "fruit-of-fulfillment": {
+      "weaponId": "fruit-of-fulfillment",
+      "weaponName": "Fruit of Fulfillment",
       "url": "/models/weapons/fruit-of-fulfillment.glb",
-      "fileName": "fruit-of-fulfillment.glb"
+      "fileName": "fruit-of-fulfillment.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "hakushin-ring": {
+      "weaponId": "hakushin-ring",
+      "weaponName": "Hakushin Ring",
       "url": "/models/weapons/hakushin-ring.glb",
-      "fileName": "hakushin-ring.glb"
+      "fileName": "hakushin-ring.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "halberd": {
+      "weaponId": "halberd",
+      "weaponName": "Halberd",
       "url": "/models/weapons/halberd.glb",
-      "fileName": "halberd.glb"
+      "fileName": "halberd.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "haran-geppaku-futsu": {
+      "weaponId": "haran-geppaku-futsu",
+      "weaponName": "Haran Geppaku Futsu",
       "url": "/models/weapons/haran-geppaku-futsu.glb",
-      "fileName": "haran-geppaku-futsu.glb"
+      "fileName": "haran-geppaku-futsu.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "hunters-bow": {
+      "weaponId": "hunters-bow",
+      "weaponName": "hunters-bow",
       "url": "/models/weapons/hunters-bow.glb",
-      "fileName": "hunters-bow.glb"
+      "fileName": "hunters-bow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "ibis-piercer": {
+      "weaponId": "ibis-piercer",
+      "weaponName": "Ibis Piercer",
       "url": "/models/weapons/ibis-piercer.glb",
-      "fileName": "ibis-piercer.glb"
+      "fileName": "ibis-piercer.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "iron-sting": {
+      "weaponId": "iron-sting",
+      "weaponName": "Iron Sting",
       "url": "/models/weapons/iron-sting.glb",
-      "fileName": "iron-sting.glb"
+      "fileName": "iron-sting.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "katsuragikiri-nagamasa": {
+      "weaponId": "katsuragikiri-nagamasa",
+      "weaponName": "Katsuragikiri Nagamasa",
       "url": "/models/weapons/katsuragikiri-nagamasa.glb",
-      "fileName": "katsuragikiri-nagamasa.glb"
+      "fileName": "katsuragikiri-nagamasa.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "key-of-khaj-nisut": {
+      "weaponId": "key-of-khaj-nisut",
+      "weaponName": "Key of Khaj-Nisut",
       "url": "/models/weapons/key-of-khaj-nisut.glb",
-      "fileName": "key-of-khaj-nisut.glb"
+      "fileName": "key-of-khaj-nisut.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "kings-squire": {
+      "weaponId": "kings-squire",
+      "weaponName": "kings-squire",
       "url": "/models/weapons/kings-squire.glb",
-      "fileName": "kings-squire.glb"
+      "fileName": "kings-squire.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "kitain-cross-spear": {
+      "weaponId": "kitain-cross-spear",
+      "weaponName": "Kitain Cross Spear",
       "url": "/models/weapons/kitain-cross-spear.glb",
-      "fileName": "kitain-cross-spear.glb"
+      "fileName": "kitain-cross-spear.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "light-of-foliar-incision": {
+      "weaponId": "light-of-foliar-incision",
+      "weaponName": "Light of Foliar Incision",
       "url": "/models/weapons/light-of-foliar-incision.glb",
-      "fileName": "light-of-foliar-incision.glb"
+      "fileName": "light-of-foliar-incision.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "lions-roar": {
+      "weaponId": "lions-roar",
+      "weaponName": "lions-roar",
       "url": "/models/weapons/lions-roar.glb",
-      "fileName": "lions-roar.glb"
+      "fileName": "lions-roar.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "lost-prayer-to-the-sacred-winds": {
+      "weaponId": "lost-prayer-to-the-sacred-winds",
+      "weaponName": "Lost Prayer to the Sacred Winds",
       "url": "/models/weapons/lost-prayer-to-the-sacred-winds.glb",
-      "fileName": "lost-prayer-to-the-sacred-winds.glb"
+      "fileName": "lost-prayer-to-the-sacred-winds.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "luxurious-sea-lord": {
+      "weaponId": "luxurious-sea-lord",
+      "weaponName": "Luxurious Sea-Lord",
       "url": "/models/weapons/luxurious-sea-lord.glb",
-      "fileName": "luxurious-sea-lord.glb"
+      "fileName": "luxurious-sea-lord.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "magic-guide": {
+      "weaponId": "magic-guide",
+      "weaponName": "Magic Guide",
       "url": "/models/weapons/magic-guide.glb",
-      "fileName": "magic-guide.glb"
+      "fileName": "magic-guide.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "mailed-flower": {
+      "weaponId": "mailed-flower",
+      "weaponName": "Mailed Flower",
       "url": "/models/weapons/mailed-flower.glb",
-      "fileName": "mailed-flower.glb"
+      "fileName": "mailed-flower.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "makhaira-aquamarine": {
+      "weaponId": "makhaira-aquamarine",
+      "weaponName": "Makhaira Aquamarine",
       "url": "/models/weapons/makhaira-aquamarine.glb",
-      "fileName": "makhaira-aquamarine.glb"
+      "fileName": "makhaira-aquamarine.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "mappa-mare": {
+      "weaponId": "mappa-mare",
+      "weaponName": "Mappa Mare",
       "url": "/models/weapons/mappa-mare.glb",
-      "fileName": "mappa-mare.glb"
+      "fileName": "mappa-mare.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "memory-of-dust": {
+      "weaponId": "memory-of-dust",
+      "weaponName": "Memory of Dust",
       "url": "/models/weapons/memory-of-dust.glb",
-      "fileName": "memory-of-dust.glb"
+      "fileName": "memory-of-dust.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "messenger": {
+      "weaponId": "messenger",
+      "weaponName": "Messenger",
       "url": "/models/weapons/messenger.glb",
-      "fileName": "messenger.glb"
+      "fileName": "messenger.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "missive-windspear": {
+      "weaponId": "missive-windspear",
+      "weaponName": "Missive Windspear",
       "url": "/models/weapons/missive-windspear.glb",
-      "fileName": "missive-windspear.glb"
+      "fileName": "missive-windspear.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "mistsplitter-reforged": {
+      "weaponId": "mistsplitter-reforged",
+      "weaponName": "Mistsplitter Reforged",
       "url": "/models/weapons/mistsplitter-reforged.glb",
-      "fileName": "mistsplitter-reforged.glb"
+      "fileName": "mistsplitter-reforged.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "mitternachts-waltz": {
+      "weaponId": "mitternachts-waltz",
+      "weaponName": "Mitternachts Waltz",
       "url": "/models/weapons/mitternachts-waltz.glb",
-      "fileName": "mitternachts-waltz.glb"
+      "fileName": "mitternachts-waltz.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "moonpiercer": {
+      "weaponId": "moonpiercer",
+      "weaponName": "Moonpiercer",
       "url": "/models/weapons/moonpiercer.glb",
-      "fileName": "moonpiercer.glb"
+      "fileName": "moonpiercer.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "mouuns-moon": {
+      "weaponId": "mouuns-moon",
+      "weaponName": "mouuns-moon",
       "url": "/models/weapons/mouuns-moon.glb",
-      "fileName": "mouuns-moon.glb"
+      "fileName": "mouuns-moon.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "oathsworn-eye": {
+      "weaponId": "oathsworn-eye",
+      "weaponName": "Oathsworn Eye",
       "url": "/models/weapons/oathsworn-eye.glb",
-      "fileName": "oathsworn-eye.glb"
+      "fileName": "oathsworn-eye.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "predator": {
+      "weaponId": "predator",
+      "weaponName": "Predator",
       "url": "/models/weapons/predator.glb",
-      "fileName": "predator.glb"
+      "fileName": "predator.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "primordial-jade-cutter": {
+      "weaponId": "primordial-jade-cutter",
+      "weaponName": "Primordial Jade Cutter",
       "url": "/models/weapons/primordial-jade-cutter.glb",
-      "fileName": "primordial-jade-cutter.glb"
+      "fileName": "primordial-jade-cutter.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "prototype-amber": {
+      "weaponId": "prototype-amber",
+      "weaponName": "Prototype Amber",
       "url": "/models/weapons/prototype-amber.glb",
-      "fileName": "prototype-amber.glb"
+      "fileName": "prototype-amber.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "prototype-archaic": {
+      "weaponId": "prototype-archaic",
+      "weaponName": "Prototype Archaic",
       "url": "/models/weapons/prototype-archaic.glb",
-      "fileName": "prototype-archaic.glb"
+      "fileName": "prototype-archaic.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "prototype-starglitter": {
+      "weaponId": "prototype-starglitter",
+      "weaponName": "Prototype Starglitter",
       "url": "/models/weapons/prototype-starglitter.glb",
-      "fileName": "prototype-starglitter.glb"
+      "fileName": "prototype-starglitter.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "rainslasher": {
+      "weaponId": "rainslasher",
+      "weaponName": "Rainslasher",
       "url": "/models/weapons/rainslasher.glb",
-      "fileName": "rainslasher.glb"
+      "fileName": "rainslasher.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "range-gauge": {
+      "weaponId": "range-gauge",
+      "weaponName": "Range Gauge",
       "url": "/models/weapons/range-gauge.glb",
-      "fileName": "range-gauge.glb"
+      "fileName": "range-gauge.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "raven-bow": {
+      "weaponId": "raven-bow",
+      "weaponName": "Raven Bow",
       "url": "/models/weapons/raven-bow.glb",
-      "fileName": "raven-bow.glb"
+      "fileName": "raven-bow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "redhorn-stonethresher": {
+      "weaponId": "redhorn-stonethresher",
+      "weaponName": "Redhorn Stonethresher",
       "url": "/models/weapons/redhorn-stonethresher.glb",
-      "fileName": "redhorn-stonethresher.glb"
+      "fileName": "redhorn-stonethresher.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "royal-bow": {
+      "weaponId": "royal-bow",
+      "weaponName": "Royal Bow",
       "url": "/models/weapons/royal-bow.glb",
-      "fileName": "royal-bow.glb"
+      "fileName": "royal-bow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "royal-grimoire": {
+      "weaponId": "royal-grimoire",
+      "weaponName": "Royal Grimoire",
       "url": "/models/weapons/royal-grimoire.glb",
-      "fileName": "royal-grimoire.glb"
+      "fileName": "royal-grimoire.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "royal-spear": {
+      "weaponId": "royal-spear",
+      "weaponName": "Royal Spear",
       "url": "/models/weapons/royal-spear.glb",
-      "fileName": "royal-spear.glb"
+      "fileName": "royal-spear.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "rust": {
+      "weaponId": "rust",
+      "weaponName": "Rust",
       "url": "/models/weapons/rust.glb",
-      "fileName": "rust.glb"
+      "fileName": "rust.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "sacrificial-greatsword": {
+      "weaponId": "sacrificial-greatsword",
+      "weaponName": "Sacrificial Greatsword",
       "url": "/models/weapons/sacrificial-greatsword.glb",
-      "fileName": "sacrificial-greatsword.glb"
+      "fileName": "sacrificial-greatsword.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "sacrificial-sword": {
+      "weaponId": "sacrificial-sword",
+      "weaponName": "Sacrificial Sword",
       "url": "/models/weapons/sacrificial-sword.glb",
-      "fileName": "sacrificial-sword.glb"
+      "fileName": "sacrificial-sword.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "sapwood-blade": {
+      "weaponId": "sapwood-blade",
+      "weaponName": "Sapwood Blade",
       "url": "/models/weapons/sapwood-blade.glb",
-      "fileName": "sapwood-blade.glb"
+      "fileName": "sapwood-blade.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "scion-of-the-blazing-sun": {
+      "weaponId": "scion-of-the-blazing-sun",
+      "weaponName": "Scion of the Blazing Sun",
       "url": "/models/weapons/scion-of-the-blazing-sun.glb",
-      "fileName": "scion-of-the-blazing-sun.glb"
+      "fileName": "scion-of-the-blazing-sun.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "serpent-spine": {
+      "weaponId": "serpent-spine",
+      "weaponName": "Serpent Spine",
       "url": "/models/weapons/serpent-spine.glb",
-      "fileName": "serpent-spine.glb"
+      "fileName": "serpent-spine.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "skyward-atlas": {
+      "weaponId": "skyward-atlas",
+      "weaponName": "Skyward Atlas",
       "url": "/models/weapons/skyward-atlas.glb",
-      "fileName": "skyward-atlas.glb"
+      "fileName": "skyward-atlas.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "skyward-blade": {
+      "weaponId": "skyward-blade",
+      "weaponName": "Skyward Blade",
       "url": "/models/weapons/skyward-blade.glb",
-      "fileName": "skyward-blade.glb"
+      "fileName": "skyward-blade.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "skyward-harp": {
+      "weaponId": "skyward-harp",
+      "weaponName": "Skyward Harp",
       "url": "/models/weapons/skyward-harp.glb",
-      "fileName": "skyward-harp.glb"
+      "fileName": "skyward-harp.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "skyward-pride": {
+      "weaponId": "skyward-pride",
+      "weaponName": "Skyward Pride",
       "url": "/models/weapons/skyward-pride.glb",
-      "fileName": "skyward-pride.glb"
+      "fileName": "skyward-pride.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "skyward-spine": {
+      "weaponId": "skyward-spine",
+      "weaponName": "Skyward Spine",
       "url": "/models/weapons/skyward-spine.glb",
-      "fileName": "skyward-spine.glb"
+      "fileName": "skyward-spine.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "snow-tombed-starsilver": {
+      "weaponId": "snow-tombed-starsilver",
+      "weaponName": "Snow-Tombed Starsilver",
       "url": "/models/weapons/snow-tombed-starsilver.glb",
-      "fileName": "snow-tombed-starsilver.glb"
+      "fileName": "snow-tombed-starsilver.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "solar-pearl": {
+      "weaponId": "solar-pearl",
+      "weaponName": "Solar Pearl",
       "url": "/models/weapons/solar-pearl.glb",
-      "fileName": "solar-pearl.glb"
+      "fileName": "solar-pearl.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "song-of-stillness": {
+      "weaponId": "song-of-stillness",
+      "weaponName": "Song of Stillness",
       "url": "/models/weapons/song-of-stillness.glb",
-      "fileName": "song-of-stillness.glb"
+      "fileName": "song-of-stillness.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "staff-of-homa": {
+      "weaponId": "staff-of-homa",
+      "weaponName": "Staff of Homa",
       "url": "/models/weapons/staff-of-homa.glb",
-      "fileName": "staff-of-homa.glb"
+      "fileName": "staff-of-homa.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "summit-shaper": {
+      "weaponId": "summit-shaper",
+      "weaponName": "Summit Shaper",
       "url": "/models/weapons/summit-shaper.glb",
-      "fileName": "summit-shaper.glb"
+      "fileName": "summit-shaper.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "sword-of-descension": {
+      "weaponId": "sword-of-descension",
+      "weaponName": "Sword of Descension",
       "url": "/models/weapons/sword-of-descension.glb",
-      "fileName": "sword-of-descension.glb"
+      "fileName": "sword-of-descension.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "sword-of-narzissenkreuz": {
+      "weaponId": "sword-of-narzissenkreuz",
+      "weaponName": "Sword of Narzissenkreuz",
       "url": "/models/weapons/sword-of-narzissenkreuz.glb",
-      "fileName": "sword-of-narzissenkreuz.glb"
+      "fileName": "sword-of-narzissenkreuz.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "talking-stick": {
+      "weaponId": "talking-stick",
+      "weaponName": "Talking Stick",
       "url": "/models/weapons/talking-stick.glb",
-      "fileName": "talking-stick.glb"
+      "fileName": "talking-stick.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "the-bell": {
+      "weaponId": "the-bell",
+      "weaponName": "The Bell",
       "url": "/models/weapons/the-bell.glb",
-      "fileName": "the-bell.glb"
+      "fileName": "the-bell.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "the-black-sword": {
+      "weaponId": "the-black-sword",
+      "weaponName": "The Black Sword",
       "url": "/models/weapons/the-black-sword.glb",
-      "fileName": "the-black-sword.glb"
+      "fileName": "the-black-sword.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "the-catch": {
+      "weaponId": "the-catch",
+      "weaponName": "\"The Catch\"",
       "url": "/models/weapons/the-catch.glb",
-      "fileName": "the-catch.glb"
+      "fileName": "the-catch.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "the-stringless": {
+      "weaponId": "the-stringless",
+      "weaponName": "The Stringless",
       "url": "/models/weapons/the-stringless.glb",
-      "fileName": "the-stringless.glb"
+      "fileName": "the-stringless.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "the-unforged": {
+      "weaponId": "the-unforged",
+      "weaponName": "The Unforged",
       "url": "/models/weapons/the-unforged.glb",
-      "fileName": "the-unforged.glb"
+      "fileName": "the-unforged.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "the-viridescent-hunt": {
+      "weaponId": "the-viridescent-hunt",
+      "weaponName": "The Viridescent Hunt",
       "url": "/models/weapons/the-viridescent-hunt.glb",
-      "fileName": "the-viridescent-hunt.glb"
+      "fileName": "the-viridescent-hunt.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "thundering-pulse": {
+      "weaponId": "thundering-pulse",
+      "weaponName": "Thundering Pulse",
       "url": "/models/weapons/thundering-pulse.glb",
-      "fileName": "thundering-pulse.glb"
+      "fileName": "thundering-pulse.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "tome-of-the-eternal-flow": {
+      "weaponId": "tome-of-the-eternal-flow",
+      "weaponName": "Tome of the Eternal Flow",
       "url": "/models/weapons/tome-of-the-eternal-flow.glb",
-      "fileName": "tome-of-the-eternal-flow.glb"
+      "fileName": "tome-of-the-eternal-flow.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "tulaytullahs-remembrance": {
+      "weaponId": "tulaytullahs-remembrance",
+      "weaponName": "tulaytullahs-remembrance",
       "url": "/models/weapons/tulaytullahs-remembrance.glb",
-      "fileName": "tulaytullahs-remembrance.glb"
+      "fileName": "tulaytullahs-remembrance.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "ultimate-overlords-mega-magic-sword": {
+      "weaponId": "ultimate-overlords-mega-magic-sword",
+      "weaponName": "ultimate-overlords-mega-magic-sword",
       "url": "/models/weapons/ultimate-overlords-mega-magic-sword.glb",
-      "fileName": "ultimate-overlords-mega-magic-sword.glb"
+      "fileName": "ultimate-overlords-mega-magic-sword.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "uraku-misugiri": {
+      "weaponId": "uraku-misugiri",
+      "weaponName": "Uraku Misugiri",
       "url": "/models/weapons/uraku-misugiri.glb",
-      "fileName": "uraku-misugiri.glb"
+      "fileName": "uraku-misugiri.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "vortex-vanquisher": {
+      "weaponId": "vortex-vanquisher",
+      "weaponName": "Vortex Vanquisher",
       "url": "/models/weapons/vortex-vanquisher.glb",
-      "fileName": "vortex-vanquisher.glb"
+      "fileName": "vortex-vanquisher.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "wavebreakers-fin": {
+      "weaponId": "wavebreakers-fin",
+      "weaponName": "wavebreakers-fin",
       "url": "/models/weapons/wavebreakers-fin.glb",
-      "fileName": "wavebreakers-fin.glb"
+      "fileName": "wavebreakers-fin.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "white-iron-greatsword": {
+      "weaponId": "white-iron-greatsword",
+      "weaponName": "White Iron Greatsword",
       "url": "/models/weapons/white-iron-greatsword.glb",
-      "fileName": "white-iron-greatsword.glb"
+      "fileName": "white-iron-greatsword.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "whiteblind": {
+      "weaponId": "whiteblind",
+      "weaponName": "Whiteblind",
       "url": "/models/weapons/whiteblind.glb",
-      "fileName": "whiteblind.glb"
+      "fileName": "whiteblind.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "wolf-fang": {
+      "weaponId": "wolf-fang",
+      "weaponName": "Wolf-Fang",
       "url": "/models/weapons/wolf-fang.glb",
-      "fileName": "wolf-fang.glb"
+      "fileName": "wolf-fang.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "wolfs-gravestone": {
+      "weaponId": "wolfs-gravestone",
+      "weaponName": "wolfs-gravestone",
       "url": "/models/weapons/wolfs-gravestone.glb",
-      "fileName": "wolfs-gravestone.glb"
+      "fileName": "wolfs-gravestone.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     },
     "xiphos-moonlight": {
+      "weaponId": "xiphos-moonlight",
+      "weaponName": "Xiphos' Moonlight",
       "url": "/models/weapons/xiphos-moonlight.glb",
-      "fileName": "xiphos-moonlight.glb"
+      "fileName": "xiphos-moonlight.glb",
+      "format": "glb",
+      "sourceRepo": "https://github.com/zhengskty/genshin-impact-Assets",
+      "sourceType": "extracted_game_asset",
+      "licenseNotes": "Proprietary game assets © COGNOSPHERE / HoYoverse. Non-commercial fan reference only; binary meshes are excluded from Git redistribution and require local extraction or manual licensing review.",
+      "availability": "local_file_missing",
+      "assetVersion": "1.1.0"
     }
   }
 }

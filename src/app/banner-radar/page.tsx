@@ -1,11 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
+import { getCharacterPortrait } from "@/lib/data/character-portraits";
 import { AppShell } from "@/components/layout/app-shell";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ElementIcon } from "@/components/ui/element-icon";
+import { PrimogemIcon, IntertwinedFateIcon } from "@/components/ui/primogem-icon";
 import { Input } from "@/components/ui/input";
 import {
   Radar, Sparkles, AlertTriangle, ShieldCheck, ExternalLink,
@@ -53,6 +57,8 @@ export default function BannerRadarPage() {
     historyBanners,
     historySource,
     isRefreshing: radarRefreshing,
+    lastRefreshedAt,
+    refreshError,
     refresh: loadAutomatedRadar,
   } = useHybridBannerRadar();
   const historyLoading = radarRefreshing && historyBanners.length === 0;
@@ -126,6 +132,27 @@ export default function BannerRadarPage() {
   const [filterVersion, setFilterVersion] = React.useState<string>("all");
   const [filterStatus, setFilterStatus] = React.useState<string>("all");
   const [searchQuery, setSearchQuery] = React.useState<string>("");
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 150);
+  const [showPortraits, setShowPortraits] = React.useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem("cg_banner_radar_portraits");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
+
+  const togglePortraits = React.useCallback(() => {
+    setShowPortraits((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("cg_banner_radar_portraits", String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   // "Why this percentage?" modal state
   const [selectedPrediction, setSelectedPrediction] = React.useState<BannerPrediction | null>(null);
@@ -141,6 +168,30 @@ export default function BannerRadarPage() {
     evidenceNotes: "",
   });
 
+  // Lock background scroll & close active modal on Escape
+  const anyModalOpen = Boolean(selectedPrediction) || submissionOpen;
+  React.useEffect(() => {
+    if (!anyModalOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setSelectedPrediction(null);
+        setSubmissionOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [anyModalOpen]);
+
   const versions = React.useMemo(
     () => [
       "all",
@@ -153,18 +204,21 @@ export default function BannerRadarPage() {
 
   const statuses = ["all", "Officially confirmed", "Corroborated", "Developing", "Disputed", "Stale"];
 
-  const filteredPredictions = React.useMemo(
-    () =>
-      predictions.filter((p) => {
-        const matchVer = filterVersion === "all" || p.estimatedVersion === filterVersion;
-        const matchStatus = filterStatus === "all" || p.evaluation.status === filterStatus;
-        const matchSearch =
-          p.characterName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.characterId.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchVer && matchStatus && matchSearch;
-      }),
-    [predictions, filterVersion, filterStatus, searchQuery]
-  );
+  const filteredPredictions = React.useMemo(() => {
+    const q = debouncedSearchQuery.trim().toLowerCase();
+    return predictions.filter((p) => {
+      const matchVer = filterVersion === "all" || p.estimatedVersion === filterVersion;
+      const matchStatus = filterStatus === "all" || p.evaluation.status === filterStatus;
+      const matchSearch =
+        !q ||
+        p.characterName.toLowerCase().includes(q) ||
+        p.characterId.toLowerCase().includes(q);
+      return matchVer && matchStatus && matchSearch;
+    });
+  }, [predictions, filterVersion, filterStatus, debouncedSearchQuery]);
+
+  const canAffordTarget = availableWishes >= targetPlanning.wishesToGuaranteedTarget;
+  const wishesNeededForGuarantee = Math.max(0, targetPlanning.wishesToGuaranteedTarget - availableWishes);
 
   const filteredHistory = React.useMemo(() => {
     const q = debouncedHistorySearch.trim().toLowerCase();
@@ -240,15 +294,19 @@ export default function BannerRadarPage() {
       <Card className="p-4 border-gold-500/30 bg-gradient-to-r from-gold-500/5 via-card to-card">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-gold-500/10 text-gold-500">
-              <Sparkles className="w-5 h-5" />
+            <div className="p-2 rounded-xl bg-gold-500/10 border border-gold-500/20">
+              <IntertwinedFateIcon className="w-6 h-6" />
             </div>
             <div>
               <p className="text-xs uppercase font-semibold text-gold-600 dark:text-gold-400">
                 Personal Wish Planning (Local Private Data)
               </p>
-              <p className="text-sm text-foreground">
-                <span className="font-mono font-bold">{availableWishes} Total Wishes</span> ({profile.primogems.toLocaleString()} Primos + {profile.intertwinedFates} Fates) · Current Pity: <span className="font-mono font-bold">{currentPity}/90</span> {isGuaranteed ? "(Guaranteed)" : "(50/50)"}
+              <p className="text-sm text-foreground flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="font-mono font-bold">{availableWishes} Total Wishes</span>
+                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                  (<PrimogemIcon className="w-3.5 h-3.5 inline" /> {profile.primogems.toLocaleString()} Primos + <IntertwinedFateIcon className="w-3.5 h-3.5 inline" /> {profile.intertwinedFates} Fates)
+                </span>
+                <span>· Current Pity: <span className="font-mono font-bold">{currentPity}/90</span> {isGuaranteed ? "(Guaranteed)" : "(50/50)"}</span>
               </p>
             </div>
           </div>
@@ -298,6 +356,7 @@ export default function BannerRadarPage() {
                     : "Baseline Predictions"}
             </Badge>
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={() => loadAutomatedRadar(true)}
@@ -305,8 +364,18 @@ export default function BannerRadarPage() {
               className="text-xs gap-1.5 h-8"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${radarRefreshing ? "animate-spin" : ""}`} />
-              Refresh Radar
+              {radarRefreshing ? "Refreshing…" : "Refresh Radar"}
             </Button>
+            {lastRefreshedAt && !radarRefreshing && (
+              <span className="text-[11px] text-emerald-400 font-mono">
+                Synced {lastRefreshedAt}
+              </span>
+            )}
+            {refreshError && (
+              <span className="text-[11px] text-amber-400">
+                {refreshError}
+              </span>
+            )}
           </div>
         )}
 
@@ -322,14 +391,15 @@ export default function BannerRadarPage() {
                     : "Not Loaded"}
             </Badge>
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={() => loadHistory(true)}
-              disabled={historyLoading}
+              disabled={radarRefreshing}
               className="text-xs gap-1.5 h-8"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${historyLoading ? "animate-spin" : ""}`} />
-              Sync Banner Data
+              <RefreshCw className={`w-3.5 h-3.5 ${radarRefreshing ? "animate-spin" : ""}`} />
+              {radarRefreshing ? "Syncing…" : "Sync Banner Data"}
             </Button>
           </div>
         )}
@@ -525,144 +595,35 @@ export default function BannerRadarPage() {
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground font-mono">
-          Showing {filteredPredictions.length} prediction(s)
-        </p>
+        <div className="flex items-center gap-3 shrink-0">
+          <Button
+            type="button"
+            variant={showPortraits ? "outline-gold" : "outline"}
+            size="sm"
+            onClick={togglePortraits}
+            className="h-8 text-xs gap-1.5"
+          >
+            <ImageIcon className="w-3.5 h-3.5" />
+            {showPortraits ? "Portraits: On" : "Portraits: Off"}
+          </Button>
+          <p className="text-xs text-muted-foreground font-mono">
+            Showing {filteredPredictions.length} prediction(s)
+          </p>
+        </div>
       </div>
 
       {/* Predictions Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredPredictions.map((pred) => {
-          const evalRes = pred.evaluation;
-          const statusMeta = STATUS_VARIANTS[evalRes.status] ?? { label: evalRes.status, color: "stone" };
-          const canAfford = availableWishes >= targetPlanning.wishesToGuaranteedTarget;
-
-          return (
-            <Card
-              key={pred.id}
-              className={`border-border/70 overflow-hidden flex flex-col justify-between transition-all hover:border-gold-500/40 ${evalRes.isOfficiallyConfirmed ? "ring-1 ring-emerald-500/30 bg-emerald-500/5" : ""
-                }`}
-            >
-              <div className="p-4 space-y-3">
-                {/* Top Badge Line */}
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant={pred.rarity === 5 ? "rarity-5" : "rarity-4"} className="text-xs">
-                    {"★".repeat(pred.rarity)}
-                  </Badge>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-muted/60 border border-border/60 text-foreground font-semibold">
-                      v{pred.estimatedVersion} Phase {pred.estimatedPhase}
-                    </span>
-                    <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded border ${evalRes.isOfficiallyConfirmed
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                          : evalRes.status === "Corroborated"
-                            ? "bg-gold-500/15 text-gold-600 dark:text-gold-400 border-gold-500/30"
-                            : evalRes.status === "Disputed"
-                              ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                              : "bg-muted/50 text-muted-foreground border-border/60"
-                        }`}
-                    >
-                      {evalRes.status}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Character Name & Rerun Flag */}
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="font-bold text-lg text-foreground leading-tight flex items-center gap-2">
-                      <span>{pred.characterName}</span>
-                      <ElementIcon element={pred.element} size="sm" />
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      {pred.element} · {pred.weaponType} · {pred.isRerun ? "Estimated Rerun" : "New Character Debut"}
-                    </p>
-                  </div>
-
-                  {/* Probability Ring / Badge */}
-                  <div className="text-right">
-                    <div className="flex items-baseline justify-end gap-1">
-                      <span className="text-2xl font-black font-mono text-gold-600 dark:text-gold-400">
-                        {evalRes.isOfficiallyConfirmed ? "100%" : `${evalRes.probabilityPercentage}%`}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground uppercase font-medium">
-                      {evalRes.confidenceLevel}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Probability Bar */}
-                <div className="space-y-1">
-                  <div className="h-2 w-full rounded-full bg-muted/60 overflow-hidden">
-                    <div
-                      className={`h-full transition-all rounded-full ${evalRes.isOfficiallyConfirmed
-                          ? "bg-emerald-500"
-                          : evalRes.probabilityPercentage >= 75
-                            ? "bg-gold-500"
-                            : evalRes.probabilityPercentage >= 50
-                              ? "bg-blue-500"
-                              : "bg-stone-500"
-                        }`}
-                      style={{ width: `${evalRes.probabilityPercentage}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>
-                      {pred.droughtStats
-                        ? `Last run: v${pred.droughtStats.lastVersion} (~${Math.round(pred.droughtStats.patchesSinceLastRun)} patches ago)`
-                        : `${evalRes.independentSourceCount} independent source(s)`}
-                    </span>
-                    {evalRes.contradictingEvidenceCount > 0 ? (
-                      <span className="text-amber-500 font-medium">
-                        {evalRes.contradictingEvidenceCount} conflicting report(s)
-                      </span>
-                    ) : pred.automationSource === "drought-engine" || pred.automationSource === "automated-feed" ? (
-                      <span className="text-[10px] font-mono text-gold-500/90">
-                        {pred.bannerType === "CHRONICLED_WISH" ? "Chronicled Due" : "Auto-Drought"}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-
-                {/* Personal Player Planning Integration Callout */}
-                <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Player Target Assessment:</span>
-                    <span className={canAfford ? "text-emerald-500 font-semibold" : "text-amber-500 font-semibold"}>
-                      {canAfford ? "Guarantee Ready" : `Need ~${Math.max(0, targetPlanning.wishesToGuaranteedTarget - availableWishes)} more wishes`}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    {(() => {
-                      const days = estimateDaysUntilVersionPhase(pred.estimatedVersion, pred.estimatedPhase);
-                      return days === 0
-                        ? `Live now in v${pred.estimatedVersion} Phase ${pred.estimatedPhase}.`
-                        : `Estimated v${pred.estimatedVersion} Phase ${pred.estimatedPhase} gives ~${days} days to save.`;
-                    })()}
-                  </p>
-                </div>
-              </div>
-
-              {/* Card Footer: "Why this percentage?" Trigger */}
-              <div className="p-3 border-t border-border/60 bg-muted/20 flex items-center justify-between">
-                <button
-                  onClick={() => setSelectedPrediction(pred)}
-                  className="text-xs text-gold-600 dark:text-gold-400 hover:underline flex items-center gap-1 font-medium"
-                >
-                  <Info className="w-3.5 h-3.5" />
-                  Why this percentage?
-                </button>
-
-                <span className="text-[10px] text-muted-foreground font-mono">
-                  {pred.evidence.length} evidence citation(s)
-                </span>
-              </div>
-            </Card>
-          );
-        })}
+        {filteredPredictions.map((pred) => (
+          <PredictionCard
+            key={pred.id}
+            pred={pred}
+            canAfford={canAffordTarget}
+            wishesNeeded={wishesNeededForGuarantee}
+            showPortrait={showPortraits}
+            onInspect={setSelectedPrediction}
+          />
+        ))}
       </div>
       </>
       )}
@@ -783,46 +744,57 @@ export default function BannerRadarPage() {
       )}
 
       {/* "Why this percentage?" Explanation Modal */}
-      {selectedPrediction && (
-        <div className="fixed inset-0 lg:left-64 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200">
-          <Card className="genshin-modal max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-border/60 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-xl font-bold text-foreground">
+      {selectedPrediction && typeof document !== "undefined" && createPortal(
+        <div
+          className="cg-modal-backdrop z-[100] flex items-center justify-center p-4 sm:p-6 overscroll-contain animate-in fade-in duration-200"
+          onClick={() => setSelectedPrediction(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedPrediction.characterName} probability breakdown`}
+            onClick={(e) => e.stopPropagation()}
+            className="genshin-modal max-w-5xl w-full max-h-full flex flex-col rounded-2xl shadow-2xl overflow-hidden"
+          >
+            <div className="shrink-0 flex items-start justify-between gap-3 border-b border-border/70 px-7 py-5 bg-muted/20">
+              <div className="min-w-0">
+                <div className="flex items-center flex-wrap gap-3">
+                  <h3 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight">
                     {selectedPrediction.characterName} (v{selectedPrediction.estimatedVersion})
                   </h3>
-                  <Badge variant="gold">
+                  <Badge variant="gold" className="text-sm px-3 py-1">
                     {selectedPrediction.evaluation.isOfficiallyConfirmed ? "100% Official" : `${selectedPrediction.evaluation.probabilityPercentage}% Estimated`}
                   </Badge>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-sm sm:text-base text-muted-foreground mt-1">
                   Transparent 5-Factor Heuristic Engine Score Breakdown
                 </p>
               </div>
 
               <Button
-                variant="ghost"
+                type="button"
+                variant="outline"
                 size="sm"
                 onClick={() => setSelectedPrediction(null)}
-                className="text-xs"
+                className="text-sm h-10 px-4 shrink-0"
               >
                 Close
               </Button>
             </div>
 
+            <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-7 space-y-6">
             {/* Explanation Summary */}
-            <div className="p-3.5 rounded-lg bg-gold-500/10 border border-gold-500/20 text-xs text-foreground leading-relaxed">
-              <p className="font-semibold text-gold-700 dark:text-gold-300 mb-1 flex items-center gap-1.5">
-                <Info className="w-4 h-4" />
+            <div className="p-5 rounded-xl bg-gold-500/12 border border-gold-500/35 text-base sm:text-lg text-foreground leading-relaxed">
+              <p className="font-bold text-gold-700 dark:text-gold-300 mb-1.5 flex items-center gap-2">
+                <Info className="w-5 h-5 shrink-0" />
                 Algorithm Assessment:
               </p>
               {selectedPrediction.evaluation.summaryExplanation}
             </div>
 
             {/* 5-Factor Score Breakdown */}
-            <div className="space-y-3">
-              <h4 className="text-sm font-semibold text-foreground">5-Factor Weight Breakdown:</h4>
+            <div className="space-y-3.5">
+              <h4 className="text-base sm:text-lg font-bold text-foreground">5-Factor Weight Breakdown:</h4>
 
               {[
                 {
@@ -846,38 +818,38 @@ export default function BannerRadarPage() {
                   factor: selectedPrediction.evaluation.breakdown.consistencyWithOtherEvidence,
                 },
               ].map(({ name, factor }) => (
-                <div key={name} className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
+                <div key={name} className="p-4 rounded-xl border border-border/70 bg-muted/25 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap text-base">
                     <span className="font-semibold text-foreground">{name}</span>
-                    <span className="font-mono font-bold text-gold-600 dark:text-gold-400">
+                    <span className="font-mono font-bold text-gold-600 dark:text-gold-300">
                       +{factor.weightedScore}% (raw: {factor.rawScore}%)
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground">{factor.explanation}</p>
+                  <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">{factor.explanation}</p>
                 </div>
               ))}
             </div>
 
             {/* Evidence Citation List */}
-            <div className="space-y-3">
-              <h4 className="text-sm font-semibold text-foreground">Attributed Primary Evidence:</h4>
-              <div className="space-y-2">
+            <div className="space-y-3.5">
+              <h4 className="text-base sm:text-lg font-bold text-foreground">Attributed Primary Evidence:</h4>
+              <div className="space-y-2.5">
                 {selectedPrediction.evidence.map((ev) => (
                   <div
                     key={ev.id}
-                    className="p-3 rounded-lg border border-border/60 bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    className="p-4 rounded-xl border border-border/70 bg-card/85 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-base"
                   >
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center flex-wrap gap-2">
                         <span className="font-semibold text-foreground">{ev.source.name}</span>
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           {ev.source.platform}
                         </Badge>
-                        <Badge variant={ev.stance === "Contradicts" ? "destructive" : "default"} className="text-[10px]">
+                        <Badge variant={ev.stance === "Contradicts" ? "destructive" : "default"} className="text-xs">
                           {ev.stance}
                         </Badge>
                       </div>
-                      <p className="text-muted-foreground mt-0.5">
+                      <p className="text-sm sm:text-base text-muted-foreground mt-1">
                         Claim: {ev.claimType} · Historical Accuracy: {Math.round(ev.source.historicalAccuracy * 100)}%
                       </p>
                     </div>
@@ -894,57 +866,69 @@ export default function BannerRadarPage() {
                 ))}
               </div>
             </div>
-          </Card>
-        </div>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
 
       {/* Community Evidence Link Submission Modal */}
-      {submissionOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <Card className="max-w-md w-full border-gold-500/40 p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
-              <h3 className="font-bold text-base text-foreground flex items-center gap-2">
-                <PlusCircle className="w-4 h-4 text-gold-500" />
+      {submissionOpen && typeof document !== "undefined" && createPortal(
+        <div
+          className="cg-modal-backdrop z-[100] flex items-center justify-center p-4 sm:p-6 overscroll-contain animate-in fade-in duration-200"
+          onClick={() => setSubmissionOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Submit Banner Prediction Evidence"
+            onClick={(e) => e.stopPropagation()}
+            className="genshin-modal max-w-2xl w-full max-h-full flex flex-col rounded-2xl shadow-2xl overflow-hidden"
+          >
+            <div className="shrink-0 flex items-center justify-between border-b border-border/70 px-7 py-5 bg-muted/20">
+              <h3 className="font-bold text-xl sm:text-2xl text-foreground flex items-center gap-2.5">
+                <PlusCircle className="w-5 h-5 text-gold-400" />
                 Submit Banner Prediction Evidence
               </h3>
-              <Button variant="ghost" size="sm" onClick={() => setSubmissionOpen(false)} className="text-xs">
+              <Button type="button" variant="outline" size="sm" onClick={() => setSubmissionOpen(false)} className="text-sm h-9 px-4">
                 Cancel
               </Button>
             </div>
 
+            <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-7">
             {submissionSuccess ? (
-              <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+              <div className="p-5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-base flex items-center gap-2.5">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                 <span>Evidence submitted to the community verification queue!</span>
               </div>
             ) : (
-              <form onSubmit={handleSubmittal} className="space-y-3 text-xs">
-                <div className="space-y-1">
-                  <label className="font-semibold text-muted-foreground uppercase">Character</label>
+              <form onSubmit={handleSubmittal} className="space-y-4 text-sm sm:text-base">
+                <div className="space-y-1.5">
+                  <label className="font-semibold text-muted-foreground uppercase text-xs sm:text-sm">Character</label>
                   <Input
                     required
-                    placeholder="e.g. Mavuika, Capitano, Furina"
+                    placeholder="e.g. Anastasya, Danica, Sandrone"
                     value={submissionData.characterName}
                     onChange={(e) => setSubmissionData({ ...submissionData, characterName: e.target.value })}
-                    className="h-8 text-xs"
+                    className="h-10 text-base"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <label className="font-semibold text-muted-foreground uppercase">Estimated Version</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="font-semibold text-muted-foreground uppercase text-xs sm:text-sm">Estimated Version</label>
                     <Input
                       required
-                      placeholder="e.g. 5.4"
+                      placeholder="e.g. 7.4"
                       value={submissionData.version}
                       onChange={(e) => setSubmissionData({ ...submissionData, version: e.target.value })}
-                      className="h-8 text-xs"
+                      className="h-10 text-base"
                     />
                   </div>
                   <div className="space-y-1">
                     <label className="font-semibold text-muted-foreground uppercase">Source Platform</label>
                     <select
-                      className="w-full h-8 px-2 rounded-md border border-border/70 bg-card text-xs text-foreground"
+                      className="w-full h-8 px-2 rounded-md border border-border/70 dark:border-[#D7B66D]/25 bg-card dark:bg-[#101B35]/80 text-xs text-foreground"
                       value={submissionData.sourcePlatform}
                       onChange={(e) => setSubmissionData({ ...submissionData, sourcePlatform: e.target.value })}
                     >
@@ -978,7 +962,7 @@ export default function BannerRadarPage() {
                     placeholder="Describe datamined files, leaker attribution, or livestream timestamps..."
                     value={submissionData.evidenceNotes}
                     onChange={(e) => setSubmissionData({ ...submissionData, evidenceNotes: e.target.value })}
-                    className="w-full p-2 rounded-md border border-border/70 bg-card text-xs focus:ring-1 focus:ring-gold-500"
+                    className="w-full p-2 rounded-md border border-border/70 dark:border-[#D7B66D]/25 bg-card dark:bg-[#101B35]/80 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-gold-500"
                   />
                 </div>
 
@@ -987,9 +971,195 @@ export default function BannerRadarPage() {
                 </Button>
               </form>
             )}
-          </Card>
-        </div>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </AppShell>
   );
 }
+
+const PredictionCard = React.memo(function PredictionCard({
+  pred,
+  canAfford,
+  wishesNeeded,
+  showPortrait,
+  onInspect,
+}: {
+  pred: BannerPrediction & {
+    automationSource?: string;
+    droughtStats?: { lastVersion: string; patchesSinceLastRun: number };
+  };
+  canAfford: boolean;
+  wishesNeeded: number;
+  showPortrait: boolean;
+  onInspect: (pred: BannerPrediction) => void;
+}) {
+  const evalRes = pred.evaluation;
+  const [portraitFailed, setPortraitFailed] = React.useState(false);
+  const portrait = React.useMemo(
+    () => getCharacterPortrait(pred.characterId, pred.characterName),
+    [pred.characterId, pred.characterName]
+  );
+  const days = React.useMemo(
+    () => estimateDaysUntilVersionPhase(pred.estimatedVersion, pred.estimatedPhase),
+    [pred.estimatedVersion, pred.estimatedPhase]
+  );
+  const statusLabel = evalRes.isOfficiallyConfirmed ? "Official" : evalRes.status;
+
+  return (
+    <Card
+      className={`border-border/70 overflow-hidden flex flex-col justify-between transition-all hover:border-gold-500/40 ${
+        evalRes.isOfficiallyConfirmed ? "ring-1 ring-emerald-500/30 bg-emerald-500/5" : ""
+      }`}
+    >
+      {/* Optional Clickable Character Portrait Header -> Redirects to Characters Page */}
+      {showPortrait && (
+        <Link
+          to={`/characters?characterId=${encodeURIComponent(pred.characterId)}`}
+          className="group relative h-44 w-full bg-gradient-to-b from-[#1C3154]/65 via-[#101B35]/85 to-[#0b1426]/95 border-b border-border/50 flex items-center justify-center overflow-hidden p-2"
+          title={`View ${pred.characterName} on Characters page`}
+        >
+          {portrait && !portraitFailed ? (
+            <img
+              src={portrait.src}
+              alt={`${pred.characterName} Portrait`}
+              loading="lazy"
+              decoding="async"
+              onError={() => setPortraitFailed(true)}
+              className="h-full w-full object-contain object-top transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)]"
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground">
+              <ElementIcon element={pred.element} size="md" showBg />
+              <span className="text-xs font-medium">{pred.characterName}</span>
+            </div>
+          )}
+          <span className="absolute bottom-2 right-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#101B35]/85 text-[#F2D38A] border border-[#D7B66D]/40 opacity-90 group-hover:opacity-100 transition-opacity">
+            View Character →
+          </span>
+        </Link>
+      )}
+
+      <div className="p-4 space-y-3">
+        {/* Top Badge Line (non-wrapping, clean alignment) */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <Badge variant={pred.rarity === 5 ? "rarity-5" : "rarity-4"} className="text-xs shrink-0 whitespace-nowrap">
+            {"★".repeat(pred.rarity)}
+          </Badge>
+
+          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-muted/60 border border-border/60 text-foreground font-semibold whitespace-nowrap">
+              v{pred.estimatedVersion} · Phase {pred.estimatedPhase}
+            </span>
+            <span
+              className={`text-[11px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${
+                evalRes.isOfficiallyConfirmed
+                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                  : evalRes.status === "Corroborated"
+                    ? "bg-gold-500/15 text-gold-600 dark:text-gold-400 border-gold-500/30"
+                    : evalRes.status === "Disputed"
+                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                      : "bg-muted/50 text-muted-foreground border-border/60"
+              }`}
+            >
+              {statusLabel}
+            </span>
+          </div>
+        </div>
+
+        {/* Character Identity + Probability Score (separated cleanly so icons never collide) */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5 min-w-0 flex-1">
+            <div className="pt-0.5 shrink-0">
+              <ElementIcon element={pred.element} size="sm" showBg />
+            </div>
+            <div className="min-w-0">
+              <Link
+                to={`/characters?characterId=${encodeURIComponent(pred.characterId)}`}
+                className="font-bold text-base sm:text-lg text-foreground hover:text-gold-400 transition-colors leading-snug block break-words"
+              >
+                {pred.characterName}
+              </Link>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {pred.element} · {pred.weaponType} · {pred.isRerun ? "Rerun" : "New Debut"}
+              </p>
+            </div>
+          </div>
+
+          <div className="text-right shrink-0">
+            <span className="text-2xl font-black font-mono text-gold-600 dark:text-gold-400 leading-none block">
+              {evalRes.isOfficiallyConfirmed ? "100%" : `${evalRes.probabilityPercentage}%`}
+            </span>
+            <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider mt-1">
+              {evalRes.confidenceLevel}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <div className="h-2 w-full rounded-full bg-muted/60 overflow-hidden">
+            <div
+              className={`h-full transition-all rounded-full ${
+                evalRes.isOfficiallyConfirmed
+                  ? "bg-emerald-500"
+                  : evalRes.probabilityPercentage >= 75
+                    ? "bg-gold-500"
+                    : evalRes.probabilityPercentage >= 50
+                      ? "bg-blue-500"
+                      : "bg-stone-500"
+              }`}
+              style={{ width: `${evalRes.probabilityPercentage}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>
+              {pred.droughtStats
+                ? `Last run: v${pred.droughtStats.lastVersion} (~${Math.round(pred.droughtStats.patchesSinceLastRun)} patches ago)`
+                : `${evalRes.independentSourceCount} independent source(s)`}
+            </span>
+            {evalRes.contradictingEvidenceCount > 0 ? (
+              <span className="text-amber-500 font-medium">
+                {evalRes.contradictingEvidenceCount} conflicting report(s)
+              </span>
+            ) : pred.automationSource === "drought-engine" || pred.automationSource === "automated-feed" ? (
+              <span className="text-[10px] font-mono text-gold-500/90">
+                {pred.bannerType === "CHRONICLED_WISH" ? "Chronicled Due" : "Auto-Drought"}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-1 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">Player Target Assessment:</span>
+            <span className={canAfford ? "text-emerald-500 font-semibold" : "text-amber-500 font-semibold"}>
+              {canAfford ? "Guarantee Ready" : `Need ~${wishesNeeded} more wishes`}
+            </span>
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            {days === 0
+              ? `Live now in v${pred.estimatedVersion} Phase ${pred.estimatedPhase}.`
+              : `Estimated v${pred.estimatedVersion} Phase ${pred.estimatedPhase} gives ~${days} days to save.`}
+          </p>
+        </div>
+      </div>
+
+      <div className="p-3 border-t border-border/60 bg-muted/20 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => onInspect(pred)}
+          className="text-xs text-gold-600 dark:text-gold-400 hover:underline flex items-center gap-1 font-medium"
+        >
+          <Info className="w-3.5 h-3.5" />
+          Why this percentage?
+        </button>
+
+        <span className="text-[10px] text-muted-foreground font-mono">
+          {pred.evidence.length} evidence citation(s)
+        </span>
+      </div>
+    </Card>
+  );
+});

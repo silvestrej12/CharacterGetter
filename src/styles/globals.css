@@ -54,12 +54,37 @@
   }
 
   .cg-wide-modal {
-    max-height: 85vh;
+    max-height: 88vh;
+  }
+
+  /* Viewport-portaled modal backdrop aligned to scaled Header (3.5rem) and Sidebar (16rem) */
+  .cg-modal-backdrop {
+    position: fixed;
+    top: calc(3.5rem * var(--app-display-scale, 1.25));
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(2, 5, 14, 0.90);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  @media (min-width: 1024px) {
+    .cg-modal-backdrop {
+      left: calc(16rem * var(--app-display-scale, 1.25));
+    }
   }
 
   body {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.6;
+  }
+
+  /* High-contrast native select menus & options in dark mode */
+  .dark select,
+  .dark option {
+    background-color: #132242;
+    color: #eef2fa;
   }
 
   button:not(:disabled),
@@ -103,7 +128,7 @@
     --secondary-foreground: 240 16% 93%;
 
     --muted: 218 46% 20%;
-    --muted-foreground: 217 28% 75%; /* #AEBBD0 Secondary Text */
+    --muted-foreground: 217 30% 80%; /* High-contrast secondary text */
 
     --accent: 217 50% 28%;           /* #243F6B Celestial Blue */
     --accent-foreground: 42 80% 75%; /* #F2D38A Bright Gold */
@@ -111,7 +136,7 @@
     --destructive: 349 72% 45%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 41 44% 55% / 0.28;     /* subtle gold-tinted border */
+    --border: 41 46% 58% / 0.34;     /* crisp gold-tinted border */
     --input: 218 42% 28%;
     --ring: 42 80% 75%;              /* #F2D38A */
   }
@@ -173,11 +198,26 @@
   box-shadow: 0 10px 30px -6px rgba(4, 9, 22, 0.65), inset 0 0 0 1px rgba(242, 211, 138, 0.14);
 }
 
-/* Deep navy modal surface with refined gold border */
+/* Modal surface with high-visibility gold frame & elevation (light & dark aware) */
 .genshin-modal {
-  background: linear-gradient(180deg, rgba(23, 39, 70, 0.97) 0%, rgba(16, 27, 53, 0.98) 100%);
-  border: 1px solid rgba(210, 183, 119, 0.42);
-  box-shadow: 0 24px 60px -12px rgba(2, 6, 18, 0.85), inset 0 0 0 1px rgba(242, 211, 138, 0.08);
+  background: hsl(var(--card));
+  border: 2px solid rgba(215, 182, 109, 0.82);
+  border-top: 3px solid #D7B66D;
+  box-shadow:
+    0 0 0 1px rgba(215, 182, 109, 0.25),
+    0 24px 64px -10px rgba(2, 6, 18, 0.5);
+}
+
+.dark .genshin-modal {
+  --muted-foreground: 215 32% 82%;
+  --foreground: 220 25% 96%;
+  background: linear-gradient(180deg, #1b315c 0%, #112142 100%);
+  border: 2px solid rgba(242, 211, 138, 0.86);
+  border-top: 3.5px solid #F2D38A;
+  box-shadow:
+    0 0 0 1px rgba(242, 211, 138, 0.32),
+    0 0 48px -4px rgba(242, 211, 138, 0.36),
+    0 32px 84px -10px rgba(0, 0, 0, 0.96);
 }
 
 /* Filigree decorative corners */

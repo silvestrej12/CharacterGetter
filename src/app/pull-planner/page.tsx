@@ -10,6 +10,7 @@ import { AmountStepper } from "@/components/ui/amount-stepper";
 import { Pagination } from "@/components/ui/pagination";
 import { Badge } from "@/components/ui/badge";
 import { ElementIcon } from "@/components/ui/element-icon";
+import { PrimogemIcon, IntertwinedFateIcon } from "@/components/ui/primogem-icon";
 import {
   totalAvailableWishes,
   primogemsToWishes,
@@ -32,7 +33,11 @@ import {
   useWishPlannerMeta,
   usePlayerCharacters,
   useWishHistory,
+  useCharacterTargets,
+  useWishAllocations,
+  useMultiTargetPlannerSettings,
 } from "@/lib/hooks/use-local-player";
+import { MultiTargetPlannerSection } from "@/components/pull-planner/multi-target-planner-section";
 import { wishPlannerRepo } from "@/lib/repositories/WishPlannerRepository";
 import { localDb, LocalWishHistoryRecord, WishResultType } from "@/lib/db/indexed-db";
 import {
@@ -151,6 +156,9 @@ export default function PullPlannerPage() {
   const { banners } = useBannerTracking();
   const { meta: wishPlannerMeta } = useWishPlannerMeta();
   const { characters: ownedCharacters } = usePlayerCharacters();
+  const { targets: multiTargets } = useCharacterTargets();
+  const { allocationsByTargetId } = useWishAllocations();
+  const { settings: multiSettings } = useMultiTargetPlannerSettings();
 
   // Local Wish Log filter state (drives compound-indexed Dexie query)
   const [wishFilterBanner, setWishFilterBanner] = React.useState<"ALL" | LocalWishHistoryRecord["bannerType"]>("ALL");
@@ -698,6 +706,16 @@ export default function PullPlannerPage() {
 
   // Simulating banner: shared cached Hybrid Banner Radar (zero duplicate fetches)
   const { predictions } = useHybridBannerRadar();
+  const bannerVersionByCharId = React.useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of predictions) {
+      if (!map.has(p.characterId)) {
+        map.set(p.characterId, `v${p.estimatedVersion} P${p.estimatedPhase}`);
+      }
+    }
+    return map;
+  }, [predictions]);
+  const sharedCharBanner = banners.find((b) => b.bannerType === "CHARACTER_EVENT");
   const sortedTargets = React.useMemo(() => {
     const fiveStars = predictions.filter((p) => p.rarity === 5);
     const pool = fiveStars.length > 0 ? fiveStars : predictions;
@@ -885,16 +903,13 @@ export default function PullPlannerPage() {
   return (
     <AppShell>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border/60">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            Wish & Pull Planner
-            <span className="text-xs font-mono font-normal px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
-              Milestone 3
-            </span>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+            Wish &amp; Pull Planner
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Pity simulation, worst-case budget guarantee, savings forecasts, and pull history.
+          <p className="text-sm text-muted-foreground mt-1">
+            Multi-character target queue, wish allocation, shared pity tracking, savings forecasts, and pull history.
           </p>
         </div>
 
@@ -929,6 +944,25 @@ export default function PullPlannerPage() {
           </Button>
         </div>
       </div>
+
+      {/* Multi-Character Banner Target Queue, Wish Allocation & Scenario Simulator */}
+      {activeTab === "calculator" && (
+        <MultiTargetPlannerSection
+          targets={multiTargets}
+          allocationsByTargetId={allocationsByTargetId}
+          allocationMode={multiSettings.allocationMode}
+          projectedSavingsEnabled={multiSettings.projectedSavingsEnabled}
+          projectedWishes={savings.totalProjectedWishes}
+          primogems={primogems}
+          intertwinedFates={fates}
+          sharedPity={pity}
+          sharedGuaranteed={isGuaranteed}
+          lastFiveStar={sharedCharBanner?.lastFiveStar}
+          lastFiveStarFeatured={sharedCharBanner?.lastFiveStarFeatured}
+          ownedCharacters={ownedCharacters}
+          bannerVersionByCharId={bannerVersionByCharId}
+        />
+      )}
 
       {/* Simulating Banner picker (driven by the Banner Radar) */}
       {activeTab !== "history" && sortedTargets.length > 0 && (
@@ -1011,7 +1045,10 @@ export default function PullPlannerPage() {
             <CardContent className="space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="vault-primogems-input" className="text-xs font-semibold text-foreground flex items-center justify-between">
-                  <span>Primogems</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <PrimogemIcon className="w-4 h-4 shrink-0" />
+                    Primogems
+                  </span>
                   <span className="font-mono text-xs text-gold-500">
                     ≈ {wishesFromPrimos} Wishes
                   </span>
@@ -1032,8 +1069,9 @@ export default function PullPlannerPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="vault-fates-input" className="text-xs font-semibold text-foreground block">
-                  Intertwined Fates (Direct)
+                <label htmlFor="vault-fates-input" className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <IntertwinedFateIcon className="w-4 h-4 shrink-0" />
+                  <span>Intertwined Fates (Direct)</span>
                 </label>
                 <AmountStepper
                   id="vault-fates-input"
@@ -1386,14 +1424,21 @@ export default function PullPlannerPage() {
                         triggerLabel="Wish Formula"
                       />
                     </div>
-                    <p className="text-2xl sm:text-3xl font-extrabold text-foreground mt-0.5">
-                      {availableWishes}{" "}
+                    <p className="text-2xl sm:text-3xl font-extrabold text-foreground mt-0.5 flex items-center gap-2">
+                      <IntertwinedFateIcon className="w-7 h-7 shrink-0" />
+                      <span>{availableWishes}</span>{" "}
                       <span className="text-xs sm:text-sm font-normal text-muted-foreground">Available Wishes</span>
                     </p>
                   </div>
-                  <div className="text-left sm:text-right text-xs text-muted-foreground font-mono">
-                    <p>{primogems.toLocaleString()} Primos ({wishesFromPrimos} Wishes + {leftoverPrimos} Leftover)</p>
-                    <p>+ {fates} Intertwined Fates</p>
+                  <div className="text-left sm:text-right text-xs text-muted-foreground font-mono space-y-1">
+                    <p className="inline-flex items-center sm:justify-end gap-1.5">
+                      <PrimogemIcon className="w-4 h-4 shrink-0" />
+                      {primogems.toLocaleString()} Primos ({wishesFromPrimos} Wishes + {leftoverPrimos} Leftover)
+                    </p>
+                    <p className="flex items-center sm:justify-end gap-1.5">
+                      <IntertwinedFateIcon className="w-4 h-4 shrink-0" />
+                      + {fates} Intertwined Fates
+                    </p>
                   </div>
                 </div>
 

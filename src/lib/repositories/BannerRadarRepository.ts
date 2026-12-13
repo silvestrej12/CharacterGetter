@@ -144,8 +144,9 @@ export function mergeHybridRadarPredictions(options: {
   historyBanners: WishEventBanner[];
   seedPredictions?: BannerPrediction[];
   now?: Date;
+  forceRecalculate?: boolean;
 }): HybridRadarResult {
-  const { feed, historyBanners, now = new Date() } = options;
+  const { feed, historyBanners, now = new Date(), forceRecalculate = false } = options;
   const seeds = options.seedPredictions ?? getBannerPredictions();
 
   const activeBanners = getActiveWishBanners(historyBanners, now);
@@ -160,10 +161,11 @@ export function mergeHybridRadarPredictions(options: {
   const feedPreds = (feed?.predictions ?? []).map((p) => hydrateFeedPrediction(p, now));
 
   // Fast path: if daily feed is fresh (<24h), covers the active version, and already has full predictions,
-  // avoid redundantly re-scoring all 100+ historical banners on the main thread
+  // avoid redundantly re-scoring all 100+ historical banners on the main thread (unless user clicked Refresh)
   const feedAgeMs = feed?.generatedAt ? now.getTime() - Date.parse(feed.generatedAt) : Infinity;
   const activeVersion = activeBanners[0]?.version;
   const feedCoversLatest =
+    !forceRecalculate &&
     Boolean(feed) &&
     feedPreds.length >= 6 &&
     !Number.isNaN(feedAgeMs) &&
@@ -188,6 +190,17 @@ export function mergeHybridRadarPredictions(options: {
   // 1. Live scheduled official banners first (if paimon.moe already published next patch)
   liveDrought.filter((p) => p.automationSource === "paimon-moe-scheduled").forEach(pushUnique);
 
+  // 1b. Officially confirmed Special Program announcements (always supersede non-official drought guesses)
+  feedPreds.filter((p) => p.evaluation.isOfficiallyConfirmed).forEach(pushUnique);
+  seeds
+    .filter((s) => s.evaluation.isOfficiallyConfirmed)
+    .forEach((s) =>
+      pushUnique({
+        ...s,
+        automationSource: "seed",
+      })
+    );
+
   // 2. Automated GitHub Action feed (pre-resolved metadata + Reddit reliable citations + drought)
   feedPreds.forEach(pushUnique);
 
@@ -202,7 +215,25 @@ export function mergeHybridRadarPredictions(options: {
     })
   );
 
-  merged.sort((a, b) => {
+  // If a version already has officially confirmed banners for BOTH Phase 1 and Phase 2,
+  // remove any unconfirmed/speculative excess banners targeting that same version.
+  const officialPhasesByVersion = new Map<string, Set<number>>();
+  for (const item of merged) {
+    if (item.evaluation.isOfficiallyConfirmed) {
+      const phases = officialPhasesByVersion.get(item.estimatedVersion) ?? new Set<number>();
+      phases.add(item.estimatedPhase);
+      officialPhasesByVersion.set(item.estimatedVersion, phases);
+    }
+  }
+  const finalized = merged.filter((item) => {
+    const phases = officialPhasesByVersion.get(item.estimatedVersion);
+    if (phases && phases.has(1) && phases.has(2)) {
+      return item.evaluation.isOfficiallyConfirmed;
+    }
+    return true;
+  });
+
+  finalized.sort((a, b) => {
     if (a.evaluation.isOfficiallyConfirmed !== b.evaluation.isOfficiallyConfirmed) {
       return a.evaluation.isOfficiallyConfirmed ? -1 : 1;
     }
@@ -224,7 +255,7 @@ export function mergeHybridRadarPredictions(options: {
           : "seed-fallback";
 
   return {
-    predictions: merged,
+    predictions: finalized,
     generatedAt: feed?.generatedAt,
     mode,
     sourcesChecked: feed?.sourcesChecked ?? [],
@@ -260,13 +291,22 @@ export class BannerRadarRepository {
     if (!forceRefresh && this.inflightSnapshot) return this.inflightSnapshot;
 
     this.inflightSnapshot = (async () => {
-      const [feed, hist] = await Promise.all([
+      const [feedRes, histRes] = await Promise.allSettled([
         this.getAutomatedFeed(forceRefresh),
         wishEventHistoryRepo.getBanners(forceRefresh),
       ]);
+      const feed = feedRes.status === "fulfilled" ? feedRes.value : this.cachedFeed;
+      const hist: WishHistoryFetchResult =
+        histRes.status === "fulfilled"
+          ? histRes.value
+          : {
+              banners: this.cachedSnapshot?.historyBanners ?? [],
+              source: this.cachedSnapshot?.historySource ?? "empty",
+            };
       const radar = mergeHybridRadarPredictions({
         feed,
         historyBanners: hist.banners,
+        forceRecalculate: forceRefresh,
       });
       const snapshot: SharedRadarSnapshot = {
         radar,
@@ -318,12 +358,22 @@ export function useHybridBannerRadar() {
     }
   );
   const [isRefreshing, setIsRefreshing] = React.useState(false);
+  const [lastRefreshedAt, setLastRefreshedAt] = React.useState<string | null>(null);
+  const [refreshError, setRefreshError] = React.useState<string | null>(null);
 
   const refresh = React.useCallback(async (forceRefresh = false) => {
     setIsRefreshing(true);
+    setRefreshError(null);
     try {
       const next = await bannerRadarRepo.getSharedSnapshot(forceRefresh);
       setSnapshot(next);
+      if (forceRefresh) {
+        setLastRefreshedAt(
+          new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        );
+      }
+    } catch (err) {
+      setRefreshError(err instanceof Error ? err.message : "Failed to refresh banner radar.");
     } finally {
       setIsRefreshing(false);
     }
@@ -348,6 +398,8 @@ export function useHybridBannerRadar() {
     historyBanners: snapshot.historyBanners,
     historySource: snapshot.historySource,
     isRefreshing,
+    lastRefreshedAt,
+    refreshError,
     refresh,
   };
 }

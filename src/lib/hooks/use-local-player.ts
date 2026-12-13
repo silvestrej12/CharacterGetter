@@ -1,9 +1,15 @@
 import * as React from "react";
 import Dexie from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
-import { localDb, LocalWishHistoryRecord } from "@/lib/db/indexed-db";
+import { localDb, LocalWishHistoryRecord, MultiTargetPlannerSettings } from "@/lib/db/indexed-db";
 import { localPlayerRepo, DEFAULT_PROFILE_ID } from "@/lib/repositories/LocalPlayerRepository";
 import { WISH_PLANNER_META_KEY, WishPlannerMeta } from "@/lib/repositories/WishPlannerRepository";
+import {
+  characterTargetRepo,
+  DEFAULT_MULTI_TARGET_SETTINGS,
+  MULTI_TARGET_SETTINGS_KEY,
+  sortCharacterTargets,
+} from "@/lib/repositories/CharacterTargetRepository";
 
 /**
  * Initializes Dexie on mount (once) and returns reactive player profile.
@@ -184,5 +190,84 @@ export function usePlayerCharacters() {
   return {
     characters: combined,
     isLoading: chars === undefined,
+  };
+}
+
+/**
+ * Reactive multi-character banner targets (auto-migrates legacy single target idempotently).
+ */
+export function useCharacterTargets() {
+  React.useEffect(() => {
+    characterTargetRepo.ensureMigrated().catch(console.error);
+  }, []);
+
+  const rows = useLiveQuery(
+    () => (localDb ? localDb.characterTargets.toArray() : []),
+    []
+  );
+
+  const targets = React.useMemo(
+    () => (rows ? sortCharacterTargets(rows) : []),
+    [rows]
+  );
+
+  return {
+    targets,
+    isLoading: rows === undefined,
+  };
+}
+
+/**
+ * Reactive manual wish allocations keyed by targetId.
+ */
+export function useWishAllocations() {
+  React.useEffect(() => {
+    characterTargetRepo.ensureMigrated().catch(console.error);
+  }, []);
+
+  const rows = useLiveQuery(
+    () => (localDb ? localDb.wishAllocations.toArray() : []),
+    []
+  );
+
+  const allocationsByTargetId = React.useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of rows ?? []) {
+      map.set(r.targetId, r.allocatedWishes);
+    }
+    return map;
+  }, [rows]);
+
+  return {
+    allocations: rows ?? [],
+    allocationsByTargetId,
+    isLoading: rows === undefined,
+  };
+}
+
+/**
+ * Reactive multi-target planner settings (allocation mode, projected savings toggle, ruleset).
+ */
+export function useMultiTargetPlannerSettings() {
+  React.useEffect(() => {
+    characterTargetRepo.ensureMigrated().catch(console.error);
+  }, []);
+
+  const rec = useLiveQuery(
+    () => (localDb ? localDb.settings.get(MULTI_TARGET_SETTINGS_KEY) : undefined),
+    []
+  );
+
+  const settings: MultiTargetPlannerSettings = React.useMemo(() => {
+    const raw = rec?.value as Partial<MultiTargetPlannerSettings> | undefined;
+    return {
+      ...DEFAULT_MULTI_TARGET_SETTINGS,
+      ...raw,
+    };
+  }, [rec]);
+
+  return {
+    settings,
+    isLoading: rec === undefined,
   };
 }

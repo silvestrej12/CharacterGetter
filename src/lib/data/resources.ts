@@ -1,66 +1,247 @@
-// Canonical resource catalogue — game reference data only, no player quantities here
+// Centralized shared Resource Catalog & Character/Weapon material mappings.
+// Pure game reference data (sourced from genshin-db + Enka.Network UI) — NO player quantities here.
+
+import generatedResources from "./generated/genshin-db-resources.json";
+import generatedCharacterMaterials from "./generated/genshin-db-character-materials.json";
+import generatedWeaponMaterials from "./generated/genshin-db-weapon-materials.json";
 
 export type ResourceCategory =
   | "currency"
   | "exp"
+  | "weapon_exp"
   | "ascension_gem"
   | "boss_material"
   | "talent_book"
   | "talent_boss"
+  | "crown"
   | "local_specialty"
   | "common_material"
   | "weapon_material";
 
 export interface ResourceDefinition {
   id: string;
+  itemIdNum?: number;
   name: string;
   category: ResourceCategory;
+  subcategory?: string;
+  rarity: number;
   description: string;
-  icon: string; // lucide icon name
-  color: string; // tailwind color class
+  iconUrl?: string;
+  icon: string; // lucide fallback icon name
+  color: string; // tailwind color key
+  domainName?: string;
+  bossName?: string;
+  farmingDays?: string[];
+  sources?: string[];
+  associatedCharacters?: string[];
+  associatedWeapons?: string[];
+  gameVersion?: string;
+  source?: string;
 }
 
-export const RESOURCE_CATALOGUE: ResourceDefinition[] = [
-  // ── Currency ─────────────────────────────────────────────────────────
-  { id: "mora", name: "Mora", category: "currency", description: "Primary in-game currency used for virtually all upgrades.", icon: "Coins", color: "amber" },
-  { id: "primogems", name: "Primogems", category: "currency", description: "Premium currency used to obtain Intertwined Fates.", icon: "Gem", color: "blue" },
-  { id: "intertwined-fate", name: "Intertwined Fate", category: "currency", description: "Used on Character and Weapon Event Wishes.", icon: "Sparkles", color: "purple" },
+export interface MaterialCostEntry {
+  resourceId: string;
+  name: string;
+  count: number;
+}
 
-  // ── EXP Books ────────────────────────────────────────────────────────
-  { id: "heros-wit", name: "Hero's Wit", category: "exp", description: "Provides 20,000 Character EXP.", icon: "BookOpen", color: "orange" },
-  { id: "adventurers-experience", name: "Adventurer's Experience", category: "exp", description: "Provides 5,000 Character EXP.", icon: "BookOpen", color: "blue" },
-  { id: "wanderers-advice", name: "Wanderer's Advice", category: "exp", description: "Provides 1,000 Character EXP.", icon: "BookOpen", color: "teal" },
+export interface CharacterMaterialMap {
+  characterId: string;
+  characterName: string;
+  ascensionCosts: Record<string, MaterialCostEntry[]>;
+  talentCosts: Record<string, MaterialCostEntry[]>;
+  talentBookIds: string[];
+  normalBossMaterialId?: string;
+  weeklyBossMaterialId?: string;
+  localSpecialtyId?: string;
+  farmingDays?: string[];
+  domainName?: string;
+}
 
-  // ── Ascension Gems ───────────────────────────────────────────────────
-  { id: "agnidus-agate-chunk", name: "Agnidus Agate Chunk", category: "ascension_gem", description: "Pyro ascension gem (Chunk tier).", icon: "Gem", color: "red" },
-  { id: "varunada-lazurite-chunk", name: "Varunada Lazurite Chunk", category: "ascension_gem", description: "Hydro ascension gem (Chunk tier).", icon: "Gem", color: "blue" },
-  { id: "vayuda-turquoise-chunk", name: "Vayuda Turquoise Chunk", category: "ascension_gem", description: "Anemo ascension gem (Chunk tier).", icon: "Gem", color: "teal" },
-  { id: "vajrada-amethyst-chunk", name: "Vajrada Amethyst Chunk", category: "ascension_gem", description: "Electro ascension gem (Chunk tier).", icon: "Gem", color: "purple" },
-  { id: "nagadus-emerald-chunk", name: "Nagadus Emerald Chunk", category: "ascension_gem", description: "Dendro ascension gem (Chunk tier).", icon: "Gem", color: "green" },
-  { id: "shivada-jade-chunk", name: "Shivada Jade Chunk", category: "ascension_gem", description: "Cryo ascension gem (Chunk tier).", icon: "Gem", color: "sky" },
-  { id: "prithiva-topaz-chunk", name: "Prithiva Topaz Chunk", category: "ascension_gem", description: "Geo ascension gem (Chunk tier).", icon: "Gem", color: "yellow" },
+export interface WeaponMaterialMap {
+  weaponId: string;
+  weaponName: string;
+  ascensionCosts: Record<string, MaterialCostEntry[]>;
+  domainMaterialIds: string[];
+  farmingDays?: string[];
+  domainName?: string;
+}
 
-  // ── Talent Books ─────────────────────────────────────────────────────
-  { id: "teachings-of-freedom", name: "Teachings of Freedom", category: "talent_book", description: "Mon/Thu talent book — Freedom series.", icon: "BookOpen", color: "teal" },
-  { id: "guide-to-freedom", name: "Guide to Freedom", category: "talent_book", description: "Mon/Thu talent book — Freedom series (★★★).", icon: "BookOpen", color: "teal" },
-  { id: "philosophies-of-freedom", name: "Philosophies of Freedom", category: "talent_book", description: "Mon/Thu talent book — Freedom series (★★★★).", icon: "BookOpen", color: "teal" },
-  { id: "teachings-of-ballad", name: "Teachings of Ballad", category: "talent_book", description: "Wed/Sat talent book — Ballad series.", icon: "BookOpen", color: "purple" },
-  { id: "guide-to-ballad", name: "Guide to Ballad", category: "talent_book", description: "Wed/Sat talent book — Ballad series (★★★).", icon: "BookOpen", color: "purple" },
-  { id: "philosophies-of-ballad", name: "Philosophies of Ballad", category: "talent_book", description: "Wed/Sat talent book — Ballad series (★★★★).", icon: "BookOpen", color: "purple" },
-  { id: "teachings-of-gold", name: "Teachings of Gold", category: "talent_book", description: "Tue/Fri talent book — Gold series.", icon: "BookOpen", color: "amber" },
-  { id: "guide-to-gold", name: "Guide to Gold", category: "talent_book", description: "Tue/Fri talent book — Gold series (★★★).", icon: "BookOpen", color: "amber" },
-  { id: "philosophies-of-gold", name: "Philosophies of Gold", category: "talent_book", description: "Tue/Fri talent book — Gold series (★★★★).", icon: "BookOpen", color: "amber" },
+export interface MaterialRequirementSummary {
+  resourceId: string;
+  name: string;
+  category: ResourceCategory;
+  rarity: number;
+  iconUrl?: string;
+  required: number;
+  owned: number;
+  missing: number;
+  domainName?: string;
+  bossName?: string;
+  farmingDays?: string[];
+}
 
-  // ── Boss / Crown ──────────────────────────────────────────────────────
-  { id: "crown-of-insight", name: "Crown of Insight", category: "talent_boss", description: "Required to level any talent from 9 to 10.", icon: "Crown", color: "gold" },
-  { id: "shadow-of-the-warrior", name: "Shadow of the Warrior", category: "talent_boss", description: "Raiden Shogun talent boss drop.", icon: "Zap", color: "purple" },
-  { id: "tail-of-boreas", name: "Tail of Boreas", category: "talent_boss", description: "Wolf of the North weekly drop.", icon: "Wind", color: "sky" },
-];
+export const RESOURCE_CATALOG_VERSION = "5.2.15";
+
+export const RESOURCE_CATALOGUE: ResourceDefinition[] =
+  generatedResources as unknown as ResourceDefinition[];
+
+export const CHARACTER_MATERIAL_MAPS: Record<string, CharacterMaterialMap> =
+  generatedCharacterMaterials as unknown as Record<string, CharacterMaterialMap>;
+
+export const WEAPON_MATERIAL_MAPS: Record<string, WeaponMaterialMap> =
+  generatedWeaponMaterials as unknown as Record<string, WeaponMaterialMap>;
+
+const RESOURCE_BY_ID = new Map<string, ResourceDefinition>(
+  RESOURCE_CATALOGUE.map((r) => [r.id, r])
+);
+
+/** Legacy snake_case or alias resource IDs mapped to canonical kebab-case IDs. */
+export const LEGACY_RESOURCE_ID_MAP: Record<string, string> = {
+  crown_of_insight: "crown-of-insight",
+  intertwined_fate: "intertwined-fate",
+  acquaint_fate: "acquaint-fate",
+  heros_wit: "heros-wit",
+  primogem: "primogems",
+};
+
+export function normalizeResourceId(id: string): string {
+  const trimmed = id.trim().toLowerCase();
+  if (LEGACY_RESOURCE_ID_MAP[trimmed]) return LEGACY_RESOURCE_ID_MAP[trimmed];
+  if (RESOURCE_BY_ID.has(trimmed)) return trimmed;
+  const kebab = trimmed.replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return LEGACY_RESOURCE_ID_MAP[kebab] ?? kebab;
+}
 
 export function getResourceById(id: string): ResourceDefinition | undefined {
-  return RESOURCE_CATALOGUE.find((r) => r.id === id);
+  return RESOURCE_BY_ID.get(normalizeResourceId(id));
 }
 
 export function getResourcesByCategory(category: ResourceCategory): ResourceDefinition[] {
   return RESOURCE_CATALOGUE.filter((r) => r.category === category);
+}
+
+export function getCharacterMaterialMap(characterId: string): CharacterMaterialMap | undefined {
+  const key = characterId.trim().toLowerCase();
+  return CHARACTER_MATERIAL_MAPS[key];
+}
+
+export function getWeaponMaterialMap(weaponId: string): WeaponMaterialMap | undefined {
+  const key = weaponId.trim().toLowerCase();
+  return WEAPON_MATERIAL_MAPS[key];
+}
+
+/**
+ * Calculates exact required and missing materials for a character's ascension phases
+ * and each individual talent (Normal / Skill / Burst) against local player inventory.
+ */
+export function calculateCharacterMaterialRequirements(input: {
+  characterId: string;
+  currentAscension: number;
+  targetAscension: number;
+  currentTalents: [number, number, number];
+  targetTalents: [number, number, number];
+  ownedByResourceId: ReadonlyMap<string, number>;
+}): MaterialRequirementSummary[] {
+  const matMap = getCharacterMaterialMap(input.characterId);
+  if (!matMap) return [];
+
+  const totals = new Map<string, { name: string; required: number }>();
+
+  const addCost = (entry: MaterialCostEntry) => {
+    const rid = normalizeResourceId(entry.resourceId);
+    const prev = totals.get(rid);
+    if (prev) {
+      prev.required += entry.count;
+    } else {
+      totals.set(rid, { name: entry.name, required: entry.count });
+    }
+  };
+
+  // Ascension phases strictly between currentAscension and targetAscension
+  const startAsc = Math.max(0, Math.min(6, input.currentAscension));
+  const endAsc = Math.max(startAsc, Math.min(6, input.targetAscension));
+  for (let phase = startAsc + 1; phase <= endAsc; phase++) {
+    const items = matMap.ascensionCosts[`ascend${phase}`];
+    if (items) items.forEach(addCost);
+  }
+
+  // Talent levels independently for Normal, Skill, Burst
+  for (let i = 0; i < 3; i++) {
+    const cur = Math.max(1, Math.min(10, input.currentTalents[i]));
+    const tgt = Math.max(cur, Math.min(10, input.targetTalents[i]));
+    for (let lvl = cur + 1; lvl <= tgt; lvl++) {
+      const items = matMap.talentCosts[`lvl${lvl}`];
+      if (items) items.forEach(addCost);
+    }
+  }
+
+  return Array.from(totals.entries())
+    .map(([resourceId, { name, required }]) => {
+      const def = getResourceById(resourceId);
+      const owned = input.ownedByResourceId.get(resourceId) ?? 0;
+      return {
+        resourceId,
+        name: def?.name ?? name,
+        category: def?.category ?? "common_material",
+        rarity: def?.rarity ?? 1,
+        iconUrl: def?.iconUrl,
+        required,
+        owned,
+        missing: Math.max(0, required - owned),
+        domainName: def?.domainName,
+        bossName: def?.bossName,
+        farmingDays: def?.farmingDays,
+      };
+    })
+    .sort((a, b) => b.rarity - a.rarity || b.missing - a.missing || a.name.localeCompare(b.name));
+}
+
+/**
+ * Calculates exact required and missing weapon ascension materials
+ * between currentAscension and targetAscension against local player inventory.
+ */
+export function calculateWeaponMaterialRequirements(input: {
+  weaponId: string;
+  currentAscension: number;
+  targetAscension: number;
+  ownedByResourceId: ReadonlyMap<string, number>;
+}): MaterialRequirementSummary[] {
+  const matMap = getWeaponMaterialMap(input.weaponId);
+  if (!matMap) return [];
+
+  const totals = new Map<string, { name: string; required: number }>();
+
+  const startAsc = Math.max(0, Math.min(6, input.currentAscension));
+  const endAsc = Math.max(startAsc, Math.min(6, input.targetAscension));
+  for (let phase = startAsc + 1; phase <= endAsc; phase++) {
+    const items = matMap.ascensionCosts[`ascend${phase}`];
+    if (!items) continue;
+    for (const entry of items) {
+      const rid = normalizeResourceId(entry.resourceId);
+      const prev = totals.get(rid);
+      if (prev) prev.required += entry.count;
+      else totals.set(rid, { name: entry.name, required: entry.count });
+    }
+  }
+
+  return Array.from(totals.entries())
+    .map(([resourceId, { name, required }]) => {
+      const def = getResourceById(resourceId);
+      const owned = input.ownedByResourceId.get(resourceId) ?? 0;
+      return {
+        resourceId,
+        name: def?.name ?? name,
+        category: def?.category ?? "weapon_material",
+        rarity: def?.rarity ?? 1,
+        iconUrl: def?.iconUrl,
+        required,
+        owned,
+        missing: Math.max(0, required - owned),
+        domainName: def?.domainName,
+        bossName: def?.bossName,
+        farmingDays: def?.farmingDays,
+      };
+    })
+    .sort((a, b) => b.rarity - a.rarity || b.missing - a.missing || a.name.localeCompare(b.name));
 }

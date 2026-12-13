@@ -35,7 +35,7 @@ export const Header = React.memo(function Header() {
       {/* Left side: Dynamic current section indicator with chat emoji decoration */}
       <div className="flex items-center gap-4 sm:gap-6 pl-10 lg:pl-0 min-w-0">
         <div className="relative flex items-center gap-2 pb-1 pt-2 group">
-          <span className="text-xs font-bold tracking-widest uppercase text-[#F2D38A]">
+          <span className="text-sm font-bold tracking-widest uppercase text-[#F2D38A]">
             {sectionTitle}
           </span>
           <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-[#D7B66D] to-[#F2D38A] shadow-[0_0_8px_rgba(242,211,138,0.75)]" />
@@ -51,20 +51,20 @@ export const Header = React.memo(function Header() {
       {!hideHeaderDetails && (
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Primogems Pill */}
-          <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#111c33]/80 border border-sky-400/30 shadow-inner text-xs font-medium">
-            <PrimogemIcon className="w-4 h-4 shrink-0" />
-            <span className="font-mono font-bold text-amber-200 text-[11px] sm:text-xs">
+          <div className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#111c33]/85 border border-sky-400/35 shadow-inner text-sm font-medium">
+            <PrimogemIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            <span className="font-mono font-bold text-amber-200 text-xs sm:text-sm">
               {profile.primogems.toLocaleString()}
             </span>
           </div>
 
           {/* Intertwined Fates Pill */}
-          <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#111c33]/80 border border-purple-500/30 shadow-inner text-xs font-medium">
-            <IntertwinedFateIcon className="w-4 h-4 shrink-0" />
-            <span className="font-mono font-bold text-purple-200 text-[11px] sm:text-xs">
+          <div className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#111c33]/85 border border-purple-500/35 shadow-inner text-sm font-medium">
+            <IntertwinedFateIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            <span className="font-mono font-bold text-purple-200 text-xs sm:text-sm">
               {profile.intertwinedFates}
             </span>
-            <span className="hidden md:inline text-[10px] text-purple-300/70">
+            <span className="hidden md:inline text-xs text-purple-200/80">
               Intertwined Fates
             </span>
           </div>
@@ -72,22 +72,22 @@ export const Header = React.memo(function Header() {
           {/* Traveler Profile pill */}
           <Link
             to="/settings"
-            className="flex items-center gap-1.5 sm:gap-2.5 px-2 sm:px-3 py-1 rounded-xl bg-[#111c33]/80 border border-amber-500/20 text-xs shadow-sm hover:border-amber-500/40 transition-colors"
+            className="flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3.5 py-1 rounded-xl bg-[#111c33]/85 border border-amber-500/25 text-sm shadow-sm hover:border-amber-500/50 transition-colors"
           >
-            <div className="w-6 sm:w-7 h-6 sm:h-7 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 p-0.5 shadow-sm">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 p-0.5 shadow-sm">
               <div className="w-full h-full rounded-full bg-[#0d1627] flex items-center justify-center font-bold text-amber-300 text-xs">
-                <User className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-amber-300" />
+                <User className="w-3.5 h-3.5 text-amber-300" />
               </div>
             </div>
             <div className="hidden lg:block text-left">
-              <p className="font-bold text-foreground leading-tight text-xs">
+              <p className="font-bold text-foreground leading-tight text-sm">
                 {profile.travelerName}
               </p>
-              <p className="text-[10px] text-muted-foreground font-mono">
+              <p className="text-xs text-muted-foreground font-mono">
                 AR {profile.adventureRank} • WL {profile.worldLevel}
               </p>
             </div>
-            <Settings2 className="w-3.5 h-3.5 text-muted-foreground/60 hidden lg:block" />
+            <Settings2 className="w-4 h-4 text-muted-foreground/80 hidden lg:block" />
           </Link>
         </div>
       )}
