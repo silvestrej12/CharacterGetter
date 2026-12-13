@@ -43,6 +43,15 @@ export const GameCharacterSchema = z.object({
   baseDef: z.number().int().positive().optional(),
   iconUrl: z.string().url().optional(),
   splashUrl: z.string().url().optional(),
+  portraitUrl: z.string().optional(),
+  isUpcoming: z.boolean().optional(),
+  upcomingSource: z.enum(["official", "leak"]).optional(),
+  estimatedVersion: z.string().optional(),
+  estimatedPhase: z.union([z.literal(1), z.literal(2)]).optional(),
+  probabilityPercentage: z.number().min(0).max(100).optional(),
+  signatureWeapon: z.string().optional(),
+  radarSourceUrl: z.string().optional(),
+  roleHint: z.string().optional(),
 });
 
 export type GameCharacterType = z.infer<typeof GameCharacterSchema>;

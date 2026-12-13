@@ -6,7 +6,9 @@ import { CANONICAL_CHARACTERS } from "../data/canonical-characters";
 import {
   WishEventBanner,
   getActiveWishBanners,
+  parseBannerTimestampMs,
 } from "../repositories/WishEventHistoryRepository";
+import { ServerRegion } from "../utils/reset-schedule";
 import {
   evaluateBannerProbability,
   RadarEvidenceItem,
@@ -23,6 +25,20 @@ const STANDARD_FIVE_STAR_SLUGS = new Set([
   "dehya",
   "yumemizuki-mizuki",
   "mizuki",
+]);
+
+// Standard Wish 5★ weapons never get normal limited Weapon Event reruns
+export const STANDARD_FIVE_STAR_WEAPON_SLUGS = new Set([
+  "amos-bow",
+  "aquila-favonia",
+  "lost-prayer-to-the-sacred-winds",
+  "primordial-jade-winged-spear",
+  "skyward-atlas",
+  "skyward-blade",
+  "skyward-harp",
+  "skyward-pride",
+  "skyward-spine",
+  "wolfs-gravestone",
 ]);
 
 const ARCHON_SLUGS = new Set([
@@ -109,7 +125,7 @@ export function scoreDroughtCandidate(
 }
 
 export interface DroughtPrediction extends BannerPrediction {
-  automationSource: "drought-engine" | "paimon-moe-scheduled" | "automated-feed" | "seed";
+  automationSource: "hoyolab-official" | "drought-engine" | "paimon-moe-scheduled" | "automated-feed" | "seed";
   droughtStats?: {
     lastVersion: string;
     lastEndDate: string;
@@ -364,4 +380,194 @@ export function computeDeterministicRerunRadar(
   });
 
   return [...scheduledPredictions, ...droughtPredictions];
+}
+
+export interface WeaponDroughtPrediction {
+  id: string;
+  weaponId: string;
+  weaponName: string;
+  rarity: number;
+  weaponType: string;
+  secondaryStatType?: string;
+  estimatedVersion: string;
+  estimatedPhase: 1 | 2;
+  bannerType: "WEAPON_EVENT" | "CHRONICLED_WISH";
+  probabilityPercentage: number;
+  isOfficial?: boolean;
+  officialUrl?: string;
+  tier: "official" | "first-rerun" | "chronicled" | "overdue-rerun";
+  lastUpdated: string;
+  droughtStats: {
+    lastVersion: string;
+    lastEndDate: string;
+    daysSinceLastRun: number;
+    patchesSinceLastRun: number;
+    runCount: number;
+  };
+}
+
+export function scoreWeaponDroughtCandidate(
+  runCount: number,
+  patchesSince: number
+): { score: number; tier: "first-rerun" | "chronicled" | "overdue-rerun" } {
+  if (runCount === 1 && patchesSince >= 4 && patchesSince <= 10) {
+    const distFromPeak = Math.abs(patchesSince - 7.0);
+    return {
+      score: Math.max(35, Math.min(82, Math.round(82 - distFromPeak * 4.0))),
+      tier: "first-rerun",
+    };
+  }
+  const logBoost = Math.log2(Math.max(1.5, patchesSince - 2.0)) * 7.8;
+  const score = Math.max(35, Math.min(78, Math.round(46 + logBoost)));
+  return { score, tier: patchesSince >= 13 ? "chronicled" : "overdue-rerun" };
+}
+
+/**
+ * Deterministic, zero-AI Weapon Rerun Drought Engine.
+ *
+ * Computes rerun drought rankings for limited 5★ weapons from `Weapon Event` + `Chronicled Wish` banners,
+ * automatically excluding standard-pool 5★ weapons and currently active weapons.
+ */
+export function computeDeterministicWeaponRerunRadar(
+  banners: WishEventBanner[],
+  now: Date = new Date(),
+  limit = 10,
+  serverRegion?: ServerRegion
+): WeaponDroughtPrediction[] {
+  if (!banners || banners.length === 0) return [];
+
+  const nowMs = now.getTime();
+  const activeBanners = getActiveWishBanners(banners, now, serverRegion);
+  const activeWeaponSlugs = new Set<string>();
+  activeBanners.forEach((b) => {
+    if (b.bannerCategory === "Weapon Event" || b.bannerCategory === "Chronicled Wish") {
+      (b.featuredNames ?? []).forEach((n) => activeWeaponSlugs.add(normalizeCharacterSlug(n)));
+    }
+  });
+
+  const weaponBanners = banners.filter((b) => b.bannerCategory === "Weapon Event");
+  if (weaponBanners.length === 0) return [];
+
+  const currentVersion =
+    activeBanners.find((b) => b.version && b.version !== "1.0+")?.version ??
+    weaponBanners.find((b) => b.version && b.version !== "1.0+")?.version ??
+    "7.2";
+  const nextVersion = advanceGenshinVersion(currentVersion, 1);
+  const nextNextVersion = advanceGenshinVersion(currentVersion, 2);
+
+  const runHistory = new Map<
+    string,
+    {
+      displayName: string;
+      runCount: number;
+      lastEndMs: number;
+      lastEndDate: string;
+      lastVersion: string;
+    }
+  >();
+
+  for (const b of weaponBanners) {
+    const endMs = serverRegion
+      ? parseBannerTimestampMs(b.endTime, Boolean(b.timezoneDependent), serverRegion)
+      : parseBannerDateMs(b.endTime);
+    if (Number.isNaN(endMs) || endMs > nowMs) continue;
+
+    for (const rawName of b.featuredNames ?? []) {
+      const slug = normalizeCharacterSlug(rawName);
+      if (!slug || STANDARD_FIVE_STAR_WEAPON_SLUGS.has(slug)) continue;
+
+      const prev = runHistory.get(slug);
+      if (!prev) {
+        runHistory.set(slug, {
+          displayName: rawName,
+          runCount: 1,
+          lastEndMs: endMs,
+          lastEndDate: b.endTime.slice(0, 10),
+          lastVersion: b.version || "?",
+        });
+      } else {
+        prev.runCount += 1;
+        if (endMs > prev.lastEndMs) {
+          prev.lastEndMs = endMs;
+          prev.lastEndDate = b.endTime.slice(0, 10);
+          prev.lastVersion = b.version || prev.lastVersion;
+        }
+      }
+    }
+  }
+
+  // Update last-run timestamps from Chronicled Wish for weapons already seen in Weapon Event
+  for (const b of banners) {
+    if (b.bannerCategory !== "Chronicled Wish") continue;
+    const endMs = serverRegion
+      ? parseBannerTimestampMs(b.endTime, Boolean(b.timezoneDependent), serverRegion)
+      : parseBannerDateMs(b.endTime);
+    if (Number.isNaN(endMs) || endMs > nowMs) continue;
+
+    for (const rawName of b.featuredNames ?? []) {
+      const slug = normalizeCharacterSlug(rawName);
+      const prev = runHistory.get(slug);
+      if (prev && endMs > prev.lastEndMs) {
+        prev.runCount += 1;
+        prev.lastEndMs = endMs;
+        prev.lastEndDate = b.endTime.slice(0, 10);
+        prev.lastVersion = b.version || prev.lastVersion;
+      }
+    }
+  }
+
+  const scored = Array.from(runHistory.entries())
+    .filter(([slug]) => !activeWeaponSlugs.has(slug))
+    .map(([slug, stats]) => {
+      const daysSince = Math.max(0, Math.floor((nowMs - stats.lastEndMs) / 86_400_000));
+      const patchesSince = Math.round((daysSince / DAYS_PER_PATCH) * 10) / 10;
+      const { score, tier } = scoreWeaponDroughtCandidate(stats.runCount, patchesSince);
+      return { slug, stats, daysSince, patchesSince, score, tier };
+    })
+    .filter((item) => item.patchesSince >= 4)
+    .sort((a, b) => b.score - a.score || b.daysSince - a.daysSince || a.slug.localeCompare(b.slug));
+
+  const priorityLimit = Math.ceil(limit * 0.6);
+  const chronicledLimit = limit - priorityLimit;
+  const selected = [
+    ...scored.filter((s) => s.tier !== "chronicled").slice(0, priorityLimit),
+    ...scored.filter((s) => s.tier === "chronicled").slice(0, chronicledLimit),
+  ];
+
+  if (selected.length < limit) {
+    const picked = new Set(selected.map((s) => s.slug));
+    for (const item of scored) {
+      if (!picked.has(item.slug)) {
+        selected.push(item);
+        picked.add(item.slug);
+      }
+      if (selected.length >= limit) break;
+    }
+  }
+  selected.sort((a, b) => b.score - a.score || b.daysSince - a.daysSince || a.slug.localeCompare(b.slug));
+
+  return selected.map((item, idx) => {
+    const estVersion = idx < Math.ceil(limit / 2) ? nextVersion : nextNextVersion;
+    const estPhase: 1 | 2 = idx % 2 === 0 ? 1 : 2;
+    return {
+      id: `drought-weapon-${item.slug}-${estVersion.replace(".", "-")}`,
+      weaponId: item.slug,
+      weaponName: item.stats.displayName,
+      rarity: 5,
+      weaponType: "Weapon",
+      estimatedVersion: estVersion,
+      estimatedPhase: estPhase,
+      bannerType: item.tier === "chronicled" ? "CHRONICLED_WISH" : "WEAPON_EVENT",
+      probabilityPercentage: item.score,
+      tier: item.tier,
+      lastUpdated: now.toISOString(),
+      droughtStats: {
+        lastVersion: item.stats.lastVersion,
+        lastEndDate: item.stats.lastEndDate,
+        daysSinceLastRun: item.daysSince,
+        patchesSinceLastRun: item.patchesSince,
+        runCount: item.stats.runCount,
+      },
+    };
+  });
 }

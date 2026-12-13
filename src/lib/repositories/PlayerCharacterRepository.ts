@@ -2,6 +2,8 @@ import { localDb, LocalCharacterRecord, LocalCharacterProgression } from "@/lib/
 import { localPlayerRepo } from "@/lib/repositories/LocalPlayerRepository";
 import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
 import { GENSHIN_DB_CHARACTERS } from "@/lib/data/genshin-db-catalog";
+import { getBannerPredictions } from "@/lib/data/banner-radar-data";
+import { bannerRadarRepo } from "@/lib/repositories/BannerRadarRepository";
 import { playerWeaponRepo } from "@/lib/repositories/PlayerWeaponRepository";
 
 export interface OwnedCharacterWithProgress {
@@ -18,11 +20,21 @@ export interface OwnedCharacterWithProgress {
 }
 
 export class PlayerCharacterRepository {
-  async addCharacter(characterId: string): Promise<OwnedCharacterWithProgress> {
+  async addCharacter(
+    characterId: string,
+    fallbackMeta?: { name: string }
+  ): Promise<OwnedCharacterWithProgress> {
     await localPlayerRepo.initialize();
+    const cachedUpcoming = bannerRadarRepo
+      .getCachedSnapshot()
+      ?.radar.upcomingCharacters.find((c) => c.id === characterId);
+    const seedUpcoming = getBannerPredictions().find((p) => p.characterId === characterId);
     const def =
       CANONICAL_CHARACTERS.find((c) => c.id === characterId) ??
-      GENSHIN_DB_CHARACTERS.find((c) => c.id === characterId);
+      GENSHIN_DB_CHARACTERS.find((c) => c.id === characterId) ??
+      cachedUpcoming ??
+      (seedUpcoming ? { id: seedUpcoming.characterId, name: seedUpcoming.characterName } : undefined) ??
+      (fallbackMeta ? { id: characterId, name: fallbackMeta.name } : undefined);
     if (!def) {
       throw new Error(`Character not found in shared catalog: ${characterId}`);
     }
