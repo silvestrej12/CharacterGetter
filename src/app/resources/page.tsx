@@ -311,7 +311,7 @@ export default function ResourcesPage() {
 
       {/* Loading Skeleton */}
       {loadingCatalog && catalog.length === 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 9 }).map((_, idx) => (
             <Card key={idx} className="p-4 border-border/70 space-y-3 animate-pulse">
               <div className="flex items-center gap-3">
@@ -328,7 +328,7 @@ export default function ResourcesPage() {
       ) : (
         <>
           {/* Resource Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {visible.map((r) => {
               const hasTarget = r.target > 0;
               const pct = hasTarget ? Math.min(100, Math.round((r.quantity / r.target) * 100)) : null;

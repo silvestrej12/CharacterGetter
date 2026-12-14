@@ -4,11 +4,16 @@ import { cn } from "@/lib/utils";
 const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & { fantasy?: boolean }
->(({ className, fantasy, ...props }, ref) => (
+>(({ className, fantasy, draggable = false, onDragStart, ...props }, ref) => (
   <div
     ref={ref}
+    draggable={draggable}
+    onDragStart={(e) => {
+      if (!draggable) e.preventDefault();
+      onDragStart?.(e);
+    }}
     className={cn(
-      "rounded-xl bg-card text-card-foreground transition-all duration-200 dark:bg-[#172746]/85 dark:backdrop-blur-md",
+      "cg-no-drag rounded-xl bg-card text-card-foreground transition-all duration-200 dark:bg-[#172746]/85 dark:backdrop-blur-md",
       fantasy
         ? "filigree-corners border border-[#D7B66D]/35 shadow-card-fantasy dark:shadow-[0_6px_24px_-4px_rgba(4,9,22,0.55)] hover:border-[#F2D38A]/55"
         : "border border-border/80 dark:border-[#D7B66D]/25 shadow-sm dark:shadow-[0_4px_18px_-4px_rgba(4,9,22,0.45)]",

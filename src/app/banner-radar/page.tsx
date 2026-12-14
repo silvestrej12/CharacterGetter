@@ -613,7 +613,7 @@ export default function BannerRadarPage() {
       </div>
 
       {/* Predictions Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {filteredPredictions.map((pred) => (
           <PredictionCard
             key={pred.id}
@@ -1042,34 +1042,28 @@ const PredictionCard = React.memo(function PredictionCard({
         </Link>
       )}
 
-      <div className="p-4 space-y-3">
-        {/* Top Badge Line (non-wrapping, clean alignment) */}
+      <div className="p-5 space-y-3.5">
+        {/* Top Badge Line (clean essentials: Version/Phase + Official/Status) */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <Badge variant={pred.rarity === 5 ? "rarity-5" : "rarity-4"} className="text-xs shrink-0 whitespace-nowrap">
-            {"★".repeat(pred.rarity)}
-          </Badge>
-
-          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-muted/60 border border-border/60 text-foreground font-semibold whitespace-nowrap">
-              v{pred.estimatedVersion} · Phase {pred.estimatedPhase}
-            </span>
-            <span
-              className={`text-[11px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${
-                evalRes.isOfficiallyConfirmed
-                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                  : evalRes.status === "Corroborated"
-                    ? "bg-gold-500/15 text-gold-600 dark:text-gold-400 border-gold-500/30"
-                    : evalRes.status === "Disputed"
-                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                      : "bg-muted/50 text-muted-foreground border-border/60"
-              }`}
-            >
-              {statusLabel}
-            </span>
-          </div>
+          <span className="text-xs font-mono px-2.5 py-0.5 rounded-md bg-muted/60 border border-border/60 text-foreground font-semibold whitespace-nowrap">
+            v{pred.estimatedVersion} · Phase {pred.estimatedPhase}
+          </span>
+          <span
+            className={`text-xs font-semibold px-2.5 py-0.5 rounded-md border whitespace-nowrap ${
+              evalRes.isOfficiallyConfirmed
+                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                : evalRes.status === "Corroborated"
+                  ? "bg-gold-500/15 text-gold-600 dark:text-gold-400 border-gold-500/30"
+                  : evalRes.status === "Disputed"
+                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                    : "bg-muted/50 text-muted-foreground border-border/60"
+            }`}
+          >
+            {statusLabel}
+          </span>
         </div>
 
-        {/* Character Identity + Probability Score (separated cleanly so icons never collide) */}
+        {/* Character Identity + Probability Score */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
             <div className="pt-0.5 shrink-0">
@@ -1083,7 +1077,7 @@ const PredictionCard = React.memo(function PredictionCard({
                 {pred.characterName}
               </Link>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {pred.element} · {pred.weaponType} · {pred.isRerun ? "Rerun" : "New Debut"}
+                {pred.element} · {pred.weaponType} · {pred.isRerun ? "Rerun" : "Debut"}
               </p>
             </div>
           </div>
@@ -1092,72 +1086,47 @@ const PredictionCard = React.memo(function PredictionCard({
             <span className="text-2xl font-black font-mono text-gold-600 dark:text-gold-400 leading-none block">
               {evalRes.isOfficiallyConfirmed ? "100%" : `${evalRes.probabilityPercentage}%`}
             </span>
-            <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider mt-1">
-              {evalRes.confidenceLevel}
-            </p>
           </div>
         </div>
 
-        <div className="space-y-1">
-          <div className="h-2 w-full rounded-full bg-muted/60 overflow-hidden">
-            <div
-              className={`h-full transition-all rounded-full ${
-                evalRes.isOfficiallyConfirmed
-                  ? "bg-emerald-500"
-                  : evalRes.probabilityPercentage >= 75
-                    ? "bg-gold-500"
-                    : evalRes.probabilityPercentage >= 50
-                      ? "bg-blue-500"
-                      : "bg-stone-500"
-              }`}
-              style={{ width: `${evalRes.probabilityPercentage}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>
-              {pred.droughtStats
-                ? `Last run: v${pred.droughtStats.lastVersion} (~${Math.round(pred.droughtStats.patchesSinceLastRun)} patches ago)`
-                : `${evalRes.independentSourceCount} independent source(s)`}
-            </span>
-            {evalRes.contradictingEvidenceCount > 0 ? (
-              <span className="text-amber-500 font-medium">
-                {evalRes.contradictingEvidenceCount} conflicting report(s)
-              </span>
-            ) : pred.automationSource === "drought-engine" || pred.automationSource === "automated-feed" ? (
-              <span className="text-[10px] font-mono text-gold-500/90">
-                {pred.bannerType === "CHRONICLED_WISH" ? "Chronicled Due" : "Auto-Drought"}
-              </span>
-            ) : null}
-          </div>
+        <div className="h-2 w-full rounded-full bg-muted/60 overflow-hidden">
+          <div
+            className={`h-full transition-all rounded-full ${
+              evalRes.isOfficiallyConfirmed
+                ? "bg-emerald-500"
+                : evalRes.probabilityPercentage >= 75
+                  ? "bg-gold-500"
+                  : evalRes.probabilityPercentage >= 50
+                    ? "bg-blue-500"
+                    : "bg-stone-500"
+            }`}
+            style={{ width: `${evalRes.probabilityPercentage}%` }}
+          />
         </div>
 
-        <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-1 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Player Target Assessment:</span>
-            <span className={canAfford ? "text-emerald-500 font-semibold" : "text-amber-500 font-semibold"}>
-              {canAfford ? "Guarantee Ready" : `Need ~${wishesNeeded} more wishes`}
-            </span>
-          </div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
-            {days === 0
-              ? `Live now in v${pred.estimatedVersion} Phase ${pred.estimatedPhase}.`
-              : `Estimated v${pred.estimatedVersion} Phase ${pred.estimatedPhase} gives ~${days} days to save.`}
-          </p>
+        {/* Compact 1-Row Countdown & Readiness */}
+        <div className="flex items-center justify-between gap-2 text-xs pt-0.5">
+          <span className="text-muted-foreground font-mono">
+            {days === 0 ? "Live now" : `~${days}d until banner`}
+          </span>
+          <span className={canAfford ? "text-emerald-400 font-semibold" : "text-amber-400 font-semibold"}>
+            {canAfford ? "Guarantee Ready" : `Need ~${wishesNeeded} wishes`}
+          </span>
         </div>
       </div>
 
-      <div className="p-3 border-t border-border/60 bg-muted/20 flex items-center justify-between">
+      <div className="px-5 py-3 border-t border-border/60 bg-muted/20 flex items-center justify-between">
         <button
           type="button"
           onClick={() => onInspect(pred)}
-          className="text-xs text-gold-600 dark:text-gold-400 hover:underline flex items-center gap-1 font-medium"
+          className="text-xs text-gold-600 dark:text-gold-400 hover:underline flex items-center gap-1.5 font-medium"
         >
           <Info className="w-3.5 h-3.5" />
-          Why this percentage?
+          Details &amp; Sources ({pred.evidence.length})
         </button>
 
-        <span className="text-[10px] text-muted-foreground font-mono">
-          {pred.evidence.length} evidence citation(s)
+        <span className="text-[11px] text-amber-300/90 font-semibold">
+          {pred.rarity}★
         </span>
       </div>
     </Card>

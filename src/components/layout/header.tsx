@@ -20,7 +20,11 @@ const ROUTE_TITLES: Record<string, string> = {
   "/settings": "Settings",
 };
 
-export const Header = React.memo(function Header() {
+export const Header = React.memo(function Header({
+  sidebarCollapsed = false,
+}: {
+  sidebarCollapsed?: boolean;
+}) {
   const { pathname } = useLocation();
   const { profile: localProfile } = usePlayerProfile();
   const profile = localProfile ?? DEMO_PLAYER_PROFILE;
@@ -31,7 +35,11 @@ export const Header = React.memo(function Header() {
     pathname === "/" || pathname === "/dashboard" || pathname === "/settings";
 
   return (
-    <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 flex h-14 items-center justify-between border-b border-[#D7B66D]/25 bg-[#101B35]/92 backdrop-blur-xl px-3 sm:px-6 lg:px-8">
+    <header
+      className={`fixed top-0 left-0 right-0 z-30 flex h-14 items-center justify-between border-b border-[#D7B66D]/25 bg-[#101B35]/92 backdrop-blur-xl px-3 sm:px-6 lg:px-8 transition-all duration-200 ${
+        sidebarCollapsed ? "lg:left-[4.5rem]" : "lg:left-64"
+      }`}
+    >
       {/* Left side: Dynamic current section indicator with chat emoji decoration */}
       <div className="flex items-center gap-4 sm:gap-6 pl-10 lg:pl-0 min-w-0">
         <div className="relative flex items-center gap-2 pb-1 pt-2 group">

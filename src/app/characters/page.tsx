@@ -239,6 +239,7 @@ export default function CharactersPage() {
   const [selectedRarity, setSelectedRarity] = React.useState("All");
   const [selectedWeaponType, setSelectedWeaponType] = React.useState("All");
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [rosterTab, setRosterTab] = React.useState<"roster" | "upcoming">("roster");
   const [showTierFilter, setShowTierFilter] = React.useState(false);
   const [showWeaponFilter, setShowWeaponFilter] = React.useState(false);
   const [showElementFilter, setShowElementFilter] = React.useState(false);
@@ -1152,72 +1153,121 @@ return (
       );
     })()}
 
-    {/* Character Grid */}
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
-      {filteredCharacters.map((char) => (
-        <CharacterCard
-          key={char.characterId}
-          id={char.characterId}
-          name={char.name}
-          title={char.title}
-          element={char.element}
-          weaponType={char.weaponType}
-          rarity={char.rarity}
-          level={char.level}
-          constellation={char.constellation}
-          onClick={() => {
-            setActiveModalChar(char);
-            setModalTab("overview");
-            setSelectedPlaystyleId(null);
-          }}
-        />
-      ))}
+    {/* Section Tabs: My Roster vs Upcoming & Leaked */}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div
+        role="tablist"
+        aria-label="Character list view"
+        className="inline-flex items-center gap-1 p-1 rounded-xl bg-card/80 border border-border/70"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={rosterTab === "roster"}
+          onClick={() => setRosterTab("roster")}
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${
+            rosterTab === "roster"
+              ? "bg-gold-500/20 text-gold-300 border border-gold-500/45 shadow-sm"
+              : "text-muted-foreground hover:text-foreground border border-transparent"
+          }`}
+        >
+          <span>My Roster</span>
+          <span className="text-xs font-mono opacity-80">({filteredCharacters.length})</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={rosterTab === "upcoming"}
+          onClick={() => setRosterTab("upcoming")}
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${
+            rosterTab === "upcoming"
+              ? "bg-gold-500/20 text-gold-300 border border-gold-500/45 shadow-sm"
+              : "text-muted-foreground hover:text-foreground border border-transparent"
+          }`}
+        >
+          <Radar className="w-4 h-4 text-gold-400" />
+          <span>Upcoming &amp; Leaked</span>
+          <span className="text-xs font-mono opacity-80">({filteredUpcomingCharacters.length})</span>
+        </button>
+      </div>
+
+      {rosterTab === "upcoming" && (
+        <Link
+          to="/banner-radar"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-gold-400 hover:text-gold-300 transition-colors"
+        >
+          Open Banner Radar
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      )}
     </div>
 
-    {filteredCharacters.length === 0 && filteredUpcomingCharacters.length === 0 && (
-      <div className="text-center py-12 border border-dashed border-border rounded-xl">
-        <p className="text-sm text-muted-foreground">No characters match your search filter.</p>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mt-2 text-xs text-gold-500"
-          onClick={() => {
-            setSelectedElement("All");
-            setSelectedRarity("All");
-            setSelectedWeaponType("All");
-            setSearchQuery("");
-          }}
-        >
-          Clear Filters
-        </Button>
-      </div>
+    {/* TAB 1: Owned Character Grid */}
+    {rosterTab === "roster" && (
+      <>
+        {filteredCharacters.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
+            {filteredCharacters.map((char) => (
+              <CharacterCard
+                key={char.characterId}
+                id={char.characterId}
+                name={char.name}
+                title={char.title}
+                element={char.element}
+                weaponType={char.weaponType}
+                rarity={char.rarity}
+                level={char.level}
+                constellation={char.constellation}
+                onClick={() => {
+                  setActiveModalChar(char);
+                  setModalTab("overview");
+                  setSelectedPlaystyleId(null);
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 border border-dashed border-border rounded-xl">
+            <p className="text-sm text-muted-foreground">No owned characters match your search filter.</p>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-2 text-xs text-gold-500"
+              onClick={() => {
+                setSelectedElement("All");
+                setSelectedRarity("All");
+                setSelectedWeaponType("All");
+                setSearchQuery("");
+              }}
+            >
+              Clear Filters
+            </Button>
+          </div>
+        )}
+      </>
     )}
 
-    {/* Upcoming & Leaked Characters synced live from Banner Radar */}
-    {filteredUpcomingCharacters.length > 0 && (
-      <section aria-label="Upcoming & Leaked Characters from Banner Radar" className="space-y-4 pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/60">
-          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-            <Radar className="w-5 h-5 text-gold-500 shrink-0" />
-            <h3 className="text-lg sm:text-xl font-bold text-foreground">
-              Upcoming &amp; Leaked Characters
-            </h3>
-            <Badge variant="gold" className="text-xs">
-              {filteredUpcomingCharacters.length} Pre-Release
-            </Badge>
-            <span className="hidden md:inline text-sm text-muted-foreground">
-              Synced with Banner Radar official announcements &amp; leaks — add early to plan builds &amp; pulls.
-            </span>
+    {/* TAB 2: Upcoming & Leaked Characters synced live from Banner Radar */}
+    {rosterTab === "upcoming" && (
+      <section aria-label="Upcoming & Leaked Characters from Banner Radar" className="space-y-4">
+        {filteredUpcomingCharacters.length === 0 ? (
+          <div className="text-center py-12 border border-dashed border-border rounded-xl">
+            <p className="text-sm text-muted-foreground">No upcoming or leaked characters match your search filter.</p>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-2 text-xs text-gold-500"
+              onClick={() => {
+                setSelectedElement("All");
+                setSelectedRarity("All");
+                setSelectedWeaponType("All");
+                setSearchQuery("");
+              }}
+            >
+              Clear Filters
+            </Button>
           </div>
-          <Link
-            to="/banner-radar"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-gold-400 hover:text-gold-300 transition-colors shrink-0"
-          >
-            Open Banner Radar
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
           {filteredUpcomingCharacters.map((char) => {
             const isRegistered = ownedIdSet.has(char.id);
@@ -1325,6 +1375,7 @@ return (
             );
           })}
         </div>
+        )}
       </section>
     )}
 
@@ -2128,42 +2179,29 @@ return (
                               )}
                             </div>
 
-                            {/* Remaining Required vs Owned */}
-                            {activeModalMaterialReqs.length > 0 ? (
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                {activeModalMaterialReqs.map((m) => (
-                                  <div
-                                    key={m.resourceId}
-                                    className={`flex items-center gap-3 p-3 rounded-lg border ${
-                                      m.missing === 0
-                                        ? "border-emerald-500/30 bg-emerald-500/5"
-                                        : "border-border/60 bg-background/40"
-                                    }`}
-                                  >
-                                    <ResourceIcon resourceId={m.resourceId} name={m.name} iconUrl={m.iconUrl} className="w-9 h-9" />
-                                    <div className="min-w-0 flex-1">
-                                      <p className="text-base font-medium text-foreground truncate" title={m.name}>
-                                        {m.name}
-                                      </p>
-                                      <p className="text-sm font-mono text-muted-foreground">
-                                        {m.owned.toLocaleString()} / {m.required.toLocaleString()}
-                                      </p>
-                                    </div>
-                                    {m.missing === 0 ? (
-                                      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                                    ) : (
-                                      <span className="text-sm font-mono text-amber-300 shrink-0">
-                                        -{m.missing.toLocaleString()}
-                                      </span>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <p className="text-base text-emerald-400">
-                                ✓ All ascension (A{Math.max(curAsc, materialTargetAsc)}) and talent ({materialTargetTalents.join("/")}) targets are already met.
-                              </p>
-                            )}
+                            {/* Compact Materials Summary Bar (full interactive breakdown lives in the Materials tab) */}
+                            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/50">
+                              {activeModalMaterialReqs.length > 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                  <span className="font-mono font-semibold text-foreground">
+                                    {activeModalMaterialReqs.filter((m) => m.missing === 0).length} / {activeModalMaterialReqs.length}
+                                  </span>{" "}
+                                  material targets met for A{Math.max(curAsc, materialTargetAsc)} · {materialTargetTalents.join("/")}
+                                </p>
+                              ) : (
+                                <p className="text-sm text-emerald-400">
+                                  ✓ All A{Math.max(curAsc, materialTargetAsc)} and talent ({materialTargetTalents.join("/")}) targets met.
+                                </p>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setModalTab("materials")}
+                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-400 hover:text-gold-300 transition-colors"
+                              >
+                                <span>Open Materials Tab</span>
+                                <ArrowRight className="w-4 h-4" />
+                              </button>
+                            </div>
                           </>
                         )}
                       </div>

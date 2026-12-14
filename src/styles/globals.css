@@ -71,13 +71,21 @@
 
   @media (min-width: 1024px) {
     .cg-modal-backdrop {
-      left: calc(16rem * var(--app-display-scale, 1.25));
+      left: calc(var(--cg-sidebar-width, 16rem) * var(--app-display-scale, 1.25));
     }
   }
 
   body {
     font-size: 16px;
     line-height: 1.6;
+  }
+
+  /* Visual cards, artwork, and links should never trigger browser ghost-dragging */
+  img,
+  a,
+  .cg-no-drag {
+    -webkit-user-drag: none;
+    user-drag: none;
   }
 
   /* High-contrast native select menus & options in dark mode */

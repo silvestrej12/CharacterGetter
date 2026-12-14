@@ -527,26 +527,16 @@ export function MultiTargetPlannerSection({
               return (
                 <Card
                   key={row.target.id}
-                  draggable
-                  onDragStart={() => setDraggedId(row.target.id)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => handleDropOn(row.target.id)}
                   className={`p-4 sm:p-5 border transition-all ${
-                    draggedId === row.target.id
-                      ? "opacity-60 border-gold-400"
-                      : !row.isActive
-                        ? "opacity-75 border-border/50 bg-muted/15"
-                        : "border-border/80 bg-card/85 hover:border-gold-500/45"
+                    !row.isActive
+                      ? "opacity-75 border-border/50 bg-muted/15"
+                      : "border-border/80 bg-card/85 hover:border-gold-500/45"
                   }`}
                 >
                   <div className="flex flex-col xl:flex-row gap-4 justify-between">
-                    {/* Left: Drag Handle + Portrait + Identity & Controls */}
+                    {/* Left: Priority Reorder Buttons + Portrait + Identity & Controls */}
                     <div className="flex items-start gap-3.5 min-w-0 flex-1">
                       <div className="flex flex-col items-center gap-1 pt-1 shrink-0">
-                        <GripVertical
-                          className="w-4 h-4 text-muted-foreground cursor-grab"
-                          aria-label="Drag to reorder"
-                        />
                         <button
                           type="button"
                           disabled={idx === 0}

@@ -11,6 +11,7 @@ import { AlertCircle, CheckCircle2, ExternalLink, Scale, X } from "lucide-react"
 
 const VALID_SCALES = new Set(["1", "1.1", "1.25", "1.35", "1.5"]);
 const COPYRIGHT_ACK_KEY = "cg_copyright_ack_v1";
+const SIDEBAR_COLLAPSED_KEY = "cg_sidebar_collapsed_v1";
 
 const CREDIT_LINKS = [
   { label: "genshin-db", href: "https://github.com/theBowja/genshin-db" },
@@ -32,6 +33,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return window.localStorage.getItem(COPYRIGHT_ACK_KEY) === "true";
   });
   const [checkedInModal, setCheckedInModal] = React.useState(acknowledged);
+  const [sidebarCollapsed, setSidebarCollapsed] = React.useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+  });
+
+  React.useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--cg-sidebar-width",
+      sidebarCollapsed ? "4.5rem" : "16rem"
+    );
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed ? "true" : "false");
+    } catch {
+      // ignore storage errors
+    }
+  }, [sidebarCollapsed]);
+
+  const toggleSidebarCollapsed = React.useCallback(() => {
+    setSidebarCollapsed((v) => !v);
+  }, []);
 
   React.useEffect(() => {
     const saved = localStorage.getItem("cg_display_scale");
@@ -86,38 +107,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <RegionalBackground />
 
       {/* Sidebar navigation */}
-      <Sidebar />
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapsed}
+        onOpenDisclaimer={() => setDisclaimerOpen(true)}
+        disclaimerAcknowledged={acknowledged}
+      />
 
       {/* Fixed Header */}
-      <Header />
+      <Header sidebarCollapsed={sidebarCollapsed} />
 
-      {/* Main layout container (offset by fixed 56px header) */}
-      <div className="flex-1 min-w-0 max-w-full lg:pl-64 pt-14 flex flex-col min-h-screen relative z-10">
-        {/* Top Copyright, Fan-Site Notice & Local Mode Bar */}
-        <div className="bg-[#0b1426]/92 border-b border-amber-500/25 px-3 sm:px-6 py-2 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2 backdrop-blur-md">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-            <span className="text-xs leading-snug">
-              <strong className="font-semibold text-amber-300">Unofficial Fan Tool · Local Mode:</strong>{" "}
-              <span className="text-muted-foreground">
-                <em>Genshin Impact</em>™ &amp; all game assets © COGNOSPHERE PTE. LTD. (HoYoverse). Player data is stored privately in your browser.
+      {/* Main layout container (offset by fixed 56px header and collapsible sidebar) */}
+      <div
+        className={`flex-1 min-w-0 max-w-full pt-14 flex flex-col min-h-screen relative z-10 transition-all duration-200 ${
+          sidebarCollapsed ? "lg:pl-[4.5rem]" : "lg:pl-64"
+        }`}
+      >
+        {/* Top Copyright, Fan-Site Notice & Local Mode Bar (auto-collapses into sidebar footer once acknowledged) */}
+        {!acknowledged && (
+          <div className="bg-[#0b1426]/92 border-b border-amber-500/25 px-3 sm:px-6 py-2 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2 backdrop-blur-md">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="text-xs leading-snug">
+                <strong className="font-semibold text-amber-300">Unofficial Fan Tool · Local Mode:</strong>{" "}
+                <span className="text-muted-foreground">
+                  <em>Genshin Impact</em>™ &amp; all game assets © COGNOSPHERE PTE. LTD. (HoYoverse). Player data is stored privately in your browser.
+                </span>
               </span>
-            </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setDisclaimerOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold-500/45 bg-gold-500/15 hover:bg-gold-500/25 text-gold-300 font-semibold text-xs transition-colors"
+              >
+                <Scale className="w-3.5 h-3.5 shrink-0" />
+                <span>Copyright &amp; Disclaimer</span>
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setDisclaimerOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gold-500/45 bg-gold-500/15 hover:bg-gold-500/25 text-gold-300 font-semibold text-xs transition-colors"
-            >
-              <Scale className="w-3.5 h-3.5 shrink-0" />
-              <span>Copyright &amp; Disclaimer</span>
-              {acknowledged && (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-label="Acknowledged" />
-              )}
-            </button>
-          </div>
-        </div>
+        )}
 
         {/* Page Content */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:px-8 lg:py-6 max-w-[1600px] w-full mx-auto space-y-6">
