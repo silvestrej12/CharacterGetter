@@ -7,11 +7,13 @@ import { Header } from "@/components/layout/header";
 import { RegionalBackground } from "@/components/layout/regional-background";
 import { Button } from "@/components/ui/button";
 import { localDb } from "@/lib/db/indexed-db";
-import { AlertCircle, CheckCircle2, ExternalLink, Scale, X } from "lucide-react";
+import { useOptionalAuth } from "@/contexts/AuthContext";
+import { AlertCircle, CheckCircle2, ExternalLink, Scale, UserPlus, X } from "lucide-react";
 
 const VALID_SCALES = new Set(["1", "1.1", "1.25", "1.35", "1.5"]);
 const COPYRIGHT_ACK_KEY = "cg_copyright_ack_v1";
 const SIDEBAR_COLLAPSED_KEY = "cg_sidebar_collapsed_v1";
+const GUEST_BANNER_DISMISSED_KEY = "cg_guest_banner_dismissed_v1";
 
 const CREDIT_LINKS = [
   { label: "genshin-db", href: "https://github.com/theBowja/genshin-db" },
@@ -27,6 +29,21 @@ const CREDIT_LINKS = [
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const auth = useOptionalAuth();
+  const [guestBannerDismissed, setGuestBannerDismissed] = React.useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.sessionStorage.getItem(GUEST_BANNER_DISMISSED_KEY) === "true";
+  });
+
+  const dismissGuestBanner = React.useCallback(() => {
+    setGuestBannerDismissed(true);
+    try {
+      window.sessionStorage.setItem(GUEST_BANNER_DISMISSED_KEY, "true");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const [disclaimerOpen, setDisclaimerOpen] = React.useState(false);
   const [acknowledged, setAcknowledged] = React.useState<boolean>(() => {
     if (typeof window === "undefined") return false;
@@ -143,6 +160,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <Scale className="w-3.5 h-3.5 shrink-0" />
                 <span>Copyright &amp; Disclaimer</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Subtle Dismissible Guest Prompt Banner */}
+        {auth && auth.isGuest && !guestBannerDismissed && (
+          <div className="bg-[#172746]/85 border-b border-[#D7B66D]/25 px-3 sm:px-6 py-2 text-xs text-[#E5ECF6] flex flex-wrap items-center justify-between gap-2 backdrop-blur-md">
+            <div className="flex items-center gap-2 min-w-0">
+              <UserPlus className="w-3.5 h-3.5 text-[#F2D38A] shrink-0" />
+              <span>
+                Playing as <strong className="text-[#F2D38A]">Guest</strong>. Create an account to organize profiles &amp; secure your wishes.
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => auth.openAuthModal("register")}
+                className="px-2.5 py-1 rounded-md bg-[#D7B66D] hover:bg-[#F2D38A] text-[#101B35] font-semibold text-xs transition-colors"
+              >
+                Sign Up
+              </button>
+              <button
+                type="button"
+                onClick={dismissGuestBanner}
+                aria-label="Dismiss guest notice"
+                className="p-1 rounded hover:bg-white/10 text-[#AEBBD0] hover:text-white transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

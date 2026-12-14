@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/components/theme-provider";
 import { BackgroundProvider, useRegionalBackground } from "@/components/theme/background-context";
 import { ChatEmojiProvider } from "@/components/theme/chat-emoji-context";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthModal } from "@/components/auth/AuthModal";
 
 // Configure TanStack Query client with aggressive caching for game data
 const queryClient = new QueryClient({
@@ -27,6 +29,7 @@ const ProgressionPage = lazy(() => import("@/app/progression/page"));
 const WeaponsPage = lazy(() => import("@/app/weapons/page"));
 const TeamsPage = lazy(() => import("@/app/teams/page"));
 const SettingsPage = lazy(() => import("@/app/settings/page"));
+const AccountSettingsPage = lazy(() => import("@/app/settings/account/page"));
 const NotFoundPage = lazy(() => import("@/app/not-found"));
 
 // Preload secondary routes on idle or sidebar hover
@@ -118,23 +121,27 @@ export default function App() {
         <BackgroundProvider>
           <BackgroundPreloader />
           <ChatEmojiProvider>
-            <BrowserRouter>
-              <Suspense fallback={<PageSkeletonLoader />}>
-                <Routes>
-                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                  <Route path="/dashboard" element={<DashboardPage />} />
-                  <Route path="/characters" element={<CharactersPage />} />
-                  <Route path="/pull-planner" element={<PullPlannerPage />} />
-                  <Route path="/banner-radar" element={<BannerRadarPage />} />
-                  <Route path="/resources" element={<ResourcesPage />} />
-                  <Route path="/progression" element={<ProgressionPage />} />
-                  <Route path="/weapons" element={<WeaponsPage />} />
-                  <Route path="/teams" element={<TeamsPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-              </Suspense>
-            </BrowserRouter>
+            <AuthProvider>
+              <BrowserRouter>
+                <AuthModal />
+                <Suspense fallback={<PageSkeletonLoader />}>
+                  <Routes>
+                    <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="/dashboard" element={<DashboardPage />} />
+                    <Route path="/characters" element={<CharactersPage />} />
+                    <Route path="/pull-planner" element={<PullPlannerPage />} />
+                    <Route path="/banner-radar" element={<BannerRadarPage />} />
+                    <Route path="/resources" element={<ResourcesPage />} />
+                    <Route path="/progression" element={<ProgressionPage />} />
+                    <Route path="/weapons" element={<WeaponsPage />} />
+                    <Route path="/teams" element={<TeamsPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/settings/account" element={<AccountSettingsPage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Routes>
+                </Suspense>
+              </BrowserRouter>
+            </AuthProvider>
           </ChatEmojiProvider>
         </BackgroundProvider>
       </ThemeProvider>

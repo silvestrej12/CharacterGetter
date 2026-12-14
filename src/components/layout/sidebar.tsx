@@ -100,11 +100,11 @@ export const Sidebar = React.memo(function Sidebar({
               <Compass className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-bold text-[17px] leading-tight tracking-tight text-[#F4F6FB] flex items-center gap-1 whitespace-nowrap">
+              <h1 className="font-bold text-[19px] leading-tight tracking-tight text-[#F4F6FB] flex items-center gap-1.5 whitespace-nowrap">
                 Character Getter
-                <Star className="w-3.5 h-3.5 text-[#F2D38A] fill-[#F2D38A] shrink-0" />
+                <Star className="w-4 h-4 text-[#F2D38A] fill-[#F2D38A] shrink-0" />
               </h1>
-              <p className="text-[12px] text-[#C5D2E4] font-serif italic truncate">Teyvat Companion</p>
+              <p className="text-[14px] text-[#C5D2E4] font-serif italic truncate">Teyvat Companion</p>
             </div>
           </div>
 
@@ -133,7 +133,7 @@ export const Sidebar = React.memo(function Sidebar({
               <div key={group} className="space-y-1">
                 <p
                   className={cn(
-                    "px-3 text-[11px] font-semibold uppercase tracking-widest text-[#8FA3BF]/80",
+                    "px-3 text-xs font-semibold uppercase tracking-widest text-[#9BB0CD]",
                     collapsed && "lg:hidden"
                   )}
                 >
@@ -150,8 +150,8 @@ export const Sidebar = React.memo(function Sidebar({
                         onMouseEnter={() => preloadRoute(item.href)}
                         onClick={() => setMobileOpen(false)}
                         className={cn(
-                          "flex items-center min-h-[42px] py-2 rounded-xl text-[15px] font-medium transition-all relative z-10 whitespace-nowrap",
-                          collapsed ? "px-3 lg:px-0 lg:justify-center" : "px-3 gap-3",
+                          "flex items-center min-h-[46px] py-2.5 rounded-xl text-[16.5px] font-medium transition-all relative z-10 whitespace-nowrap",
+                          collapsed ? "px-3 lg:px-0 lg:justify-center" : "px-3.5 gap-3",
                           isActive
                             ? "bg-gradient-to-r from-[#D7B66D]/28 via-[#D7B66D]/14 to-transparent text-[#F5DC9B] font-semibold border border-[#D7B66D]/55 shadow-[inset_0_0_14px_rgba(215,182,109,0.22)]"
                             : "text-[#C5D2E4] hover:bg-[#1C3154]/85 hover:text-[#F4F6FB]"
@@ -159,7 +159,7 @@ export const Sidebar = React.memo(function Sidebar({
                       >
                         <Icon
                           className={cn(
-                            "w-5 h-5 shrink-0 transition-colors",
+                            "w-[21px] h-[21px] shrink-0 transition-colors",
                             isActive ? "text-[#F2D38A]" : "text-[#B8C7DC] group-hover:text-[#F4F6FB]"
                           )}
                         />
@@ -194,20 +194,20 @@ export const Sidebar = React.memo(function Sidebar({
               <div className="flex items-end justify-between gap-2">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#D7B66D]/15 text-[#F2D38A] border border-[#D7B66D]/30">
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#D7B66D]/15 text-[#F2D38A] border border-[#D7B66D]/30">
                       Local-First
                     </span>
-                    <span className="text-[#F2D38A] font-semibold text-[12px]">Teyvat Archive</span>
+                    <span className="text-[#F2D38A] font-semibold text-sm">Teyvat Archive</span>
                   </div>
-                  <p className="text-[11px] text-[#AEBBD0]/75 truncate">Independent Companion</p>
+                  <p className="text-xs text-[#AEBBD0]/85 truncate">Independent Companion</p>
                 </div>
-                <ChatEmojiImg slot="sidebar_footer" size={30} animate={false} />
+                <ChatEmojiImg slot="sidebar_footer" size={32} animate={false} />
               </div>
               {onOpenDisclaimer && (
                 <button
                   type="button"
                   onClick={onOpenDisclaimer}
-                  className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#D7B66D]/25 bg-[#172746]/55 hover:bg-[#1C3154]/80 text-[11px] text-[#C5D2E4] hover:text-[#F2D38A] transition-colors"
+                  className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#D7B66D]/25 bg-[#172746]/55 hover:bg-[#1C3154]/80 text-xs font-medium text-[#C5D2E4] hover:text-[#F2D38A] transition-colors"
                 >
                   <Scale className="w-3.5 h-3.5 shrink-0" />
                   <span>{disclaimerAcknowledged ? "Copyright & Disclaimer ✓" : "Copyright & Disclaimer"}</span>

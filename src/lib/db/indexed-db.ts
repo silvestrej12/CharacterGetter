@@ -3,6 +3,7 @@ import Dexie, { Table } from "dexie";
 // --- V1 Legacy Interfaces (preserved for backward compatibility & migration) ---
 export interface LocalPlayerProfile {
   id: string; // 'default-traveler'
+  userId?: string;
   travelerName: string;
   avatarId?: string;
   adventureRank: number;
@@ -78,6 +79,7 @@ export interface LocalRadarWatchlist {
 // --- V2 Canonical Player Tables ---
 export interface LocalResourceRecord {
   itemId: string; // Primary key - prevents duplicate inventory records
+  userId?: string;
   name: string;
   category: string;
   quantity: number;
@@ -144,6 +146,7 @@ export type WishResultType =
 
 export interface LocalWishHistoryRecord {
   id?: number;
+  userId?: string;
   bannerType: "CHARACTER_EVENT" | "WEAPON_EVENT" | "STANDARD" | "CHRONICLED";
   bannerId?: string; // e.g., "CHARACTER_EVENT_1" | "CHARACTER_EVENT_2" | version-phase ID
   itemName: string;
@@ -158,6 +161,7 @@ export interface LocalWishHistoryRecord {
 
 export interface LocalBannerTracking {
   bannerType: "CHARACTER_EVENT" | "WEAPON_EVENT" | "STANDARD" | "CHRONICLED"; // Primary key
+  userId?: string;
   currentPity: number;
   isGuaranteed: boolean;
   epitomizedPathPoints?: number;
@@ -183,6 +187,7 @@ export type WishAllocationMode = "priority" | "manual" | "balanced";
 
 export interface LocalCharacterTargetRecord {
   id: string; // Primary key (e.g. `target-${characterId}`)
+  userId?: string;
   characterId: string; // Stable catalog character ID
   targetConstellation: number; // 0..6 (C0..C6)
   currentConstellationSnapshot?: number;
@@ -223,6 +228,40 @@ export interface LocalSettingRecord {
   updatedAt: string;
 }
 
+// --- V5 Multi-Account & Authentication Tables (non-destructive) ---
+export type AuthProviderType = "guest" | "email" | "google" | "local";
+
+export interface LocalUserRecord {
+  id?: number;
+  uid: string;
+  email?: string;
+  displayName: string;
+  photoURL?: string;
+  authProvider: AuthProviderType;
+  passwordHash?: string; // Only populated for offline/local-only accounts
+  createdAt: string;
+  lastActive: string;
+  isAnonymous: boolean;
+}
+
+export interface LocalAccountSnapshot {
+  uid: string; // Primary key
+  profiles: LocalPlayerProfile[];
+  resources: LocalResourceRecord[];
+  characters: LocalCharacterRecord[];
+  characterProgression: LocalCharacterProgression[];
+  weapons: LocalWeaponRecord[];
+  artifacts: LocalArtifactRecord[];
+  wishHistory: LocalWishHistoryRecord[];
+  bannerTracking: LocalBannerTracking[];
+  characterTargets: LocalCharacterTargetRecord[];
+  wishAllocations: LocalWishAllocationRecord[];
+  teams: LocalTeamRecord[];
+  updatedAt: string;
+}
+
+export const GUEST_UID = "guest";
+
 export class CharacterGetterLocalDB extends Dexie {
   // V1 tables (kept intact for safe schema upgrades)
   player_profiles!: Table<LocalPlayerProfile, string>;
@@ -232,7 +271,7 @@ export class CharacterGetterLocalDB extends Dexie {
   player_pity!: Table<LocalPityTracker, number>;
   radar_watchlists!: Table<LocalRadarWatchlist, number>;
 
-  // V2 canonical tables
+  // V2-V4 canonical tables
   profiles!: Table<LocalPlayerProfile, string>;
   resources!: Table<LocalResourceRecord, string>;
   characters!: Table<LocalCharacterRecord, string>;
@@ -248,8 +287,12 @@ export class CharacterGetterLocalDB extends Dexie {
   teams!: Table<LocalTeamRecord, number>;
   settings!: Table<LocalSettingRecord, string>;
 
-  constructor() {
-    super("CharacterGetterLocalDB");
+  // V5 multi-account tables
+  users!: Table<LocalUserRecord, number>;
+  accountSnapshots!: Table<LocalAccountSnapshot, string>;
+
+  constructor(dbName = "CharacterGetterLocalDB") {
+    super(dbName);
 
     this.version(1).stores({
       player_profiles: "id, updatedAt",
@@ -329,6 +372,67 @@ export class CharacterGetterLocalDB extends Dexie {
       teams: "++id, name, updatedAt",
       settings: "key, updatedAt",
     });
+
+    // V5: Non-destructive Multi-Account & Auth upgrade (preserves all V1-V4 player data;
+    // existing unauthenticated data defaults to the "guest" Local Guest profile).
+    this.version(5)
+      .stores({
+        player_profiles: "id, updatedAt",
+        player_targets: "++id, characterId, priority, targetVersion",
+        player_inventory: "++id, itemId, category",
+        player_equipped_builds: "++id, characterId, playstyleId",
+        player_pity: "++id, bannerType",
+        radar_watchlists: "++id, characterId",
+        profiles: "id, userId, updatedAt",
+        resources: "itemId, userId, category, updatedAt",
+        characters: "characterId, owned, updatedAt",
+        characterProgression: "characterId, updatedAt",
+        weapons: "id, weaponId, equippedTo, updatedAt",
+        artifacts: "id, setName, slot, equippedTo, updatedAt",
+        wishHistory:
+          "++id, userId, bannerType, timestamp, [bannerType+timestamp], characterId, rarity, [bannerType+rarity]",
+        bannerTracking: "bannerType, userId, updatedAt",
+        pullTargets: "++id, characterId, priority, targetVersion",
+        characterTargets: "id, userId, characterId, priority, sortOrder, status, updatedAt",
+        wishAllocations: "targetId, updatedAt",
+        builds: "++id, characterId, playstyleId, updatedAt",
+        teams: "++id, name, updatedAt",
+        settings: "key, updatedAt",
+        users: "++id, &uid, email, displayName, photoURL, createdAt, lastActive, isAnonymous",
+        accountSnapshots: "uid, updatedAt",
+      })
+      .upgrade(async (tx) => {
+        const now = new Date().toISOString();
+        const usersTable = tx.table<LocalUserRecord, number>("users");
+        const existingGuest = await usersTable.where("uid").equals(GUEST_UID).first();
+        if (!existingGuest) {
+          await usersTable.add({
+            uid: GUEST_UID,
+            displayName: "Local Guest",
+            authProvider: "guest",
+            createdAt: now,
+            lastActive: now,
+            isAnonymous: true,
+          });
+        }
+
+        // Tag existing unauthenticated records as belonging to the default guest profile
+        await tx.table("profiles").toCollection().modify((rec: LocalPlayerProfile) => {
+          if (!rec.userId) rec.userId = GUEST_UID;
+        });
+        await tx.table("resources").toCollection().modify((rec: LocalResourceRecord) => {
+          if (!rec.userId) rec.userId = GUEST_UID;
+        });
+        await tx.table("wishHistory").toCollection().modify((rec: LocalWishHistoryRecord) => {
+          if (!rec.userId) rec.userId = GUEST_UID;
+        });
+        await tx.table("bannerTracking").toCollection().modify((rec: LocalBannerTracking) => {
+          if (!rec.userId) rec.userId = GUEST_UID;
+        });
+        await tx.table("characterTargets").toCollection().modify((rec: LocalCharacterTargetRecord) => {
+          if (!rec.userId) rec.userId = GUEST_UID;
+        });
+      });
   }
 }
 
