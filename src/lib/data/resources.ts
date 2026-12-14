@@ -4,6 +4,10 @@
 import generatedResources from "./generated/genshin-db-resources.json";
 import generatedCharacterMaterials from "./generated/genshin-db-character-materials.json";
 import generatedWeaponMaterials from "./generated/genshin-db-weapon-materials.json";
+import {
+  BETA_CHARACTER_MATERIAL_MAPS,
+  BETA_RESOURCE_DEFINITIONS,
+} from "./beta-character-materials";
 
 export type ResourceCategory =
   | "currency"
@@ -56,6 +60,8 @@ export interface CharacterMaterialMap {
   localSpecialtyId?: string;
   farmingDays?: string[];
   domainName?: string;
+  dataSource?: "shared-catalog" | "project-amber" | "beta-datamine";
+  dataSourceLabel?: string;
 }
 
 export interface WeaponMaterialMap {
@@ -86,8 +92,10 @@ export const RESOURCE_CATALOG_VERSION = "5.2.15";
 export const RESOURCE_CATALOGUE: ResourceDefinition[] =
   generatedResources as unknown as ResourceDefinition[];
 
-export const CHARACTER_MATERIAL_MAPS: Record<string, CharacterMaterialMap> =
-  generatedCharacterMaterials as unknown as Record<string, CharacterMaterialMap>;
+export const CHARACTER_MATERIAL_MAPS: Record<string, CharacterMaterialMap> = {
+  ...(generatedCharacterMaterials as unknown as Record<string, CharacterMaterialMap>),
+  ...BETA_CHARACTER_MATERIAL_MAPS,
+};
 
 export const WEAPON_MATERIAL_MAPS: Record<string, WeaponMaterialMap> =
   generatedWeaponMaterials as unknown as Record<string, WeaponMaterialMap>;
@@ -95,6 +103,24 @@ export const WEAPON_MATERIAL_MAPS: Record<string, WeaponMaterialMap> =
 const RESOURCE_BY_ID = new Map<string, ResourceDefinition>(
   RESOURCE_CATALOGUE.map((r) => [r.id, r])
 );
+
+for (const betaDef of BETA_RESOURCE_DEFINITIONS) {
+  if (!RESOURCE_BY_ID.has(betaDef.id)) {
+    RESOURCE_BY_ID.set(betaDef.id, betaDef);
+  }
+}
+
+/**
+ * Registers newly discovered materials fetched live from Project Amber / CN datamine APIs
+ * so `getResourceById()` and `<ResourceIcon>` resolve their names & icons seamlessly.
+ */
+export function registerDynamicResources(defs: ResourceDefinition[]): void {
+  for (const def of defs) {
+    if (!RESOURCE_BY_ID.has(def.id)) {
+      RESOURCE_BY_ID.set(def.id, def);
+    }
+  }
+}
 
 /** Legacy snake_case or alias resource IDs mapped to canonical kebab-case IDs. */
 export const LEGACY_RESOURCE_ID_MAP: Record<string, string> = {
@@ -142,8 +168,9 @@ export function calculateCharacterMaterialRequirements(input: {
   currentTalents: [number, number, number];
   targetTalents: [number, number, number];
   ownedByResourceId: ReadonlyMap<string, number>;
+  matMapOverride?: CharacterMaterialMap;
 }): MaterialRequirementSummary[] {
-  const matMap = getCharacterMaterialMap(input.characterId);
+  const matMap = input.matMapOverride ?? getCharacterMaterialMap(input.characterId);
   if (!matMap) return [];
 
   const totals = new Map<string, { name: string; required: number }>();

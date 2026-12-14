@@ -12,6 +12,10 @@ import {
   characterCatalogRepo,
 } from "./CharacterCatalogRepository";
 import {
+  liveCharacterMaterialsRepo,
+  type FeedUpcomingCharacterMaterialPayload,
+} from "./LiveCharacterMaterialsRepository";
+import {
   evaluateBannerProbability,
   RadarEvidenceItem,
 } from "../radar/probability-engine";
@@ -108,6 +112,7 @@ export interface AutomatedRadarFeed {
   weaponBanners?: SerializedFeedBanner[];
   chronicledBanners?: SerializedFeedBanner[];
   upcomingCharacters?: UpcomingRadarCharacter[];
+  upcomingCharacterMaterials?: Record<string, FeedUpcomingCharacterMaterialPayload>;
   predictions: FeedPredictionEntry[];
   weaponPredictions?: WeaponDroughtPrediction[];
 }
@@ -295,6 +300,26 @@ const RELEASED_CATALOG_IDS = new Set(
 );
 
 /**
+ * Rejects HoYoLAB / news announcement cover posters (e.g. upload-os-bbs.hoyolab.com JPEGs)
+ * so only proper character portraits/icons are used on character cards; otherwise cards
+ * cleanly fall back to the character's ElementIcon.
+ */
+function sanitizeCharacterPortraitUrl(url?: string): string | undefined {
+  if (!url) return undefined;
+  const lower = url.toLowerCase();
+  if (
+    lower.includes("upload-os-bbs.hoyolab.com") ||
+    lower.includes("hoyolab.com/upload") ||
+    lower.includes("fastcdn.hoyoverse.com") ||
+    lower.endsWith(".jpeg") ||
+    lower.endsWith(".jpg")
+  ) {
+    return undefined;
+  }
+  return url;
+}
+
+/**
  * Extracts unreleased/upcoming characters from merged Banner Radar predictions and
  * `feed.upcomingCharacters` so they can be surfaced on the Characters page for pre-planning.
  */
@@ -363,7 +388,7 @@ export function buildUpcomingCharactersFromRadar(
       probabilityPercentage: Math.max(0, Math.min(100, Math.round(raw.probabilityPercentage))),
       signatureWeapon: raw.signatureWeapon || seedFallback?.signatureWeapon,
       roleHint: raw.roleHint || seedFallback?.roleHint,
-      portraitUrl: raw.portraitUrl || seedFallback?.portraitUrl,
+      portraitUrl: sanitizeCharacterPortraitUrl(raw.portraitUrl || seedFallback?.portraitUrl),
       radarSourceUrl: raw.radarSourceUrl || seedFallback?.evidence?.[0]?.url,
     });
   };
@@ -706,6 +731,10 @@ export class BannerRadarRepository {
         historySource = hist.source;
       }
 
+      if (feed?.upcomingCharacterMaterials) {
+        liveCharacterMaterialsRepo.hydrateFeedMaterials(feed.upcomingCharacterMaterials);
+      }
+
       const radar = mergeHybridRadarPredictions({
         feed,
         historyBanners,
@@ -713,6 +742,17 @@ export class BannerRadarRepository {
         feedOrigin: origin === "none" ? undefined : origin,
         forceRecalculate: forceRefresh,
       });
+
+      // Automatically sync leaked/upcoming character materials alongside the banner radar check
+      const upcomingToSync = radar.upcomingCharacters.map((c) => ({
+        id: c.id,
+        name: c.name,
+      }));
+      if (upcomingToSync.length > 0) {
+        liveCharacterMaterialsRepo
+          .syncMaterialsForCharacters(upcomingToSync, forceRefresh)
+          .catch(() => {});
+      }
 
       const snapshot: SharedRadarSnapshot = {
         radar,

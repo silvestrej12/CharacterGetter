@@ -2,8 +2,8 @@ name: Update Banner Radar Feed
 
 on:
   schedule:
-    - cron: '0 1 * * *' # Runs daily at 01:00 UTC (zero AI, stdlib Python only — lean & resource-efficient)
-  workflow_dispatch:    # Allows instant manual triggering on patch/phase-flip days
+    - cron: '0 */6 * * *' # Runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC) so patch/phase flips update automatically; skips commit when unchanged
+  workflow_dispatch:    # Also allows instant manual triggering if needed
 
 permissions:
   contents: write

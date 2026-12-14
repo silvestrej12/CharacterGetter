@@ -26,9 +26,9 @@ import { usePlayerCharacters, usePlayerResources, usePlayerWeapons } from "@/lib
 import { ResourceIcon } from "@/components/ui/resource-icon";
 import {
   calculateCharacterMaterialRequirements,
-  getCharacterMaterialMap,
   getResourceById,
 } from "@/lib/data/resources";
+import { useCharacterMaterialMap } from "@/lib/repositories/LiveCharacterMaterialsRepository";
 import { getCharacterPortrait } from "@/lib/data/character-portraits";
 import type { GameCharacterType } from "@/lib/data/schemas";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,7 @@ import {
   getValidAscensionsForLevel,
 } from "@/lib/utils/progression";
 import {
-  Plus, Search, Sparkles, Swords, X, Pencil, Save, CheckCircle2, AlertTriangle, Sword, Shield, Minus, Check, SlidersHorizontal, ChevronDown, ChevronUp, Radar, RefreshCw, ArrowRight,
+  Plus, Search, Sparkles, Swords, X, Pencil, Save, CheckCircle2, AlertTriangle, Sword, Shield, Minus, Check, SlidersHorizontal, ChevronDown, ChevronUp, Radar, RefreshCw, ArrowRight, Package,
 } from "lucide-react";
 
 const ELEMENTS = ["All", "Pyro", "Hydro", "Anemo", "Electro", "Dendro", "Cryo", "Geo"];
@@ -136,6 +136,41 @@ const TAB_BASE = "text-xs px-3.5 py-1.5 rounded-md transition-colors flex items-
 const TAB_ACTIVE = "bg-gold-500/20 text-gold-600 dark:text-gold-400 font-semibold";
 const TAB_IDLE = "text-muted-foreground hover:text-foreground";
 
+function isAnnouncementPosterUrl(url?: string): boolean {
+  if (!url) return false;
+  return /upload-os-bbs\.hoyolab\.com|hoyolab\.com\/upload|fastcdn\.hoyoverse\.com|\.(jpe?g)(\?|$)/i.test(
+    url
+  );
+}
+
+function getCharacterAvatarPortraitUrls(char: {
+  id: string;
+  name: string;
+  portraitUrl?: string;
+}): (string | undefined)[] {
+  const safePortraitUrl =
+    char.portraitUrl && !isAnnouncementPosterUrl(char.portraitUrl)
+      ? char.portraitUrl
+      : undefined;
+  const cleanName = char.name.replace(/\([^)]*\)/g, "").trim();
+  const fallbackNameKey = cleanName.replace(/[^A-Za-z0-9]/g, "");
+  const iconFile =
+    safePortraitUrl?.match(/(UI_AvatarIcon_[^/?#]+\.png)/i)?.[1] ??
+    safePortraitUrl?.split("/").pop() ??
+    (fallbackNameKey ? `UI_AvatarIcon_${fallbackNameKey}.png` : undefined);
+  const muakasanUrl = iconFile
+    ? `https://raw.githubusercontent.com/muakasan/genshin-portraits/master/assets/${iconFile}`
+    : undefined;
+  const yattaUrl = iconFile ? `https://gi.yatta.moe/assets/UI/${iconFile}` : undefined;
+  const enkaUrl = iconFile ? `https://enka.network/ui/${iconFile}` : undefined;
+  const kgirtxdUrl = iconFile
+    ? `https://raw.githubusercontent.com/kgirtxd/Genshin-Assets/master/CharacterPortrait/${iconFile}`
+    : undefined;
+  const localPortrait = getCharacterPortrait(char.id, char.name)?.src;
+
+  return [muakasanUrl, yattaUrl, enkaUrl, kgirtxdUrl, safePortraitUrl, localPortrait];
+}
+
 function Portrait({ urls, name, element }: { urls: (string | undefined)[]; name: string; element: string }) {
   const list = urls.filter(Boolean) as string[];
   const [index, setIndex] = React.useState(0);
@@ -168,7 +203,7 @@ function Portrait({ urls, name, element }: { urls: (string | undefined)[]; name:
 export default function CharactersPage() {
   const { characters: dexieCharacters } = usePlayerCharacters();
   const { weapons: ownedWeapons } = usePlayerWeapons();
-  const { resources: localResources } = usePlayerResources();
+  const { resources: localResources, upsertResource } = usePlayerResources();
 
   const ownedByResourceId = React.useMemo(() => {
     const map = new Map<string, number>();
@@ -232,9 +267,11 @@ export default function CharactersPage() {
   // Modal State
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeModalChar, setActiveModalChar] = React.useState<OwnedCharacter | null>(null);
-  const [modalTab, setModalTab] = React.useState<"overview" | "playstyles">("overview");
+  const [modalTab, setModalTab] = React.useState<"overview" | "materials" | "playstyles">("overview");
   const [selectedPlaystyleId, setSelectedPlaystyleId] = React.useState<string | null>(null);
   const [selectedRecSubstat, setSelectedRecSubstat] = React.useState<string>("All");
+  const [materialTargetAsc, setMaterialTargetAsc] = React.useState<number>(6);
+  const [materialTargetTalents, setMaterialTargetTalents] = React.useState<[number, number, number]>([9, 9, 9]);
 
   React.useEffect(() => {
     setPortraitError(false);
@@ -242,7 +279,61 @@ export default function CharactersPage() {
     setSelectedRecSubstat("All");
     setSaveMessage(null);
     setSaveError(null);
+    if (activeModalChar) {
+      const curAsc = activeModalChar.ascension ?? getAscension(activeModalChar.level);
+      setMaterialTargetAsc(Math.max(curAsc, 6));
+      setMaterialTargetTalents([
+        Math.max(activeModalChar.talentNormal ?? 1, 9),
+        Math.max(activeModalChar.talentSkill ?? 1, 9),
+        Math.max(activeModalChar.talentBurst ?? 1, 9),
+      ]);
+    }
   }, [activeModalChar?.characterId]);
+
+  const { matMap: activeModalMatMap, isLoading: activeModalMatLoading } = useCharacterMaterialMap(
+    activeModalChar?.characterId,
+    activeModalChar?.name
+  );
+
+  const activeModalMaterialReqs = React.useMemo(() => {
+    if (!activeModalChar || !activeModalMatMap) return [];
+    const curAsc = activeModalChar.ascension ?? getAscension(activeModalChar.level);
+    const curTalents: [number, number, number] = [
+      activeModalChar.talentNormal ?? 1,
+      activeModalChar.talentSkill ?? 1,
+      activeModalChar.talentBurst ?? 1,
+    ];
+    return calculateCharacterMaterialRequirements({
+      characterId: activeModalChar.characterId,
+      currentAscension: curAsc,
+      targetAscension: Math.max(curAsc, materialTargetAsc),
+      currentTalents: curTalents,
+      targetTalents: [
+        Math.max(curTalents[0], materialTargetTalents[0]),
+        Math.max(curTalents[1], materialTargetTalents[1]),
+        Math.max(curTalents[2], materialTargetTalents[2]),
+      ],
+      ownedByResourceId,
+      matMapOverride: activeModalMatMap,
+    });
+  }, [activeModalChar, activeModalMatMap, materialTargetAsc, materialTargetTalents, ownedByResourceId]);
+
+  const handleUpdateModalMaterialQty = React.useCallback(
+    (resourceId: string, nextVal: number) => {
+      if (!Number.isFinite(nextVal)) return;
+      const qty = Math.max(0, Math.floor(nextVal));
+      const def = getResourceById(resourceId);
+      const existing = localResources.find((r) => r.itemId === resourceId);
+      upsertResource({
+        itemId: resourceId,
+        name: def?.name ?? existing?.name ?? resourceId,
+        category: def?.category ?? existing?.category ?? "Material",
+        quantity: qty,
+        targetQuantity: existing?.targetQuantity ?? 0,
+      }).catch(console.error);
+    },
+    [localResources, upsertResource]
+  );
 
   const characterPlaystyles = React.useMemo(
     () => (activeModalChar ? getPlaystylesForCharacter(activeModalChar.characterId) : []),
@@ -1127,28 +1218,28 @@ return (
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
           {filteredUpcomingCharacters.map((char) => {
             const isRegistered = ownedIdSet.has(char.id);
             const isOfficial = char.upcomingSource === "official";
             const registeredEntry = isRegistered
               ? characters.find((c) => c.characterId === char.id)
               : undefined;
-            const localPortrait = getCharacterPortrait(char.id, char.name)?.src;
+            const portraitUrls = getCharacterAvatarPortraitUrls(char);
 
             return (
               <div
                 key={char.id}
-                className={`rounded-xl border p-4 flex flex-col justify-between gap-3.5 transition-all bg-card/85 ${
+                className={`min-w-0 overflow-hidden rounded-xl border p-4 flex flex-col justify-between gap-3.5 transition-all bg-card/85 ${
                   isOfficial
                     ? "border-emerald-500/35 hover:border-emerald-400/60"
                     : "border-amber-500/35 hover:border-amber-400/60"
                 }`}
               >
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-border/70 bg-gradient-to-b from-amber-500/20 via-[#1c2d52] to-[#0f1c38] shrink-0">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border border-border/70 bg-gradient-to-b from-amber-500/20 via-[#1c2d52] to-[#0f1c38] shrink-0">
                     <Portrait
-                      urls={[char.portraitUrl, localPortrait]}
+                      urls={portraitUrls}
                       name={char.name}
                       element={char.element}
                     />
@@ -1157,7 +1248,7 @@ return (
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge
                         variant={isOfficial ? "default" : "outline"}
-                        className={`text-[11px] px-2 py-0.5 ${
+                        className={`text-[11px] px-2 py-0.5 shrink-0 ${
                           isOfficial
                             ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                             : "border-amber-500/40 text-amber-300 bg-amber-500/10"
@@ -1168,20 +1259,22 @@ return (
                           : `Leak · ${char.probabilityPercentage ?? 70}%`}
                       </Badge>
                       {char.estimatedVersion && (
-                        <span className="text-xs font-mono text-muted-foreground">
+                        <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">
                           v{char.estimatedVersion}
                           {char.estimatedPhase ? ` · P${char.estimatedPhase}` : ""}
                         </span>
                       )}
                     </div>
-                    <h4 className="text-base font-bold text-foreground truncate">{char.name}</h4>
-                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <ElementIcon element={char.element} size="xs" />
-                      <span>{char.element}</span>
-                      <span>·</span>
-                      <span>{char.weaponType}</span>
-                      <span>·</span>
-                      <span className="text-amber-300 font-semibold">{char.rarity}★</span>
+                    <h4 className="text-base font-bold text-foreground truncate" title={char.name}>{char.name}</h4>
+                    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground min-w-0">
+                      <span className="inline-flex items-center gap-1 shrink-0">
+                        <ElementIcon element={char.element} size="xs" />
+                        <span>{char.element}</span>
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="shrink-0">{char.weaponType}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-amber-300 font-semibold shrink-0">{char.rarity}★</span>
                     </p>
                   </div>
                 </div>
@@ -1324,6 +1417,13 @@ return (
                   className={`${TAB_BASE} ${modalTab === "overview" ? TAB_ACTIVE : TAB_IDLE}`}
                 >
                   Overview
+                </button>
+                <button
+                  onClick={() => setModalTab("materials")}
+                  className={`${TAB_BASE} ${modalTab === "materials" ? TAB_ACTIVE : TAB_IDLE}`}
+                >
+                  <Package className="w-3.5 h-3.5" />
+                  Materials ({activeModalMaterialReqs.length})
                 </button>
                 <button
                   onClick={() => setModalTab("playstyles")}
@@ -1941,113 +2041,130 @@ return (
                     )}
                   </div>
 
-                  {/* Character Ascension & Talent Materials (connected to shared Resource Catalog & Dexie Inventory) */}
+                  {/* Character Ascension & Talent Materials (always visible below Overview + editable targets/owned) */}
                   {(() => {
-                    const matMap = getCharacterMaterialMap(activeModalChar.characterId);
-                    if (!matMap) return null;
-                    const startAsc = activeModalChar.ascension ?? 0;
-                    const targetAsc = Math.max(startAsc, 6);
-                    const curTalents: [number, number, number] = [
-                      activeModalChar.talentNormal ?? 1,
-                      activeModalChar.talentSkill ?? 1,
-                      activeModalChar.talentBurst ?? 1,
-                    ];
-                    const targetTalents: [number, number, number] = [
-                      Math.max(curTalents[0], 9),
-                      Math.max(curTalents[1], 9),
-                      Math.max(curTalents[2], 9),
-                    ];
-                    const reqs = calculateCharacterMaterialRequirements({
-                      characterId: activeModalChar.characterId,
-                      currentAscension: startAsc,
-                      targetAscension: targetAsc,
-                      currentTalents: curTalents,
-                      targetTalents,
-                      ownedByResourceId,
-                    });
-                    const normalBoss = matMap.normalBossMaterialId ? getResourceById(matMap.normalBossMaterialId) : undefined;
-                    const weeklyBoss = matMap.weeklyBossMaterialId ? getResourceById(matMap.weeklyBossMaterialId) : undefined;
-                    const talentBooks = matMap.talentBookIds.map((id) => getResourceById(id)).filter(Boolean);
+                    const matMap = activeModalMatMap;
+                    const curAsc = activeModalChar.ascension ?? getAscension(activeModalChar.level);
+                    const normalBoss = matMap?.normalBossMaterialId ? getResourceById(matMap.normalBossMaterialId) : undefined;
+                    const weeklyBoss = matMap?.weeklyBossMaterialId ? getResourceById(matMap.weeklyBossMaterialId) : undefined;
+                    const talentBooks = (matMap?.talentBookIds ?? []).map((id) => getResourceById(id)).filter(Boolean);
 
                     return (
-                      <div className="p-5 rounded-lg bg-card border border-border/70 space-y-3.5 text-base">
+                      <div className="p-5 rounded-lg bg-card border border-border/70 space-y-4 text-base">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div>
-                            <h4 className="font-bold text-lg text-foreground">
-                              Ascension &amp; Talent Materials
+                            <h4 className="font-bold text-lg text-foreground flex items-center gap-2 flex-wrap">
+                              <Package className="w-5 h-5 text-gold-400" />
+                              <span>Ascension &amp; Talent Materials</span>
+                              {matMap?.dataSource === "beta-datamine" && (
+                                <Badge variant="outline" className="text-[11px] border-amber-500/45 text-amber-300 bg-amber-500/10">
+                                  Beta Datamine · Subject to Change
+                                </Badge>
+                              )}
+                              {matMap?.dataSource === "project-amber" && (
+                                <Badge variant="outline" className="text-[11px] border-cyan-500/45 text-cyan-300 bg-cyan-500/10">
+                                  Project Amber Live DB
+                                </Badge>
+                              )}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                              {matMap.domainName ? `${matMap.domainName}` : "Talent & Boss drops"}
-                              {matMap.farmingDays?.length ? ` · ${matMap.farmingDays.map((d) => d.slice(0, 3)).join("/")}` : ""}
+                              {matMap
+                                ? `${matMap.domainName ?? matMap.dataSourceLabel ?? "Talent & Boss drops"}${matMap.farmingDays?.length ? ` · ${matMap.farmingDays.map((d) => d.slice(0, 3)).join("/")}` : ""}`
+                                : activeModalMatLoading
+                                  ? "Fetching materials from Project Amber (gi.yatta.moe)…"
+                                  : "Synced with shared Resource Catalog, Project Amber & CN Beta Datamines"}
                             </p>
                           </div>
-                          <Link to="/progression" className="text-sm font-medium text-gold-400 hover:underline">
-                            Open Farming Planner
-                          </Link>
-                        </div>
-
-                        {/* Key Signature Materials */}
-                        <div className="flex flex-wrap gap-2">
-                          {talentBooks.map((book) =>
-                            book ? (
-                              <div
-                                key={book.id}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60"
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {matMap && (
+                              <button
+                                type="button"
+                                onClick={() => setModalTab("materials")}
+                                className="text-xs font-semibold px-2.5 py-1 rounded-md border border-gold-500/40 bg-gold-500/10 text-gold-300 hover:bg-gold-500/20 transition-colors"
                               >
-                                <ResourceIcon resourceId={book.id} name={book.name} iconUrl={book.iconUrl} className="w-6 h-6" />
-                                <span className="text-sm font-medium text-foreground">{book.name}</span>
-                              </div>
-                            ) : null
-                          )}
-                          {normalBoss && (
-                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60">
-                              <ResourceIcon resourceId={normalBoss.id} name={normalBoss.name} iconUrl={normalBoss.iconUrl} className="w-6 h-6" />
-                              <span className="text-sm font-medium text-foreground">{normalBoss.name}</span>
-                            </div>
-                          )}
-                          {weeklyBoss && (
-                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60">
-                              <ResourceIcon resourceId={weeklyBoss.id} name={weeklyBoss.name} iconUrl={weeklyBoss.iconUrl} className="w-6 h-6" />
-                              <span className="text-sm font-medium text-foreground">{weeklyBoss.name}</span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Remaining Required vs Owned */}
-                        {reqs.length > 0 ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            {reqs.map((m) => (
-                              <div
-                                key={m.resourceId}
-                                className={`flex items-center gap-3 p-3 rounded-lg border ${
-                                  m.missing === 0
-                                    ? "border-emerald-500/30 bg-emerald-500/5"
-                                    : "border-border/60 bg-background/40"
-                                }`}
-                              >
-                                <ResourceIcon resourceId={m.resourceId} name={m.name} iconUrl={m.iconUrl} className="w-9 h-9" />
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-base font-medium text-foreground truncate" title={m.name}>
-                                    {m.name}
-                                  </p>
-                                  <p className="text-sm font-mono text-muted-foreground">
-                                    {m.owned.toLocaleString()} / {m.required.toLocaleString()}
-                                  </p>
-                                </div>
-                                {m.missing === 0 ? (
-                                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                                ) : (
-                                  <span className="text-sm font-mono text-amber-300 shrink-0">
-                                    -{m.missing.toLocaleString()}
-                                  </span>
-                                )}
-                              </div>
-                            ))}
+                                Adjust Targets &amp; Inventory
+                              </button>
+                            )}
+                            <Link to="/progression" className="text-sm font-medium text-gold-400 hover:underline">
+                              Open Farming Planner
+                            </Link>
                           </div>
-                        ) : (
-                          <p className="text-base text-emerald-400">
-                            ✓ All ascension (A6) and talent (9/9/9) targets are already met.
+                        </div>
+
+                        {activeModalMatLoading && !matMap ? (
+                          <p className="text-sm text-muted-foreground py-2 animate-pulse">
+                            Loading character ascension &amp; talent materials from Project Amber…
                           </p>
+                        ) : !matMap ? (
+                          <p className="text-sm text-muted-foreground py-2">
+                            Beta datamine files for <span className="text-foreground font-medium">{activeModalChar.name}</span> have not been published to Project Amber or HomDGCat yet. Materials will appear automatically once beta files are available.
+                          </p>
+                        ) : (
+                          <>
+                            {/* Key Signature Materials */}
+                            <div className="flex flex-wrap gap-2">
+                              {talentBooks.map((book) =>
+                                book ? (
+                                  <div
+                                    key={book.id}
+                                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60"
+                                  >
+                                    <ResourceIcon resourceId={book.id} name={book.name} iconUrl={book.iconUrl} className="w-6 h-6" />
+                                    <span className="text-sm font-medium text-foreground">{book.name}</span>
+                                  </div>
+                                ) : null
+                              )}
+                              {normalBoss && (
+                                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60">
+                                  <ResourceIcon resourceId={normalBoss.id} name={normalBoss.name} iconUrl={normalBoss.iconUrl} className="w-6 h-6" />
+                                  <span className="text-sm font-medium text-foreground">{normalBoss.name}</span>
+                                </div>
+                              )}
+                              {weeklyBoss && (
+                                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/35 border border-border/60">
+                                  <ResourceIcon resourceId={weeklyBoss.id} name={weeklyBoss.name} iconUrl={weeklyBoss.iconUrl} className="w-6 h-6" />
+                                  <span className="text-sm font-medium text-foreground">{weeklyBoss.name}</span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Remaining Required vs Owned */}
+                            {activeModalMaterialReqs.length > 0 ? (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                {activeModalMaterialReqs.map((m) => (
+                                  <div
+                                    key={m.resourceId}
+                                    className={`flex items-center gap-3 p-3 rounded-lg border ${
+                                      m.missing === 0
+                                        ? "border-emerald-500/30 bg-emerald-500/5"
+                                        : "border-border/60 bg-background/40"
+                                    }`}
+                                  >
+                                    <ResourceIcon resourceId={m.resourceId} name={m.name} iconUrl={m.iconUrl} className="w-9 h-9" />
+                                    <div className="min-w-0 flex-1">
+                                      <p className="text-base font-medium text-foreground truncate" title={m.name}>
+                                        {m.name}
+                                      </p>
+                                      <p className="text-sm font-mono text-muted-foreground">
+                                        {m.owned.toLocaleString()} / {m.required.toLocaleString()}
+                                      </p>
+                                    </div>
+                                    {m.missing === 0 ? (
+                                      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                                    ) : (
+                                      <span className="text-sm font-mono text-amber-300 shrink-0">
+                                        -{m.missing.toLocaleString()}
+                                      </span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="text-base text-emerald-400">
+                                ✓ All ascension (A{Math.max(curAsc, materialTargetAsc)}) and talent ({materialTargetTalents.join("/")}) targets are already met.
+                              </p>
+                            )}
+                          </>
                         )}
                       </div>
                     );
@@ -2055,7 +2172,181 @@ return (
                 </div>
               )}
 
-              {/* TAB 2: PLAYSTYLE ARCHETYPES */}
+              {/* TAB 2: MATERIALS PROGRESSION (Interactive Targets + Live Dexie Inventory Sync) */}
+              {modalTab === "materials" && (
+                <div className="space-y-4">
+                  <div className="p-5 rounded-xl border border-border/70 bg-card/85 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-bold text-lg text-foreground flex items-center gap-2">
+                          <Package className="w-5 h-5 text-gold-400" />
+                          Materials Progression
+                        </h4>
+                        <p className="text-sm text-muted-foreground mt-0.5">
+                          Synced live with your local Dexie Resource Inventory — adjust targets or owned counts below.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {([
+                          { label: "8/8/8", val: [8, 8, 8] as [number, number, number] },
+                          { label: "9/9/9", val: [9, 9, 9] as [number, number, number] },
+                          { label: "10/10/10", val: [10, 10, 10] as [number, number, number] },
+                        ]).map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() => {
+                              setMaterialTargetAsc(6);
+                              setMaterialTargetTalents(preset.val);
+                            }}
+                            className="text-xs font-mono px-2.5 py-1 rounded-md border border-border/70 bg-muted/30 hover:border-gold-500/50 text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                        <Link
+                          to="/resources"
+                          className="text-sm font-medium text-gold-400 hover:underline inline-flex items-center gap-1"
+                        >
+                          Resources
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-border/60">
+                      <div className="space-y-1">
+                        <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
+                          Target Ascension
+                        </span>
+                        <AmountStepper
+                          id="mat-target-asc"
+                          ariaLabel="Target ascension"
+                          value={materialTargetAsc}
+                          min={activeModalChar.ascension ?? getAscension(activeModalChar.level)}
+                          max={6}
+                          step={1}
+                          fullWidth
+                          heightClass="h-9"
+                          onChange={(n) => setMaterialTargetAsc(clamp(n, 0, 6))}
+                        />
+                      </div>
+                      {(["Normal", "Skill", "Burst"] as const).map((slot, idx) => {
+                        const currentVal =
+                          idx === 0
+                            ? activeModalChar.talentNormal
+                            : idx === 1
+                              ? activeModalChar.talentSkill
+                              : activeModalChar.talentBurst;
+                        return (
+                          <div key={slot} className="space-y-1">
+                            <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
+                              Target {slot}
+                            </span>
+                            <AmountStepper
+                              id={`mat-target-${slot.toLowerCase()}`}
+                              ariaLabel={`Target ${slot} talent`}
+                              value={materialTargetTalents[idx]}
+                              min={currentVal}
+                              max={10}
+                              step={1}
+                              fullWidth
+                              heightClass="h-9"
+                              onChange={(n) =>
+                                setMaterialTargetTalents((prev) => {
+                                  const next: [number, number, number] = [...prev] as [number, number, number];
+                                  next[idx] = clamp(n, currentVal, 10);
+                                  return next;
+                                })
+                              }
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {activeModalMatLoading && !activeModalMatMap ? (
+                    <div className="p-8 rounded-xl border border-dashed border-border text-center text-sm text-muted-foreground animate-pulse">
+                      Loading character materials from Project Amber (gi.yatta.moe)…
+                    </div>
+                  ) : !activeModalMatMap ? (
+                    <div className="p-8 rounded-xl border border-dashed border-border text-center text-sm text-muted-foreground">
+                      Beta datamine files for {activeModalChar.name} have not been published to Project Amber or HomDGCat yet. Materials will populate automatically once available.
+                    </div>
+                  ) : activeModalMaterialReqs.length === 0 ? (
+                    <div className="p-6 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-center space-y-1">
+                      <p className="text-base font-semibold text-emerald-400">
+                        Target Progression Already Reached
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {activeModalChar.name} already meets or exceeds your selected ascension and talent targets.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {activeModalMaterialReqs.map((m) => {
+                        const pct = m.required > 0 ? Math.min(100, Math.round((m.owned / m.required) * 100)) : 100;
+                        return (
+                          <div
+                            key={m.resourceId}
+                            className={`p-4 rounded-xl border space-y-3 ${
+                              m.missing === 0
+                                ? "border-emerald-500/35 bg-emerald-500/5"
+                                : "border-border/70 bg-card/85"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <ResourceIcon resourceId={m.resourceId} name={m.name} iconUrl={m.iconUrl} className="w-10 h-10 shrink-0" />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-base font-semibold text-foreground truncate" title={m.name}>
+                                  {m.name}
+                                </p>
+                                <p className="text-sm font-mono text-muted-foreground">
+                                  Owned {m.owned.toLocaleString()} / Need {m.required.toLocaleString()}
+                                </p>
+                              </div>
+                              {m.missing === 0 ? (
+                                <Badge variant="outline" className="border-emerald-500/40 text-emerald-300 bg-emerald-500/10 shrink-0">
+                                  Ready
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-500/10 font-mono shrink-0">
+                                  -{m.missing.toLocaleString()}
+                                </Badge>
+                              )}
+                            </div>
+
+                            <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all ${
+                                  m.missing === 0 ? "bg-emerald-500" : "bg-gold-500"
+                                }`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                              <span className="text-xs text-muted-foreground">Update Owned</span>
+                              <AmountStepper
+                                id={`mat-owned-${m.resourceId}`}
+                                ariaLabel={`Owned ${m.name}`}
+                                value={m.owned}
+                                min={0}
+                                max={99999999}
+                                step={m.resourceId === "mora" ? 10000 : 1}
+                                heightClass="h-8"
+                                onChange={(n) => handleUpdateModalMaterialQty(m.resourceId, n)}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 3: PLAYSTYLE ARCHETYPES */}
               {modalTab === "playstyles" && (
                 <div className="space-y-4">
                   {characterPlaystyles.length === 0 ? (
@@ -2293,23 +2584,7 @@ return (
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {pagedAddable.map((char) => {
-                  const portraitUrl = (char as { portraitUrl?: string }).portraitUrl;
-                  const fallbackNameKey = char.name.replace(/[^A-Za-z0-9]/g, "");
-                  const iconFile =
-                    portraitUrl?.match(/(UI_AvatarIcon_[^/?#]+\.png)/i)?.[1] ??
-                    portraitUrl?.split("/").pop() ??
-                    (fallbackNameKey ? `UI_AvatarIcon_${fallbackNameKey}.png` : undefined);
-                  const muakasanUrl = iconFile
-                    ? `https://raw.githubusercontent.com/muakasan/genshin-portraits/master/assets/${iconFile}`
-                    : undefined;
-                  const yattaUrl = iconFile
-                    ? `https://gi.yatta.moe/assets/UI/${iconFile}`
-                    : undefined;
-                  const enkaUrl = iconFile ? `https://enka.network/ui/${iconFile}` : undefined;
-                  const kgirtxdUrl = iconFile
-                    ? `https://raw.githubusercontent.com/kgirtxd/Genshin-Assets/master/CharacterPortrait/${iconFile}`
-                    : undefined;
-                  const localPortrait = getCharacterPortrait(char.id, char.name)?.src;
+                  const portraitUrls = getCharacterAvatarPortraitUrls(char);
                   const hasElement = (char.element as string) !== "None";
                   const isSelected = pendingAddIdSet.has(char.id);
                   const rarityBg =
@@ -2331,7 +2606,7 @@ return (
                       {/* Transparent Genshin Avatar Icon Portrait (muakasan / genshin-db / yatta / enka) */}
                       <div className={`relative mx-auto w-28 h-28 sm:w-32 sm:h-32 rounded-xl overflow-hidden border shrink-0 shadow-inner ${rarityBg}`}>
                         <Portrait
-                          urls={[muakasanUrl, yattaUrl, enkaUrl, kgirtxdUrl, portraitUrl, localPortrait]}
+                          urls={portraitUrls}
                           name={char.name}
                           element={char.element}
                         />

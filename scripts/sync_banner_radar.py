@@ -25,6 +25,9 @@ HOYOLAB_OFFICIAL_NEWS_URLS = [
 ]
 HOYOLAB_OFFICIAL_UIDS = {"1015537"}  # Official Genshin Impact HoYoLAB account
 HOYOLAB_ARTICLE_BASE = "https://www.hoyolab.com/article/"
+YATTA_AVATAR_LIST_URL = "https://gi.yatta.moe/api/v2/en/avatar"
+YATTA_MATERIAL_LIST_URL = "https://gi.yatta.moe/api/v2/en/material"
+YATTA_ICON_BASE = "https://gi.yatta.moe/assets/UI/"
 CHARACTER_CATALOG_PATH = os.path.join(
     "src", "lib", "data", "generated", "genshin-db-characters.json"
 )
@@ -1066,6 +1069,15 @@ def sync_banner_radar() -> None:
             upcoming_entry["portraitUrl"] = item["portraitUrl"]
         upcoming_characters.append(upcoming_entry)
 
+    all_char_predictions = (
+        official_char_items + scheduled_items + leaked_new_chars + drought_items
+    )
+
+    # 7. Sync leaked/upcoming character ascension & talent materials alongside banner leaks
+    upcoming_char_materials, materials_status = fetch_upcoming_character_materials(
+        upcoming_characters, all_char_predictions
+    )
+
     output = {
         "generatedAt": generated_at_iso,
         "source": {
@@ -1085,12 +1097,14 @@ def sync_banner_radar() -> None:
                 "status": f"ok ({len(serialized_chars)} character, {len(serialized_weapons)} weapon, {len(serialized_chronicled)} chronicled)",
             },
             {"name": "r/Genshin_Impact_Leaks (Reliable)", "status": reddit_status},
+            {"name": "Project Amber (gi.yatta.moe) Materials", "status": materials_status},
         ],
         "characterBanners": serialized_chars,
         "weaponBanners": serialized_weapons,
         "chronicledBanners": serialized_chronicled,
         "upcomingCharacters": upcoming_characters,
-        "predictions": official_char_items + scheduled_items + leaked_new_chars + drought_items,
+        "upcomingCharacterMaterials": upcoming_char_materials,
+        "predictions": all_char_predictions,
         "weaponPredictions": official_weapon_items + weapon_predictions,
     }
 
@@ -1117,6 +1131,200 @@ def sync_banner_radar() -> None:
         f"{len(official_char_items)} official + {len(scheduled_items)} scheduled + {len(drought_items)} drought char predictions, "
         f"{len(official_weapon_items) + len(weapon_predictions)} weapon predictions"
     )
+
+
+def _yatta_fetch_json(url: str, timeout: int = 15) -> dict | None:
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "CharacterGetter-BannerRadar/1.0 (+https://github.com/silvestrej12/CharacterGetter)"
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status != 200:
+                return None
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+
+def _yatta_norm_slug(val: str) -> str:
+    cleaned = re.sub(r"\([^)]*\)", "", val or "")
+    return re.sub(r"[^a-z0-9]", "", cleaned.lower())
+
+
+def _yatta_kebab(val: str) -> str:
+    cleaned = (val or "").strip().lower().replace("’", "").replace("'", "")
+    return re.sub(r"[^a-z0-9]+", "-", cleaned).strip("-")
+
+
+def _yatta_map_category(mat_type: str, rank: int) -> str:
+    t = (mat_type or "").lower()
+    if "localspecialty" in t:
+        return "local_specialty"
+    if "talentmaterial" in t:
+        return "talent_boss" if rank >= 5 else "talent_book"
+    if "levelupmaterial" in t:
+        return "talent_boss" if rank >= 5 else "boss_material"
+    if "ascensionmaterial" in t or "jewel" in t:
+        return "ascension_gem"
+    if "crown" in t:
+        return "crown"
+    return "common_material"
+
+
+def _yatta_color_for_rank(rank: int) -> str:
+    if rank >= 5:
+        return "amber"
+    if rank == 4:
+        return "purple"
+    if rank == 3:
+        return "blue"
+    if rank == 2:
+        return "emerald"
+    return "slate"
+
+
+def fetch_upcoming_character_materials(
+    upcoming_characters: list[dict],
+    predictions: list[dict],
+) -> tuple[dict, str]:
+    """
+    Checks Project Amber (gi.yatta.moe) for ascension & talent materials of all
+    upcoming/leaked characters during the same automated Banner Radar sync run.
+    """
+    targets: dict[str, str] = {}
+    for u in upcoming_characters:
+        cid = (u.get("id") or "").strip().lower()
+        cname = u.get("name") or cid
+        if cid:
+            targets[cid] = cname
+    for p in predictions:
+        cid = (p.get("characterId") or "").strip().lower()
+        cname = p.get("characterName") or cid
+        if cid and cid not in targets:
+            targets[cid] = cname
+
+    if not targets:
+        return {}, "skipped (no targets)"
+
+    av_json = _yatta_fetch_json(YATTA_AVATAR_LIST_URL)
+    mat_json = _yatta_fetch_json(YATTA_MATERIAL_LIST_URL)
+    if not av_json or not mat_json:
+        return {}, "unavailable (Project Amber unreachable)"
+
+    avatars = list((av_json.get("data", {}).get("items") or {}).values())
+    mat_index = mat_json.get("data", {}).get("items") or {}
+    avatar_by_slug = {_yatta_norm_slug(a.get("name", "")): a for a in avatars if a.get("name")}
+
+    results: dict = {}
+    for cid, cname in targets.items():
+        matched = avatar_by_slug.get(_yatta_norm_slug(cid)) or avatar_by_slug.get(
+            _yatta_norm_slug(cname)
+        )
+        if not matched:
+            continue
+        detail_json = _yatta_fetch_json(f"{YATTA_AVATAR_LIST_URL}/{matched['id']}")
+        detail = (detail_json or {}).get("data")
+        if not detail:
+            continue
+
+        discovered_defs: dict[str, dict] = {}
+        talent_book_ids: list[str] = []
+        normal_boss_id: str | None = None
+        weekly_boss_id: str | None = None
+        local_specialty_id: str | None = None
+
+        def resolve_entry(raw_item_id: str, count: int) -> dict:
+            nonlocal normal_boss_id, weekly_boss_id, local_specialty_id
+            mat = mat_index.get(str(raw_item_id)) or {}
+            mname = mat.get("name") or f"Item #{raw_item_id}"
+            rid = _yatta_kebab(mname)
+            rank = int(mat.get("rank") or 3)
+            cat = _yatta_map_category(mat.get("type", ""), rank)
+            if cat == "talent_book" and rid not in talent_book_ids:
+                talent_book_ids.append(rid)
+            elif cat == "boss_material":
+                normal_boss_id = rid
+            elif cat == "talent_boss":
+                weekly_boss_id = rid
+            elif cat == "local_specialty":
+                local_specialty_id = rid
+
+            if rid not in discovered_defs:
+                icon_name = mat.get("icon")
+                discovered_defs[rid] = {
+                    "id": rid,
+                    "itemIdNum": mat.get("id") or int(raw_item_id),
+                    "name": mname,
+                    "category": cat,
+                    "rarity": rank,
+                    "description": f"Character progression material sourced from Project Amber ({detail.get('name', cname)}).",
+                    "iconUrl": f"{YATTA_ICON_BASE}{icon_name}.png" if icon_name else None,
+                    "icon": "BookOpen" if cat == "talent_book" else "Sparkles",
+                    "color": _yatta_color_for_rank(rank),
+                    "source": "Project Amber (gi.yatta.moe)",
+                }
+            return {"resourceId": rid, "name": mname, "count": count}
+
+        ascension_costs: dict[str, list[dict]] = {}
+        for p in detail.get("upgrade", {}).get("promote") or []:
+            lvl = int(p.get("promoteLevel") or 0)
+            if lvl < 1 or lvl > 6:
+                continue
+            entries: list[dict] = []
+            coin = int(p.get("coinCost") or 0)
+            if coin > 0:
+                entries.append({"resourceId": "mora", "name": "Mora", "count": coin})
+            for item_id, cnt in (p.get("costItems") or {}).items():
+                if int(cnt) > 0:
+                    entries.append(resolve_entry(str(item_id), int(cnt)))
+            ascension_costs[f"ascend{lvl}"] = entries
+
+        talent_costs: dict[str, list[dict]] = {}
+        talents_dict = detail.get("talent") or {}
+        first_talent = talents_dict.get("0") or (
+            next(iter(talents_dict.values())) if talents_dict else {}
+        )
+        for lvl_key, p in (first_talent.get("promote") or {}).items():
+            try:
+                lvl = int(lvl_key)
+            except Exception:
+                continue
+            if lvl < 2 or lvl > 10:
+                continue
+            entries = []
+            coin = int(p.get("coinCost") or 0)
+            if coin > 0:
+                entries.append({"resourceId": "mora", "name": "Mora", "count": coin})
+            for item_id, cnt in (p.get("costItems") or {}).items():
+                if int(cnt) > 0:
+                    entries.append(resolve_entry(str(item_id), int(cnt)))
+            talent_costs[f"lvl{lvl}"] = entries
+
+        is_beta = bool(detail.get("beta"))
+        results[cid] = {
+            "map": {
+                "characterId": cid,
+                "characterName": cname,
+                "ascensionCosts": ascension_costs,
+                "talentCosts": talent_costs,
+                "talentBookIds": talent_book_ids,
+                "normalBossMaterialId": normal_boss_id,
+                "weeklyBossMaterialId": weekly_boss_id,
+                "localSpecialtyId": local_specialty_id,
+                "dataSource": "beta-datamine" if is_beta else "project-amber",
+                "dataSourceLabel": (
+                    "Project Amber Beta Datamine (gi.yatta.moe · Subject to Change)"
+                    if is_beta
+                    else "Project Amber Live DB (gi.yatta.moe)"
+                ),
+            },
+            "resources": list(discovered_defs.values()),
+        }
+
+    return results, f"ok ({len(results)} character material maps synced)"
 
 
 if __name__ == "__main__":
