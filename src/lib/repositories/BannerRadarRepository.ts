@@ -8,6 +8,10 @@ import {
 import { GENSHIN_DB_CHARACTERS } from "../data/genshin-db-catalog";
 import type { GameCharacterType } from "../data/schemas";
 import {
+  CHARACTER_CATALOG_QUERY_KEY,
+  characterCatalogRepo,
+} from "./CharacterCatalogRepository";
+import {
   evaluateBannerProbability,
   RadarEvidenceItem,
 } from "../radar/probability-engine";
@@ -827,8 +831,16 @@ export function useHybridBannerRadar(serverRegion?: ServerRegion) {
       setIsManualRefreshing(true);
       setRefreshError(null);
       try {
-        const next = await bannerRadarRepo.getSharedSnapshot(forceRefresh, serverRegion);
+        const [next, catalogRes] = await Promise.all([
+          bannerRadarRepo.getSharedSnapshot(forceRefresh, serverRegion),
+          forceRefresh
+            ? characterCatalogRepo.getCharacters(true).catch(() => null)
+            : Promise.resolve(null),
+        ]);
         queryClient.setQueryData(RADAR_QUERY_KEY, next);
+        if (catalogRes) {
+          queryClient.setQueryData(CHARACTER_CATALOG_QUERY_KEY, catalogRes);
+        }
         if (forceRefresh) {
           setLastRefreshedAt(
             new Date().toLocaleTimeString([], {

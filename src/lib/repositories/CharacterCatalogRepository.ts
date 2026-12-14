@@ -92,4 +92,6 @@ export function mergeUpcomingRadarCharacters(
   return [...additions, ...baseCatalog];
 }
 
+export const CHARACTER_CATALOG_QUERY_KEY = ["character-catalog-shared"] as const;
+
 export const characterCatalogRepo = new CharacterCatalogRepository();

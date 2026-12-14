@@ -3,12 +3,22 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/layout/app-shell";
 import { CharacterCard } from "@/components/ui/character-card";
 import { ModalCharacterPortrait } from "@/components/characters/modal-character-portrait";
 import { CANONICAL_CHARACTERS } from "@/lib/data/canonical-characters";
 import { GENSHIN_DB_CHARACTERS } from "@/lib/data/genshin-db-catalog";
-import { characterCatalogRepo } from "@/lib/repositories/CharacterCatalogRepository";
+import {
+  CHARACTER_CATALOG_QUERY_KEY,
+  characterCatalogRepo,
+  mergeUpcomingRadarCharacters,
+  type CatalogFetchResult,
+} from "@/lib/repositories/CharacterCatalogRepository";
+import {
+  RADAR_STALE_TIME_MS,
+  useHybridBannerRadar,
+} from "@/lib/repositories/BannerRadarRepository";
 import { playerCharacterRepo } from "@/lib/repositories/PlayerCharacterRepository";
 import { weaponCatalogRepo, SharedWeaponSummary } from "@/lib/repositories/WeaponCatalogRepository";
 import { playerWeaponRepo } from "@/lib/repositories/PlayerWeaponRepository";
@@ -36,7 +46,7 @@ import {
   getValidAscensionsForLevel,
 } from "@/lib/utils/progression";
 import {
-  Plus, Search, Sparkles, Swords, X, Pencil, Save, CheckCircle2, AlertTriangle, Sword, Shield, Minus, Check, SlidersHorizontal, ChevronDown, ChevronUp,
+  Plus, Search, Sparkles, Swords, X, Pencil, Save, CheckCircle2, AlertTriangle, Sword, Shield, Minus, Check, SlidersHorizontal, ChevronDown, ChevronUp, Radar, RefreshCw, ArrowRight,
 } from "lucide-react";
 
 const ELEMENTS = ["All", "Pyro", "Hydro", "Anemo", "Electro", "Dendro", "Cryo", "Geo"];
@@ -367,8 +377,25 @@ export default function CharactersPage() {
     }
   }
 
-  const [sharedCatalog, setSharedCatalog] = React.useState<GameCharacterType[]>(GENSHIN_DB_CHARACTERS);
-  const [catalogSource, setCatalogSource] = React.useState<"firestore" | "cache" | "builtin">("builtin");
+  const { data: catalogResult } = useQuery<CatalogFetchResult>({
+    queryKey: CHARACTER_CATALOG_QUERY_KEY,
+    queryFn: () => characterCatalogRepo.getCharacters(),
+    staleTime: RADAR_STALE_TIME_MS,
+  });
+  const sharedCatalog = catalogResult?.characters ?? GENSHIN_DB_CHARACTERS;
+  const catalogSource = catalogResult?.source ?? "builtin";
+
+  const {
+    upcomingCharacters,
+    isRefreshing: radarRefreshing,
+    lastRefreshedAt,
+    refresh: refreshRadarAndCatalog,
+  } = useHybridBannerRadar();
+
+  const mergedSharedCatalog = React.useMemo(
+    () => mergeUpcomingRadarCharacters(sharedCatalog, upcomingCharacters),
+    [sharedCatalog, upcomingCharacters]
+  );
 
   // Merge Dexie persisted character progression into the characters state
   React.useEffect(() => {
@@ -378,7 +405,7 @@ export default function CharactersPage() {
       for (const dc of dexieCharacters) {
         const existing = byId.get(dc.characterId);
         const def =
-          sharedCatalog.find((s) => s.id === dc.characterId) ??
+          mergedSharedCatalog.find((s) => s.id === dc.characterId) ??
           CANONICAL_CHARACTERS.find((s) => s.id === dc.characterId);
         if (existing) {
           byId.set(dc.characterId, {
@@ -414,7 +441,7 @@ export default function CharactersPage() {
       }
       return Array.from(byId.values());
     });
-  }, [dexieCharacters, sharedCatalog]);
+  }, [dexieCharacters, mergedSharedCatalog]);
 
   const weaponCatalogMap = React.useMemo(
     () => new Map(weaponCatalog.map((w) => [w.id, w])),
@@ -464,16 +491,6 @@ export default function CharactersPage() {
     return map;
   }, [characters]);
 
-  React.useEffect(() => {
-    characterCatalogRepo
-      .getCharacters()
-      .then((res) => {
-        setSharedCatalog(res.characters);
-        setCatalogSource(res.source);
-      })
-      .catch(console.error);
-  }, []);
-
   const ownedIdSet = React.useMemo(
     () => new Set(characters.map((c) => c.characterId)),
     [characters]
@@ -481,16 +498,41 @@ export default function CharactersPage() {
 
   const addableCharacters = React.useMemo(() => {
     const q = addSearch.trim().toLowerCase();
-    return sharedCatalog.filter((c) => {
+    return mergedSharedCatalog.filter((c) => {
       if (ownedIdSet.has(c.id)) return false;
       if (!q) return true;
       return (
         c.name.toLowerCase().includes(q) ||
         c.element.toLowerCase().includes(q) ||
-        c.weaponType.toLowerCase().includes(q)
+        c.weaponType.toLowerCase().includes(q) ||
+        (c.estimatedVersion ?? c.releaseVersion ?? "").toLowerCase().includes(q) ||
+        (Boolean(c.isUpcoming) &&
+          ("upcoming".includes(q) || "leak".includes(q) || (c.upcomingSource ?? "").includes(q)))
       );
     });
-  }, [sharedCatalog, ownedIdSet, addSearch]);
+  }, [mergedSharedCatalog, ownedIdSet, addSearch]);
+
+  const filteredUpcomingCharacters = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return upcomingCharacters.filter((char) => {
+      const matchesElement = selectedElement === "All" || char.element === selectedElement;
+      const matchesRarity =
+        selectedRarity === "All" ||
+        (selectedRarity === "5-Star" && char.rarity === 5) ||
+        (selectedRarity === "4-Star" && char.rarity === 4);
+      const matchesWeapon =
+        selectedWeaponType === "All" || char.weaponType === selectedWeaponType;
+      const matchesSearch =
+        !q ||
+        char.name.toLowerCase().includes(q) ||
+        (char.title?.toLowerCase() ?? "").includes(q) ||
+        (char.estimatedVersion ?? "").toLowerCase().includes(q) ||
+        "upcoming".includes(q) ||
+        "leak".includes(q) ||
+        (char.upcomingSource ?? "").includes(q);
+      return matchesElement && matchesRarity && matchesWeapon && matchesSearch;
+    });
+  }, [upcomingCharacters, selectedElement, selectedRarity, selectedWeaponType, searchQuery]);
 
   const ADD_PAGE_SIZE = 12;
   const [addPage, setAddPage] = React.useState(0);
@@ -554,7 +596,7 @@ export default function CharactersPage() {
       const createdList: OwnedCharacter[] = [];
       for (const base of bases) {
         try {
-          await playerCharacterRepo.addCharacter(base.id);
+          await playerCharacterRepo.addCharacter(base.id, { name: base.name });
         } catch {
           // ignore if already in Dexie
         }
@@ -634,9 +676,9 @@ export default function CharactersPage() {
       return;
     }
 
-    // Fallback: open character preview from shared catalog / genshin-db if not yet owned
+    // Fallback: open character preview from shared catalog / upcoming radar / genshin-db if not yet owned
     const catalogMatch =
-      sharedCatalog.find(
+      mergedSharedCatalog.find(
         (c) =>
           c.id === requestedId ||
           c.id.toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedReq ||
@@ -672,7 +714,7 @@ export default function CharactersPage() {
       setSelectedPlaystyleId(null);
       setSearchParams({}, { replace: true });
     }
-  }, [searchParams, characters, sharedCatalog, setSearchParams]);
+  }, [searchParams, characters, mergedSharedCatalog, setSearchParams]);
 
   const rankedPlaystyles = [...characterPlaystyles].sort(
     (a, b) =>
@@ -805,10 +847,28 @@ return (
           Manage owned characters, explore multi-role playstyles, and evaluate build synergy.
         </p>
       </div>
-      <Button onClick={() => setShowAddPanel(true)} className="gap-1.5 shrink-0">
-        <Plus className="w-4 h-4" />
-        Add Character
-      </Button>
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        {lastRefreshedAt && !radarRefreshing && (
+          <span className="text-xs text-emerald-400 font-mono">
+            Synced {lastRefreshedAt}
+          </span>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => refreshRadarAndCatalog(true)}
+          disabled={radarRefreshing}
+          className="gap-1.5"
+          title="Refresh shared character catalog and Banner Radar leaked/upcoming characters together"
+        >
+          <RefreshCw className={`w-4 h-4 ${radarRefreshing ? "animate-spin" : ""}`} />
+          {radarRefreshing ? "Syncing…" : "Refresh Data"}
+        </Button>
+        <Button onClick={() => setShowAddPanel(true)} className="gap-1.5">
+          <Plus className="w-4 h-4" />
+          Add Character
+        </Button>
+      </div>
     </div>
 
     {/* Filter and Search Bar (separate collapsible toggles for Character Tier, Weapon Type, Elements) */}
@@ -1023,7 +1083,7 @@ return (
       ))}
     </div>
 
-    {filteredCharacters.length === 0 && (
+    {filteredCharacters.length === 0 && filteredUpcomingCharacters.length === 0 && (
       <div className="text-center py-12 border border-dashed border-border rounded-xl">
         <p className="text-sm text-muted-foreground">No characters match your search filter.</p>
         <Button
@@ -1040,6 +1100,139 @@ return (
           Clear Filters
         </Button>
       </div>
+    )}
+
+    {/* Upcoming & Leaked Characters synced live from Banner Radar */}
+    {filteredUpcomingCharacters.length > 0 && (
+      <section aria-label="Upcoming & Leaked Characters from Banner Radar" className="space-y-4 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/60">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <Radar className="w-5 h-5 text-gold-500 shrink-0" />
+            <h3 className="text-lg sm:text-xl font-bold text-foreground">
+              Upcoming &amp; Leaked Characters
+            </h3>
+            <Badge variant="gold" className="text-xs">
+              {filteredUpcomingCharacters.length} Pre-Release
+            </Badge>
+            <span className="hidden md:inline text-sm text-muted-foreground">
+              Synced with Banner Radar official announcements &amp; leaks — add early to plan builds &amp; pulls.
+            </span>
+          </div>
+          <Link
+            to="/banner-radar"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-gold-400 hover:text-gold-300 transition-colors shrink-0"
+          >
+            Open Banner Radar
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          {filteredUpcomingCharacters.map((char) => {
+            const isRegistered = ownedIdSet.has(char.id);
+            const isOfficial = char.upcomingSource === "official";
+            const registeredEntry = isRegistered
+              ? characters.find((c) => c.characterId === char.id)
+              : undefined;
+            const localPortrait = getCharacterPortrait(char.id, char.name)?.src;
+
+            return (
+              <div
+                key={char.id}
+                className={`rounded-xl border p-4 flex flex-col justify-between gap-3.5 transition-all bg-card/85 ${
+                  isOfficial
+                    ? "border-emerald-500/35 hover:border-emerald-400/60"
+                    : "border-amber-500/35 hover:border-amber-400/60"
+                }`}
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-border/70 bg-gradient-to-b from-amber-500/20 via-[#1c2d52] to-[#0f1c38] shrink-0">
+                    <Portrait
+                      urls={[char.portraitUrl, localPortrait]}
+                      name={char.name}
+                      element={char.element}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge
+                        variant={isOfficial ? "default" : "outline"}
+                        className={`text-[11px] px-2 py-0.5 ${
+                          isOfficial
+                            ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                            : "border-amber-500/40 text-amber-300 bg-amber-500/10"
+                        }`}
+                      >
+                        {isOfficial
+                          ? "Official"
+                          : `Leak · ${char.probabilityPercentage ?? 70}%`}
+                      </Badge>
+                      {char.estimatedVersion && (
+                        <span className="text-xs font-mono text-muted-foreground">
+                          v{char.estimatedVersion}
+                          {char.estimatedPhase ? ` · P${char.estimatedPhase}` : ""}
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="text-base font-bold text-foreground truncate">{char.name}</h4>
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <ElementIcon element={char.element} size="xs" />
+                      <span>{char.element}</span>
+                      <span>·</span>
+                      <span>{char.weaponType}</span>
+                      <span>·</span>
+                      <span className="text-amber-300 font-semibold">{char.rarity}★</span>
+                    </p>
+                  </div>
+                </div>
+
+                {(char.roleHint || char.signatureWeapon) && (
+                  <div className="space-y-1 text-xs text-muted-foreground border-t border-border/50 pt-2.5">
+                    {char.roleHint && <p className="line-clamp-2">{char.roleHint}</p>}
+                    {char.signatureWeapon && (
+                      <p className="text-foreground/85 truncate">
+                        <span className="text-muted-foreground">Signature: </span>
+                        {char.signatureWeapon}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  {isRegistered && registeredEntry ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="w-full gap-1.5 text-xs"
+                      onClick={() => {
+                        setActiveModalChar(registeredEntry);
+                        setModalTab("overview");
+                        setSelectedPlaystyleId(null);
+                      }}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                      In Roster · View
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={addingChar}
+                      className="w-full gap-1.5 text-xs"
+                      onClick={() => addCharacters([char])}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add to Roster
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     )}
 
     {/* Character Detail Modal: responsive layout, keeps sidebar and fixed header visible */}
@@ -2145,6 +2338,20 @@ return (
                       </div>
 
                       <div className="space-y-1.5 min-w-0 w-full text-center">
+                        {char.isUpcoming && (
+                          <div className="flex items-center justify-center gap-1">
+                            <span
+                              className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border ${
+                                char.upcomingSource === "official"
+                                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                                  : "bg-amber-500/15 text-amber-300 border-amber-500/40"
+                              }`}
+                            >
+                              {char.upcomingSource === "official" ? "Official" : "Leak"}
+                              {char.estimatedVersion ? ` · v${char.estimatedVersion}` : ""}
+                            </span>
+                          </div>
+                        )}
                         <p className="text-base sm:text-lg font-bold text-foreground truncate">{char.name}</p>
                         <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground truncate">
                           {hasElement && (
