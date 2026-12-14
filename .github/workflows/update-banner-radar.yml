@@ -2,8 +2,10 @@ name: Update Banner Radar Feed
 
 on:
   schedule:
-    - cron: '0 1 */4 * *' # Runs once every 4 days at 01:00 UTC; skips commit when unchanged
-  workflow_dispatch:    # Also allows instant manual triggering if needed
+    # Daily lightweight check at 06:00 UTC (after patch maintenance / banner flip);
+    # the gate step below ensures the sync only executes on 2026-12-16 and every 20 days thereafter.
+    - cron: '0 6 * * *'
+  workflow_dispatch:    # Always runs immediately when triggered manually
 
 permissions:
   contents: write
@@ -13,18 +15,43 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check 20-day banner-flip schedule (anchor 2026-12-16)
+        id: schedule_gate
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "Manual dispatch — running sync."
+            exit 0
+          fi
+          ANCHOR_SEC=$(date -u -d "2026-12-16" +%s)
+          TODAY_SEC=$(date -u -d "$(date -u +%Y-%m-%d)" +%s)
+          DIFF_DAYS=$(( (TODAY_SEC - ANCHOR_SEC) / 86400 ))
+          echo "Days since anchor (2026-12-16): $DIFF_DAYS"
+          if [ "$DIFF_DAYS" -ge 0 ] && [ $(( DIFF_DAYS % 20 )) -eq 0 ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "Scheduled 20-day banner-flip day — running sync."
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "Not a scheduled 20-day sync day — skipping."
+          fi
+
       - name: Checkout repository
+        if: steps.schedule_gate.outputs.should_run == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: steps.schedule_gate.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Run zero-AI Character & Weapon Banner Radar sync
+        if: steps.schedule_gate.outputs.should_run == 'true'
         run: python scripts/sync_banner_radar.py
 
       - name: Commit and push updated radar feed (only when banner data changed)
+        if: steps.schedule_gate.outputs.should_run == 'true'
         run: |
           if git diff --quiet public/data/banner-radar.json; then
             echo "No changes to public/data/banner-radar.json — skipping commit."
@@ -38,6 +65,4 @@ jobs:
 
       # Note: The frontend fetches the latest public/data/banner-radar.json directly from
       # raw.githubusercontent.com (with fallback to bundled /data/banner-radar.json), so
-      # banner updates go live without requiring a site redeploy. If you also want pushes
-      # here to trigger a downstream deploy workflow, replace the checkout token with a PAT
-      # or call a deploy webhook step below.
+      # banner updates go live without requiring a site redeploy.
