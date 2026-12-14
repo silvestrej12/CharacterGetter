@@ -2,9 +2,10 @@ name: Update Banner Radar Feed
 
 on:
   schedule:
-    # Daily lightweight check at 06:00 UTC (after patch maintenance / banner flip);
-    # the gate step below ensures the sync only executes on 2026-12-16 and every 20 days thereafter.
-    - cron: '0 6 * * *'
+    # 03:00 UTC = 11:00 AM UTC+8 (Phase 1 patch launch, e.g. 2026-12-16)
+    - cron: '0 3 * * *'
+    # 10:00 UTC = 6:00 PM UTC+8 (Phase 2 mid-patch flip, +20 days after Phase 1)
+    - cron: '0 10 * * *'
   workflow_dispatch:    # Always runs immediately when triggered manually
 
 permissions:
@@ -15,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check 20-day banner-flip schedule (anchor 2026-12-16)
+      - name: Check 20-day banner-flip schedule (anchor 2026-12-16 · 11 AM P1 / 6 PM P2 UTC+8)
         id: schedule_gate
         shell: bash
         run: |
@@ -24,16 +25,41 @@ jobs:
             echo "Manual dispatch — running sync."
             exit 0
           fi
+
+          # Evaluate dates in UTC+8 (Asia server / local schedule)
+          TODAY_LOCAL=$(TZ=Asia/Manila date +%Y-%m-%d)
           ANCHOR_SEC=$(date -u -d "2026-12-16" +%s)
-          TODAY_SEC=$(date -u -d "$(date -u +%Y-%m-%d)" +%s)
+          TODAY_SEC=$(date -u -d "$TODAY_LOCAL" +%s)
           DIFF_DAYS=$(( (TODAY_SEC - ANCHOR_SEC) / 86400 ))
-          echo "Days since anchor (2026-12-16): $DIFF_DAYS"
-          if [ "$DIFF_DAYS" -ge 0 ] && [ $(( DIFF_DAYS % 20 )) -eq 0 ]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-            echo "Scheduled 20-day banner-flip day — running sync."
-          else
+          UTC_HOUR=$(( 10#$(date -u +%H) ))
+
+          echo "Local date (UTC+8): $TODAY_LOCAL | Days since 2026-12-16: $DIFF_DAYS | UTC hour: $UTC_HOUR"
+
+          if [ "$DIFF_DAYS" -lt 0 ] || [ $(( DIFF_DAYS % 20 )) -ne 0 ]; then
             echo "should_run=false" >> "$GITHUB_OUTPUT"
-            echo "Not a scheduled 20-day sync day — skipping."
+            echo "Not a scheduled 20-day banner-flip day — skipping."
+            exit 0
+          fi
+
+          CYCLE=$(( DIFF_DAYS / 20 ))
+          if [ $(( CYCLE % 2 )) -eq 0 ]; then
+            # Even cycles (Day 0 = Dec 16, Day 40, ...): Phase 1 launches at 11:00 AM UTC+8 (03:00 UTC)
+            if [ "$UTC_HOUR" -lt 7 ]; then
+              echo "should_run=true" >> "$GITHUB_OUTPUT"
+              echo "Phase 1 banner-flip day (cycle $CYCLE) at 11:00 AM UTC+8 — running sync."
+            else
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              echo "Phase 1 cycle already synced at 11:00 AM UTC+8 — skipping 6:00 PM slot."
+            fi
+          else
+            # Odd cycles (Day 20 = Jan 5, Day 60, ...): Phase 2 flips at 6:00 PM UTC+8 (10:00 UTC)
+            if [ "$UTC_HOUR" -ge 7 ]; then
+              echo "should_run=true" >> "$GITHUB_OUTPUT"
+              echo "Phase 2 banner-flip day (cycle $CYCLE) at 6:00 PM UTC+8 — running sync."
+            else
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              echo "Phase 2 cycle waits for 6:00 PM UTC+8 — skipping 11:00 AM slot."
+            fi
           fi
 
       - name: Checkout repository
