@@ -1,12 +1,14 @@
 {
-  "generatedAt": "2026-12-13T14:09:29Z",
+  "generatedAt": "2026-12-16T04:38:59Z",
   "source": {
     "repo": "MadeBaruna/paimon-moe",
     "url": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/banners.js"
   },
-  "currentVersion": "7.2",
+  "currentVersion": "7.3",
   "activeCharacters": [
+    "anastasya",
     "chasca",
+    "danica",
     "kinich",
     "linnea",
     "mualani",
@@ -20,24 +22,51 @@
     "golden-frostbound-oath",
     "lightbearing-moonshard",
     "peak-patrol-song",
+    "silverdawn",
     "surfs-up",
+    "torrents-of-spring",
     "vivid-notions"
   ],
   "sourcesChecked": [
     {
       "name": "HoYoLAB Official Announcements",
-      "status": "ok (29 posts scanned, 1 official banner notice(s))"
+      "status": "ok (33 posts scanned, 0 official banner notice(s))"
     },
     {
       "name": "paimon.moe banners.js",
-      "status": "ok (109 character, 108 weapon, 8 chronicled)"
+      "status": "ok (110 character, 109 weapon, 8 chronicled)"
     },
     {
       "name": "r/Genshin_Impact_Leaks (Reliable)",
       "status": "skipped (HTTPError)"
+    },
+    {
+      "name": "Project Amber (gi.yatta.moe) Materials",
+      "status": "ok (8 character material maps synced)"
     }
   ],
   "characterBanners": [
+    {
+      "id": "pm-301-7.3-1-109",
+      "name": "Darkest Night Turns to Dawn",
+      "version": "7.3",
+      "start": "2026-12-16 06:00:00",
+      "end": "2027-01-05 17:59:59",
+      "featured5Star": [
+        "Anastasya",
+        "Danica"
+      ],
+      "featured4Star": [
+        "Alyosha",
+        "Layla",
+        "Sucrose"
+      ],
+      "shortName": "Anastasya",
+      "timezoneDependent": true,
+      "color": "#e0ffff",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Darkest%20Night%20Turns%20to%20Dawn%201.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Darkest%20Night%20Turns%20to%20Dawn%201.png"
+    },
     {
       "id": "pm-301-7.2-2-108",
       "name": "Harmonious Abundance",
@@ -2248,6 +2277,29 @@
     }
   ],
   "weaponBanners": [
+    {
+      "id": "pm-302-7.3-109-108",
+      "name": "Epitome Invocation",
+      "version": "7.3",
+      "start": "2026-12-16 06:00:00",
+      "end": "2027-01-05 17:59:59",
+      "featured5Star": [
+        "Silverdawn",
+        "Torrents of Spring"
+      ],
+      "featured4Star": [
+        "Breezeborne Refrain",
+        "Lion's Roar",
+        "Rainslasher",
+        "Favonius Lance",
+        "Sacrificial Fragments"
+      ],
+      "shortName": "Silverdawn",
+      "timezoneDependent": true,
+      "color": "#ffb169",
+      "bannerImage": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/banners/Epitome%20Invocation%20109.png",
+      "bannerImageBackup": "https://paimon.moe/images/banners/Epitome%20Invocation%20109.png"
+    },
     {
       "id": "pm-302-7.2-108-107",
       "name": "Epitome Invocation",
@@ -5189,75 +5241,4228 @@
       "bannerImageBackup": "https://paimon.moe/images/banners/Ode%20to%20the%20Dawn%20Breeze%201.png"
     }
   ],
-  "upcomingCharacters": [
-    {
-      "id": "anastasya",
-      "name": "Anastasya",
-      "title": "Frostcrown Revival",
-      "rarity": 5,
-      "element": "Cryo",
-      "weaponType": "Bow",
-      "region": "Snezhnaya",
-      "releaseVersion": "7.3",
-      "estimatedVersion": "7.3",
-      "estimatedPhase": 1,
-      "isUpcoming": true,
-      "upcomingSource": "official",
-      "probabilityPercentage": 100,
-      "radarSourceUrl": "https://www.hoyolab.com/article/47695382",
-      "lastUpdated": "2026-12-06T04:00:09Z",
-      "portraitUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/05/0/55713da1551e9d01042e56db19f81600_7942628010987015555.jpeg"
+  "upcomingCharacters": [],
+  "upcomingCharacterMaterials": {
+    "varka": {
+      "map": {
+        "characterId": "varka",
+        "characterName": "Varka",
+        "ascensionCosts": {
+          "ascend1": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 20000
+            },
+            {
+              "resourceId": "wolfhook",
+              "name": "Wolfhook",
+              "count": 3
+            },
+            {
+              "resourceId": "vayuda-turquoise-sliver",
+              "name": "Vayuda Turquoise Sliver",
+              "count": 1
+            },
+            {
+              "resourceId": "broken-drive-shaft",
+              "name": "Broken Drive Shaft",
+              "count": 3
+            }
+          ],
+          "ascend2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 40000
+            },
+            {
+              "resourceId": "wolfhook",
+              "name": "Wolfhook",
+              "count": 10
+            },
+            {
+              "resourceId": "vayuda-turquoise-fragment",
+              "name": "Vayuda Turquoise Fragment",
+              "count": 3
+            },
+            {
+              "resourceId": "broken-drive-shaft",
+              "name": "Broken Drive Shaft",
+              "count": 15
+            },
+            {
+              "resourceId": "prismatic-severed-tail",
+              "name": "Prismatic Severed Tail",
+              "count": 2
+            }
+          ],
+          "ascend3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 60000
+            },
+            {
+              "resourceId": "wolfhook",
+              "name": "Wolfhook",
+              "count": 20
+            },
+            {
+              "resourceId": "vayuda-turquoise-fragment",
+              "name": "Vayuda Turquoise Fragment",
+              "count": 6
+            },
+            {
+              "resourceId": "reinforced-drive-shaft",
+              "name": "Reinforced Drive Shaft",
+              "count": 12
+            },
+            {
+              "resourceId": "prismatic-severed-tail",
+              "name": "Prismatic Severed Tail",
+              "count": 4
+            }
+          ],
+          "ascend4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 80000
+            },
+            {
+              "resourceId": "wolfhook",
+              "name": "Wolfhook",
+              "count": 30
+            },
+            {
+              "resourceId": "vayuda-turquoise-chunk",
+              "name": "Vayuda Turquoise Chunk",
+              "count": 3
+            },
+            {
+              "resourceId": "reinforced-drive-shaft",
+              "name": "Reinforced Drive Shaft",
+              "count": 18
+            },
+            {
+              "resourceId": "prismatic-severed-tail",
+              "name": "Prismatic Severed Tail",
+              "count": 8
+            }
+          ],
+          "ascend5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 100000
+            },
+            {
+              "resourceId": "wolfhook",
+              "name": "Wolfhook",
+              "count": 45
+            },
+            {
+              "resourceId": "vayuda-turquoise-chunk",
+              "name": "Vayuda Turquoise Chunk",
+              "count": 6
+            },
+            {
+              "resourceId": "precision-drive-shaft",
+              "name": "Precision Drive Shaft",
+              "count": 12
+            },
+            {
+              "resourceId": "prismatic-severed-tail",
+              "name": "Prismatic Severed Tail",
+              "count": 12
+            }
+          ],
+          "ascend6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "wolfhook",
+              "name": "Wolfhook",
+              "count": 60
+            },
+            {
+              "resourceId": "vayuda-turquoise-gemstone",
+              "name": "Vayuda Turquoise Gemstone",
+              "count": 6
+            },
+            {
+              "resourceId": "precision-drive-shaft",
+              "name": "Precision Drive Shaft",
+              "count": 24
+            },
+            {
+              "resourceId": "prismatic-severed-tail",
+              "name": "Prismatic Severed Tail",
+              "count": 20
+            }
+          ]
+        },
+        "talentCosts": {
+          "lvl2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "resourceId": "teachings-of-freedom",
+              "name": "Teachings of Freedom",
+              "count": 3
+            },
+            {
+              "resourceId": "broken-drive-shaft",
+              "name": "Broken Drive Shaft",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "resourceId": "guide-to-freedom",
+              "name": "Guide to Freedom",
+              "count": 2
+            },
+            {
+              "resourceId": "reinforced-drive-shaft",
+              "name": "Reinforced Drive Shaft",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "resourceId": "guide-to-freedom",
+              "name": "Guide to Freedom",
+              "count": 4
+            },
+            {
+              "resourceId": "reinforced-drive-shaft",
+              "name": "Reinforced Drive Shaft",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "resourceId": "guide-to-freedom",
+              "name": "Guide to Freedom",
+              "count": 6
+            },
+            {
+              "resourceId": "reinforced-drive-shaft",
+              "name": "Reinforced Drive Shaft",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "resourceId": "guide-to-freedom",
+              "name": "Guide to Freedom",
+              "count": 9
+            },
+            {
+              "resourceId": "reinforced-drive-shaft",
+              "name": "Reinforced Drive Shaft",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "philosophies-of-freedom",
+              "name": "Philosophies of Freedom",
+              "count": 4
+            },
+            {
+              "resourceId": "precision-drive-shaft",
+              "name": "Precision Drive Shaft",
+              "count": 4
+            },
+            {
+              "resourceId": "ascended-sample-rook",
+              "name": "Ascended Sample: Rook",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "resourceId": "philosophies-of-freedom",
+              "name": "Philosophies of Freedom",
+              "count": 6
+            },
+            {
+              "resourceId": "precision-drive-shaft",
+              "name": "Precision Drive Shaft",
+              "count": 6
+            },
+            {
+              "resourceId": "ascended-sample-rook",
+              "name": "Ascended Sample: Rook",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "resourceId": "philosophies-of-freedom",
+              "name": "Philosophies of Freedom",
+              "count": 12
+            },
+            {
+              "resourceId": "precision-drive-shaft",
+              "name": "Precision Drive Shaft",
+              "count": 9
+            },
+            {
+              "resourceId": "ascended-sample-rook",
+              "name": "Ascended Sample: Rook",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "resourceId": "philosophies-of-freedom",
+              "name": "Philosophies of Freedom",
+              "count": 16
+            },
+            {
+              "resourceId": "crown-of-insight",
+              "name": "Crown of Insight",
+              "count": 1
+            },
+            {
+              "resourceId": "precision-drive-shaft",
+              "name": "Precision Drive Shaft",
+              "count": 12
+            },
+            {
+              "resourceId": "ascended-sample-rook",
+              "name": "Ascended Sample: Rook",
+              "count": 2
+            }
+          ]
+        },
+        "talentBookIds": [
+          "teachings-of-freedom",
+          "guide-to-freedom",
+          "philosophies-of-freedom"
+        ],
+        "normalBossMaterialId": "prismatic-severed-tail",
+        "weeklyBossMaterialId": "ascended-sample-rook",
+        "localSpecialtyId": "wolfhook",
+        "dataSource": "project-amber",
+        "dataSourceLabel": "Project Amber Live DB (gi.yatta.moe)"
+      },
+      "resources": [
+        {
+          "id": "wolfhook",
+          "itemIdNum": 100021,
+          "name": "Wolfhook",
+          "category": "local_specialty",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_100021.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "vayuda-turquoise-sliver",
+          "itemIdNum": 104151,
+          "name": "Vayuda Turquoise Sliver",
+          "category": "ascension_gem",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104151.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "broken-drive-shaft",
+          "itemIdNum": 112122,
+          "name": "Broken Drive Shaft",
+          "category": "common_material",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112122.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "vayuda-turquoise-fragment",
+          "itemIdNum": 104152,
+          "name": "Vayuda Turquoise Fragment",
+          "category": "ascension_gem",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104152.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "prismatic-severed-tail",
+          "itemIdNum": 113085,
+          "name": "Prismatic Severed Tail",
+          "category": "boss_material",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113085.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "reinforced-drive-shaft",
+          "itemIdNum": 112123,
+          "name": "Reinforced Drive Shaft",
+          "category": "common_material",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112123.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "vayuda-turquoise-chunk",
+          "itemIdNum": 104153,
+          "name": "Vayuda Turquoise Chunk",
+          "category": "ascension_gem",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104153.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "precision-drive-shaft",
+          "itemIdNum": 112124,
+          "name": "Precision Drive Shaft",
+          "category": "common_material",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112124.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "vayuda-turquoise-gemstone",
+          "itemIdNum": 104154,
+          "name": "Vayuda Turquoise Gemstone",
+          "category": "ascension_gem",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104154.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "teachings-of-freedom",
+          "itemIdNum": 104301,
+          "name": "Teachings of Freedom",
+          "category": "talent_book",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104301.png",
+          "icon": "BookOpen",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "guide-to-freedom",
+          "itemIdNum": 104302,
+          "name": "Guide to Freedom",
+          "category": "talent_book",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104302.png",
+          "icon": "BookOpen",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "philosophies-of-freedom",
+          "itemIdNum": 104303,
+          "name": "Philosophies of Freedom",
+          "category": "talent_book",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104303.png",
+          "icon": "BookOpen",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "ascended-sample-rook",
+          "itemIdNum": 113074,
+          "name": "Ascended Sample: Rook",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113074.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crown-of-insight",
+          "itemIdNum": 104319,
+          "name": "Crown of Insight",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Varka).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        }
+      ]
+    },
+    "hu-tao": {
+      "map": {
+        "characterId": "hu-tao",
+        "characterName": "Hu Tao",
+        "ascensionCosts": {
+          "ascend1": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 20000
+            },
+            {
+              "resourceId": "silk-flower",
+              "name": "Silk Flower",
+              "count": 3
+            },
+            {
+              "resourceId": "agnidus-agate-sliver",
+              "name": "Agnidus Agate Sliver",
+              "count": 1
+            },
+            {
+              "resourceId": "whopperflower-nectar",
+              "name": "Whopperflower Nectar",
+              "count": 3
+            }
+          ],
+          "ascend2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 40000
+            },
+            {
+              "resourceId": "silk-flower",
+              "name": "Silk Flower",
+              "count": 10
+            },
+            {
+              "resourceId": "agnidus-agate-fragment",
+              "name": "Agnidus Agate Fragment",
+              "count": 3
+            },
+            {
+              "resourceId": "whopperflower-nectar",
+              "name": "Whopperflower Nectar",
+              "count": 15
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 2
+            }
+          ],
+          "ascend3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 60000
+            },
+            {
+              "resourceId": "silk-flower",
+              "name": "Silk Flower",
+              "count": 20
+            },
+            {
+              "resourceId": "agnidus-agate-fragment",
+              "name": "Agnidus Agate Fragment",
+              "count": 6
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 12
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 4
+            }
+          ],
+          "ascend4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 80000
+            },
+            {
+              "resourceId": "silk-flower",
+              "name": "Silk Flower",
+              "count": 30
+            },
+            {
+              "resourceId": "agnidus-agate-chunk",
+              "name": "Agnidus Agate Chunk",
+              "count": 3
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 18
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 8
+            }
+          ],
+          "ascend5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 100000
+            },
+            {
+              "resourceId": "silk-flower",
+              "name": "Silk Flower",
+              "count": 45
+            },
+            {
+              "resourceId": "agnidus-agate-chunk",
+              "name": "Agnidus Agate Chunk",
+              "count": 6
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 12
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 12
+            }
+          ],
+          "ascend6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "silk-flower",
+              "name": "Silk Flower",
+              "count": 60
+            },
+            {
+              "resourceId": "agnidus-agate-gemstone",
+              "name": "Agnidus Agate Gemstone",
+              "count": 6
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 24
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 20
+            }
+          ]
+        },
+        "talentCosts": {
+          "lvl2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "resourceId": "teachings-of-diligence",
+              "name": "Teachings of Diligence",
+              "count": 3
+            },
+            {
+              "resourceId": "whopperflower-nectar",
+              "name": "Whopperflower Nectar",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "resourceId": "guide-to-diligence",
+              "name": "Guide to Diligence",
+              "count": 2
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "resourceId": "guide-to-diligence",
+              "name": "Guide to Diligence",
+              "count": 4
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "resourceId": "guide-to-diligence",
+              "name": "Guide to Diligence",
+              "count": 6
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "resourceId": "guide-to-diligence",
+              "name": "Guide to Diligence",
+              "count": 9
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "philosophies-of-diligence",
+              "name": "Philosophies of Diligence",
+              "count": 4
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 4
+            },
+            {
+              "resourceId": "shard-of-a-foul-legacy",
+              "name": "Shard of a Foul Legacy",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "resourceId": "philosophies-of-diligence",
+              "name": "Philosophies of Diligence",
+              "count": 6
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 6
+            },
+            {
+              "resourceId": "shard-of-a-foul-legacy",
+              "name": "Shard of a Foul Legacy",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "resourceId": "philosophies-of-diligence",
+              "name": "Philosophies of Diligence",
+              "count": 12
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 9
+            },
+            {
+              "resourceId": "shard-of-a-foul-legacy",
+              "name": "Shard of a Foul Legacy",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "resourceId": "philosophies-of-diligence",
+              "name": "Philosophies of Diligence",
+              "count": 16
+            },
+            {
+              "resourceId": "crown-of-insight",
+              "name": "Crown of Insight",
+              "count": 1
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 12
+            },
+            {
+              "resourceId": "shard-of-a-foul-legacy",
+              "name": "Shard of a Foul Legacy",
+              "count": 2
+            }
+          ]
+        },
+        "talentBookIds": [
+          "teachings-of-diligence",
+          "guide-to-diligence",
+          "philosophies-of-diligence"
+        ],
+        "normalBossMaterialId": "juvenile-jade",
+        "weeklyBossMaterialId": "shard-of-a-foul-legacy",
+        "localSpecialtyId": "silk-flower",
+        "dataSource": "project-amber",
+        "dataSourceLabel": "Project Amber Live DB (gi.yatta.moe)"
+      },
+      "resources": [
+        {
+          "id": "silk-flower",
+          "itemIdNum": 100029,
+          "name": "Silk Flower",
+          "category": "local_specialty",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_100029.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "agnidus-agate-sliver",
+          "itemIdNum": 104111,
+          "name": "Agnidus Agate Sliver",
+          "category": "ascension_gem",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104111.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "whopperflower-nectar",
+          "itemIdNum": 112038,
+          "name": "Whopperflower Nectar",
+          "category": "common_material",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112038.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "agnidus-agate-fragment",
+          "itemIdNum": 104112,
+          "name": "Agnidus Agate Fragment",
+          "category": "ascension_gem",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104112.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "juvenile-jade",
+          "itemIdNum": 113016,
+          "name": "Juvenile Jade",
+          "category": "boss_material",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113016.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shimmering-nectar",
+          "itemIdNum": 112039,
+          "name": "Shimmering Nectar",
+          "category": "common_material",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112039.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "agnidus-agate-chunk",
+          "itemIdNum": 104113,
+          "name": "Agnidus Agate Chunk",
+          "category": "ascension_gem",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104113.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "energy-nectar",
+          "itemIdNum": 112040,
+          "name": "Energy Nectar",
+          "category": "common_material",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112040.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "agnidus-agate-gemstone",
+          "itemIdNum": 104114,
+          "name": "Agnidus Agate Gemstone",
+          "category": "ascension_gem",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104114.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "teachings-of-diligence",
+          "itemIdNum": 104313,
+          "name": "Teachings of Diligence",
+          "category": "talent_book",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104313.png",
+          "icon": "BookOpen",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "guide-to-diligence",
+          "itemIdNum": 104314,
+          "name": "Guide to Diligence",
+          "category": "talent_book",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104314.png",
+          "icon": "BookOpen",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "philosophies-of-diligence",
+          "itemIdNum": 104315,
+          "name": "Philosophies of Diligence",
+          "category": "talent_book",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104315.png",
+          "icon": "BookOpen",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shard-of-a-foul-legacy",
+          "itemIdNum": 113014,
+          "name": "Shard of a Foul Legacy",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113014.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crown-of-insight",
+          "itemIdNum": 104319,
+          "name": "Crown of Insight",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Hu Tao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        }
+      ]
+    },
+    "nahida": {
+      "map": {
+        "characterId": "nahida",
+        "characterName": "Nahida",
+        "ascensionCosts": {
+          "ascend1": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 20000
+            },
+            {
+              "resourceId": "kalpalata-lotus",
+              "name": "Kalpalata Lotus",
+              "count": 3
+            },
+            {
+              "resourceId": "nagadus-emerald-sliver",
+              "name": "Nagadus Emerald Sliver",
+              "count": 1
+            },
+            {
+              "resourceId": "fungal-spores",
+              "name": "Fungal Spores",
+              "count": 3
+            }
+          ],
+          "ascend2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 40000
+            },
+            {
+              "resourceId": "kalpalata-lotus",
+              "name": "Kalpalata Lotus",
+              "count": 10
+            },
+            {
+              "resourceId": "nagadus-emerald-fragment",
+              "name": "Nagadus Emerald Fragment",
+              "count": 3
+            },
+            {
+              "resourceId": "fungal-spores",
+              "name": "Fungal Spores",
+              "count": 15
+            },
+            {
+              "resourceId": "quelled-creeper",
+              "name": "Quelled Creeper",
+              "count": 2
+            }
+          ],
+          "ascend3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 60000
+            },
+            {
+              "resourceId": "kalpalata-lotus",
+              "name": "Kalpalata Lotus",
+              "count": 20
+            },
+            {
+              "resourceId": "nagadus-emerald-fragment",
+              "name": "Nagadus Emerald Fragment",
+              "count": 6
+            },
+            {
+              "resourceId": "luminescent-pollen",
+              "name": "Luminescent Pollen",
+              "count": 12
+            },
+            {
+              "resourceId": "quelled-creeper",
+              "name": "Quelled Creeper",
+              "count": 4
+            }
+          ],
+          "ascend4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 80000
+            },
+            {
+              "resourceId": "kalpalata-lotus",
+              "name": "Kalpalata Lotus",
+              "count": 30
+            },
+            {
+              "resourceId": "nagadus-emerald-chunk",
+              "name": "Nagadus Emerald Chunk",
+              "count": 3
+            },
+            {
+              "resourceId": "luminescent-pollen",
+              "name": "Luminescent Pollen",
+              "count": 18
+            },
+            {
+              "resourceId": "quelled-creeper",
+              "name": "Quelled Creeper",
+              "count": 8
+            }
+          ],
+          "ascend5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 100000
+            },
+            {
+              "resourceId": "kalpalata-lotus",
+              "name": "Kalpalata Lotus",
+              "count": 45
+            },
+            {
+              "resourceId": "nagadus-emerald-chunk",
+              "name": "Nagadus Emerald Chunk",
+              "count": 6
+            },
+            {
+              "resourceId": "crystalline-cyst-dust",
+              "name": "Crystalline Cyst Dust",
+              "count": 12
+            },
+            {
+              "resourceId": "quelled-creeper",
+              "name": "Quelled Creeper",
+              "count": 12
+            }
+          ],
+          "ascend6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "kalpalata-lotus",
+              "name": "Kalpalata Lotus",
+              "count": 60
+            },
+            {
+              "resourceId": "nagadus-emerald-gemstone",
+              "name": "Nagadus Emerald Gemstone",
+              "count": 6
+            },
+            {
+              "resourceId": "crystalline-cyst-dust",
+              "name": "Crystalline Cyst Dust",
+              "count": 24
+            },
+            {
+              "resourceId": "quelled-creeper",
+              "name": "Quelled Creeper",
+              "count": 20
+            }
+          ]
+        },
+        "talentCosts": {
+          "lvl2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "resourceId": "teachings-of-ingenuity",
+              "name": "Teachings of Ingenuity",
+              "count": 3
+            },
+            {
+              "resourceId": "fungal-spores",
+              "name": "Fungal Spores",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "resourceId": "guide-to-ingenuity",
+              "name": "Guide to Ingenuity",
+              "count": 2
+            },
+            {
+              "resourceId": "luminescent-pollen",
+              "name": "Luminescent Pollen",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "resourceId": "guide-to-ingenuity",
+              "name": "Guide to Ingenuity",
+              "count": 4
+            },
+            {
+              "resourceId": "luminescent-pollen",
+              "name": "Luminescent Pollen",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "resourceId": "guide-to-ingenuity",
+              "name": "Guide to Ingenuity",
+              "count": 6
+            },
+            {
+              "resourceId": "luminescent-pollen",
+              "name": "Luminescent Pollen",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "resourceId": "guide-to-ingenuity",
+              "name": "Guide to Ingenuity",
+              "count": 9
+            },
+            {
+              "resourceId": "luminescent-pollen",
+              "name": "Luminescent Pollen",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "philosophies-of-ingenuity",
+              "name": "Philosophies of Ingenuity",
+              "count": 4
+            },
+            {
+              "resourceId": "crystalline-cyst-dust",
+              "name": "Crystalline Cyst Dust",
+              "count": 4
+            },
+            {
+              "resourceId": "puppet-strings",
+              "name": "Puppet Strings",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "resourceId": "philosophies-of-ingenuity",
+              "name": "Philosophies of Ingenuity",
+              "count": 6
+            },
+            {
+              "resourceId": "crystalline-cyst-dust",
+              "name": "Crystalline Cyst Dust",
+              "count": 6
+            },
+            {
+              "resourceId": "puppet-strings",
+              "name": "Puppet Strings",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "resourceId": "philosophies-of-ingenuity",
+              "name": "Philosophies of Ingenuity",
+              "count": 12
+            },
+            {
+              "resourceId": "crystalline-cyst-dust",
+              "name": "Crystalline Cyst Dust",
+              "count": 9
+            },
+            {
+              "resourceId": "puppet-strings",
+              "name": "Puppet Strings",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "resourceId": "crown-of-insight",
+              "name": "Crown of Insight",
+              "count": 1
+            },
+            {
+              "resourceId": "philosophies-of-ingenuity",
+              "name": "Philosophies of Ingenuity",
+              "count": 16
+            },
+            {
+              "resourceId": "crystalline-cyst-dust",
+              "name": "Crystalline Cyst Dust",
+              "count": 12
+            },
+            {
+              "resourceId": "puppet-strings",
+              "name": "Puppet Strings",
+              "count": 2
+            }
+          ]
+        },
+        "talentBookIds": [
+          "teachings-of-ingenuity",
+          "guide-to-ingenuity",
+          "philosophies-of-ingenuity"
+        ],
+        "normalBossMaterialId": "quelled-creeper",
+        "weeklyBossMaterialId": "puppet-strings",
+        "localSpecialtyId": "kalpalata-lotus",
+        "dataSource": "project-amber",
+        "dataSourceLabel": "Project Amber Live DB (gi.yatta.moe)"
+      },
+      "resources": [
+        {
+          "id": "kalpalata-lotus",
+          "itemIdNum": 101217,
+          "name": "Kalpalata Lotus",
+          "category": "local_specialty",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_101217.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "nagadus-emerald-sliver",
+          "itemIdNum": 104131,
+          "name": "Nagadus Emerald Sliver",
+          "category": "ascension_gem",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104131.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "fungal-spores",
+          "itemIdNum": 112059,
+          "name": "Fungal Spores",
+          "category": "common_material",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112059.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "nagadus-emerald-fragment",
+          "itemIdNum": 104132,
+          "name": "Nagadus Emerald Fragment",
+          "category": "ascension_gem",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104132.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "quelled-creeper",
+          "itemIdNum": 113040,
+          "name": "Quelled Creeper",
+          "category": "boss_material",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113040.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "luminescent-pollen",
+          "itemIdNum": 112060,
+          "name": "Luminescent Pollen",
+          "category": "common_material",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112060.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "nagadus-emerald-chunk",
+          "itemIdNum": 104133,
+          "name": "Nagadus Emerald Chunk",
+          "category": "ascension_gem",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104133.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crystalline-cyst-dust",
+          "itemIdNum": 112061,
+          "name": "Crystalline Cyst Dust",
+          "category": "common_material",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112061.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "nagadus-emerald-gemstone",
+          "itemIdNum": 104134,
+          "name": "Nagadus Emerald Gemstone",
+          "category": "ascension_gem",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104134.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "teachings-of-ingenuity",
+          "itemIdNum": 104332,
+          "name": "Teachings of Ingenuity",
+          "category": "talent_book",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104332.png",
+          "icon": "BookOpen",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "guide-to-ingenuity",
+          "itemIdNum": 104333,
+          "name": "Guide to Ingenuity",
+          "category": "talent_book",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104333.png",
+          "icon": "BookOpen",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "philosophies-of-ingenuity",
+          "itemIdNum": 104334,
+          "name": "Philosophies of Ingenuity",
+          "category": "talent_book",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104334.png",
+          "icon": "BookOpen",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "puppet-strings",
+          "itemIdNum": 113041,
+          "name": "Puppet Strings",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113041.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crown-of-insight",
+          "itemIdNum": 104319,
+          "name": "Crown of Insight",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Nahida).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        }
+      ]
+    },
+    "xiao": {
+      "map": {
+        "characterId": "xiao",
+        "characterName": "Xiao",
+        "ascensionCosts": {
+          "ascend1": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 20000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 3
+            },
+            {
+              "resourceId": "vayuda-turquoise-sliver",
+              "name": "Vayuda Turquoise Sliver",
+              "count": 1
+            },
+            {
+              "resourceId": "slime-condensate",
+              "name": "Slime Condensate",
+              "count": 3
+            }
+          ],
+          "ascend2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 40000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 10
+            },
+            {
+              "resourceId": "vayuda-turquoise-fragment",
+              "name": "Vayuda Turquoise Fragment",
+              "count": 3
+            },
+            {
+              "resourceId": "slime-condensate",
+              "name": "Slime Condensate",
+              "count": 15
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 2
+            }
+          ],
+          "ascend3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 60000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 20
+            },
+            {
+              "resourceId": "vayuda-turquoise-fragment",
+              "name": "Vayuda Turquoise Fragment",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 12
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 4
+            }
+          ],
+          "ascend4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 80000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 30
+            },
+            {
+              "resourceId": "vayuda-turquoise-chunk",
+              "name": "Vayuda Turquoise Chunk",
+              "count": 3
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 18
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 8
+            }
+          ],
+          "ascend5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 100000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 45
+            },
+            {
+              "resourceId": "vayuda-turquoise-chunk",
+              "name": "Vayuda Turquoise Chunk",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 12
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 12
+            }
+          ],
+          "ascend6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 60
+            },
+            {
+              "resourceId": "vayuda-turquoise-gemstone",
+              "name": "Vayuda Turquoise Gemstone",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 24
+            },
+            {
+              "resourceId": "juvenile-jade",
+              "name": "Juvenile Jade",
+              "count": 20
+            }
+          ]
+        },
+        "talentCosts": {
+          "lvl2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "resourceId": "teachings-of-prosperity",
+              "name": "Teachings of Prosperity",
+              "count": 3
+            },
+            {
+              "resourceId": "slime-condensate",
+              "name": "Slime Condensate",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "resourceId": "guide-to-prosperity",
+              "name": "Guide to Prosperity",
+              "count": 2
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "resourceId": "guide-to-prosperity",
+              "name": "Guide to Prosperity",
+              "count": 4
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "resourceId": "guide-to-prosperity",
+              "name": "Guide to Prosperity",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "resourceId": "guide-to-prosperity",
+              "name": "Guide to Prosperity",
+              "count": 9
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "philosophies-of-prosperity",
+              "name": "Philosophies of Prosperity",
+              "count": 4
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 4
+            },
+            {
+              "resourceId": "shadow-of-the-warrior",
+              "name": "Shadow of the Warrior",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "resourceId": "philosophies-of-prosperity",
+              "name": "Philosophies of Prosperity",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 6
+            },
+            {
+              "resourceId": "shadow-of-the-warrior",
+              "name": "Shadow of the Warrior",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "resourceId": "philosophies-of-prosperity",
+              "name": "Philosophies of Prosperity",
+              "count": 12
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 9
+            },
+            {
+              "resourceId": "shadow-of-the-warrior",
+              "name": "Shadow of the Warrior",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "resourceId": "philosophies-of-prosperity",
+              "name": "Philosophies of Prosperity",
+              "count": 16
+            },
+            {
+              "resourceId": "crown-of-insight",
+              "name": "Crown of Insight",
+              "count": 1
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 12
+            },
+            {
+              "resourceId": "shadow-of-the-warrior",
+              "name": "Shadow of the Warrior",
+              "count": 2
+            }
+          ]
+        },
+        "talentBookIds": [
+          "teachings-of-prosperity",
+          "guide-to-prosperity",
+          "philosophies-of-prosperity"
+        ],
+        "normalBossMaterialId": "juvenile-jade",
+        "weeklyBossMaterialId": "shadow-of-the-warrior",
+        "localSpecialtyId": "qingxin",
+        "dataSource": "project-amber",
+        "dataSourceLabel": "Project Amber Live DB (gi.yatta.moe)"
+      },
+      "resources": [
+        {
+          "id": "qingxin",
+          "itemIdNum": 100031,
+          "name": "Qingxin",
+          "category": "local_specialty",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_100031.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "vayuda-turquoise-sliver",
+          "itemIdNum": 104151,
+          "name": "Vayuda Turquoise Sliver",
+          "category": "ascension_gem",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104151.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "slime-condensate",
+          "itemIdNum": 112002,
+          "name": "Slime Condensate",
+          "category": "common_material",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112002.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "vayuda-turquoise-fragment",
+          "itemIdNum": 104152,
+          "name": "Vayuda Turquoise Fragment",
+          "category": "ascension_gem",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104152.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "juvenile-jade",
+          "itemIdNum": 113016,
+          "name": "Juvenile Jade",
+          "category": "boss_material",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113016.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "slime-secretions",
+          "itemIdNum": 112003,
+          "name": "Slime Secretions",
+          "category": "common_material",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112003.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "vayuda-turquoise-chunk",
+          "itemIdNum": 104153,
+          "name": "Vayuda Turquoise Chunk",
+          "category": "ascension_gem",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104153.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "slime-concentrate",
+          "itemIdNum": 112004,
+          "name": "Slime Concentrate",
+          "category": "common_material",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112004.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "vayuda-turquoise-gemstone",
+          "itemIdNum": 104154,
+          "name": "Vayuda Turquoise Gemstone",
+          "category": "ascension_gem",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104154.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "teachings-of-prosperity",
+          "itemIdNum": 104310,
+          "name": "Teachings of Prosperity",
+          "category": "talent_book",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104310.png",
+          "icon": "BookOpen",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "guide-to-prosperity",
+          "itemIdNum": 104311,
+          "name": "Guide to Prosperity",
+          "category": "talent_book",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104311.png",
+          "icon": "BookOpen",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "philosophies-of-prosperity",
+          "itemIdNum": 104312,
+          "name": "Philosophies of Prosperity",
+          "category": "talent_book",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104312.png",
+          "icon": "BookOpen",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shadow-of-the-warrior",
+          "itemIdNum": 113015,
+          "name": "Shadow of the Warrior",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113015.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crown-of-insight",
+          "itemIdNum": 104319,
+          "name": "Crown of Insight",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Xiao).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        }
+      ]
+    },
+    "tartaglia": {
+      "map": {
+        "characterId": "tartaglia",
+        "characterName": "Tartaglia",
+        "ascensionCosts": {
+          "ascend1": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 20000
+            },
+            {
+              "resourceId": "starconch",
+              "name": "Starconch",
+              "count": 3
+            },
+            {
+              "resourceId": "varunada-lazurite-sliver",
+              "name": "Varunada Lazurite Sliver",
+              "count": 1
+            },
+            {
+              "resourceId": "recruits-insignia",
+              "name": "Recruit's Insignia",
+              "count": 3
+            }
+          ],
+          "ascend2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 40000
+            },
+            {
+              "resourceId": "starconch",
+              "name": "Starconch",
+              "count": 10
+            },
+            {
+              "resourceId": "varunada-lazurite-fragment",
+              "name": "Varunada Lazurite Fragment",
+              "count": 3
+            },
+            {
+              "resourceId": "recruits-insignia",
+              "name": "Recruit's Insignia",
+              "count": 15
+            },
+            {
+              "resourceId": "cleansing-heart",
+              "name": "Cleansing Heart",
+              "count": 2
+            }
+          ],
+          "ascend3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 60000
+            },
+            {
+              "resourceId": "starconch",
+              "name": "Starconch",
+              "count": 20
+            },
+            {
+              "resourceId": "varunada-lazurite-fragment",
+              "name": "Varunada Lazurite Fragment",
+              "count": 6
+            },
+            {
+              "resourceId": "sergeants-insignia",
+              "name": "Sergeant's Insignia",
+              "count": 12
+            },
+            {
+              "resourceId": "cleansing-heart",
+              "name": "Cleansing Heart",
+              "count": 4
+            }
+          ],
+          "ascend4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 80000
+            },
+            {
+              "resourceId": "starconch",
+              "name": "Starconch",
+              "count": 30
+            },
+            {
+              "resourceId": "varunada-lazurite-chunk",
+              "name": "Varunada Lazurite Chunk",
+              "count": 3
+            },
+            {
+              "resourceId": "sergeants-insignia",
+              "name": "Sergeant's Insignia",
+              "count": 18
+            },
+            {
+              "resourceId": "cleansing-heart",
+              "name": "Cleansing Heart",
+              "count": 8
+            }
+          ],
+          "ascend5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 100000
+            },
+            {
+              "resourceId": "starconch",
+              "name": "Starconch",
+              "count": 45
+            },
+            {
+              "resourceId": "varunada-lazurite-chunk",
+              "name": "Varunada Lazurite Chunk",
+              "count": 6
+            },
+            {
+              "resourceId": "lieutenants-insignia",
+              "name": "Lieutenant's Insignia",
+              "count": 12
+            },
+            {
+              "resourceId": "cleansing-heart",
+              "name": "Cleansing Heart",
+              "count": 12
+            }
+          ],
+          "ascend6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "starconch",
+              "name": "Starconch",
+              "count": 60
+            },
+            {
+              "resourceId": "varunada-lazurite-gemstone",
+              "name": "Varunada Lazurite Gemstone",
+              "count": 6
+            },
+            {
+              "resourceId": "lieutenants-insignia",
+              "name": "Lieutenant's Insignia",
+              "count": 24
+            },
+            {
+              "resourceId": "cleansing-heart",
+              "name": "Cleansing Heart",
+              "count": 20
+            }
+          ]
+        },
+        "talentCosts": {
+          "lvl2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "resourceId": "teachings-of-freedom",
+              "name": "Teachings of Freedom",
+              "count": 3
+            },
+            {
+              "resourceId": "recruits-insignia",
+              "name": "Recruit's Insignia",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "resourceId": "guide-to-freedom",
+              "name": "Guide to Freedom",
+              "count": 2
+            },
+            {
+              "resourceId": "sergeants-insignia",
+              "name": "Sergeant's Insignia",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "resourceId": "guide-to-freedom",
+              "name": "Guide to Freedom",
+              "count": 4
+            },
+            {
+              "resourceId": "sergeants-insignia",
+              "name": "Sergeant's Insignia",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "resourceId": "guide-to-freedom",
+              "name": "Guide to Freedom",
+              "count": 6
+            },
+            {
+              "resourceId": "sergeants-insignia",
+              "name": "Sergeant's Insignia",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "resourceId": "guide-to-freedom",
+              "name": "Guide to Freedom",
+              "count": 9
+            },
+            {
+              "resourceId": "sergeants-insignia",
+              "name": "Sergeant's Insignia",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "philosophies-of-freedom",
+              "name": "Philosophies of Freedom",
+              "count": 4
+            },
+            {
+              "resourceId": "lieutenants-insignia",
+              "name": "Lieutenant's Insignia",
+              "count": 4
+            },
+            {
+              "resourceId": "shard-of-a-foul-legacy",
+              "name": "Shard of a Foul Legacy",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "resourceId": "philosophies-of-freedom",
+              "name": "Philosophies of Freedom",
+              "count": 6
+            },
+            {
+              "resourceId": "lieutenants-insignia",
+              "name": "Lieutenant's Insignia",
+              "count": 6
+            },
+            {
+              "resourceId": "shard-of-a-foul-legacy",
+              "name": "Shard of a Foul Legacy",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "resourceId": "philosophies-of-freedom",
+              "name": "Philosophies of Freedom",
+              "count": 12
+            },
+            {
+              "resourceId": "lieutenants-insignia",
+              "name": "Lieutenant's Insignia",
+              "count": 9
+            },
+            {
+              "resourceId": "shard-of-a-foul-legacy",
+              "name": "Shard of a Foul Legacy",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "resourceId": "philosophies-of-freedom",
+              "name": "Philosophies of Freedom",
+              "count": 16
+            },
+            {
+              "resourceId": "crown-of-insight",
+              "name": "Crown of Insight",
+              "count": 1
+            },
+            {
+              "resourceId": "lieutenants-insignia",
+              "name": "Lieutenant's Insignia",
+              "count": 12
+            },
+            {
+              "resourceId": "shard-of-a-foul-legacy",
+              "name": "Shard of a Foul Legacy",
+              "count": 2
+            }
+          ]
+        },
+        "talentBookIds": [
+          "teachings-of-freedom",
+          "guide-to-freedom",
+          "philosophies-of-freedom"
+        ],
+        "normalBossMaterialId": "cleansing-heart",
+        "weeklyBossMaterialId": "shard-of-a-foul-legacy",
+        "localSpecialtyId": "starconch",
+        "dataSource": "project-amber",
+        "dataSourceLabel": "Project Amber Live DB (gi.yatta.moe)"
+      },
+      "resources": [
+        {
+          "id": "starconch",
+          "itemIdNum": 100033,
+          "name": "Starconch",
+          "category": "local_specialty",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_100033.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "varunada-lazurite-sliver",
+          "itemIdNum": 104121,
+          "name": "Varunada Lazurite Sliver",
+          "category": "ascension_gem",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104121.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "recruits-insignia",
+          "itemIdNum": 112032,
+          "name": "Recruit's Insignia",
+          "category": "common_material",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112032.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "varunada-lazurite-fragment",
+          "itemIdNum": 104122,
+          "name": "Varunada Lazurite Fragment",
+          "category": "ascension_gem",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104122.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "cleansing-heart",
+          "itemIdNum": 113012,
+          "name": "Cleansing Heart",
+          "category": "boss_material",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113012.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "sergeants-insignia",
+          "itemIdNum": 112033,
+          "name": "Sergeant's Insignia",
+          "category": "common_material",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112033.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "varunada-lazurite-chunk",
+          "itemIdNum": 104123,
+          "name": "Varunada Lazurite Chunk",
+          "category": "ascension_gem",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104123.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "lieutenants-insignia",
+          "itemIdNum": 112034,
+          "name": "Lieutenant's Insignia",
+          "category": "common_material",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112034.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "varunada-lazurite-gemstone",
+          "itemIdNum": 104124,
+          "name": "Varunada Lazurite Gemstone",
+          "category": "ascension_gem",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104124.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "teachings-of-freedom",
+          "itemIdNum": 104301,
+          "name": "Teachings of Freedom",
+          "category": "talent_book",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104301.png",
+          "icon": "BookOpen",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "guide-to-freedom",
+          "itemIdNum": 104302,
+          "name": "Guide to Freedom",
+          "category": "talent_book",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104302.png",
+          "icon": "BookOpen",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "philosophies-of-freedom",
+          "itemIdNum": 104303,
+          "name": "Philosophies of Freedom",
+          "category": "talent_book",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104303.png",
+          "icon": "BookOpen",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shard-of-a-foul-legacy",
+          "itemIdNum": 113014,
+          "name": "Shard of a Foul Legacy",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113014.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crown-of-insight",
+          "itemIdNum": 104319,
+          "name": "Crown of Insight",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Tartaglia).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        }
+      ]
+    },
+    "nicole": {
+      "map": {
+        "characterId": "nicole",
+        "characterName": "Nicole",
+        "ascensionCosts": {
+          "ascend1": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 20000
+            },
+            {
+              "resourceId": "pine-amber",
+              "name": "Pine Amber",
+              "count": 3
+            },
+            {
+              "resourceId": "agnidus-agate-sliver",
+              "name": "Agnidus Agate Sliver",
+              "count": 1
+            },
+            {
+              "resourceId": "tattered-warrant",
+              "name": "Tattered Warrant",
+              "count": 3
+            }
+          ],
+          "ascend2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 40000
+            },
+            {
+              "resourceId": "pine-amber",
+              "name": "Pine Amber",
+              "count": 10
+            },
+            {
+              "resourceId": "agnidus-agate-fragment",
+              "name": "Agnidus Agate Fragment",
+              "count": 3
+            },
+            {
+              "resourceId": "tattered-warrant",
+              "name": "Tattered Warrant",
+              "count": 15
+            },
+            {
+              "resourceId": "remnant-of-the-dreadwing",
+              "name": "Remnant of the Dreadwing",
+              "count": 2
+            }
+          ],
+          "ascend3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 60000
+            },
+            {
+              "resourceId": "pine-amber",
+              "name": "Pine Amber",
+              "count": 20
+            },
+            {
+              "resourceId": "agnidus-agate-fragment",
+              "name": "Agnidus Agate Fragment",
+              "count": 6
+            },
+            {
+              "resourceId": "immaculate-warrant",
+              "name": "Immaculate Warrant",
+              "count": 12
+            },
+            {
+              "resourceId": "remnant-of-the-dreadwing",
+              "name": "Remnant of the Dreadwing",
+              "count": 4
+            }
+          ],
+          "ascend4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 80000
+            },
+            {
+              "resourceId": "pine-amber",
+              "name": "Pine Amber",
+              "count": 30
+            },
+            {
+              "resourceId": "agnidus-agate-chunk",
+              "name": "Agnidus Agate Chunk",
+              "count": 3
+            },
+            {
+              "resourceId": "immaculate-warrant",
+              "name": "Immaculate Warrant",
+              "count": 18
+            },
+            {
+              "resourceId": "remnant-of-the-dreadwing",
+              "name": "Remnant of the Dreadwing",
+              "count": 8
+            }
+          ],
+          "ascend5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 100000
+            },
+            {
+              "resourceId": "pine-amber",
+              "name": "Pine Amber",
+              "count": 45
+            },
+            {
+              "resourceId": "agnidus-agate-chunk",
+              "name": "Agnidus Agate Chunk",
+              "count": 6
+            },
+            {
+              "resourceId": "frost-etched-warrant",
+              "name": "Frost-Etched Warrant",
+              "count": 12
+            },
+            {
+              "resourceId": "remnant-of-the-dreadwing",
+              "name": "Remnant of the Dreadwing",
+              "count": 12
+            }
+          ],
+          "ascend6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "pine-amber",
+              "name": "Pine Amber",
+              "count": 60
+            },
+            {
+              "resourceId": "agnidus-agate-gemstone",
+              "name": "Agnidus Agate Gemstone",
+              "count": 6
+            },
+            {
+              "resourceId": "frost-etched-warrant",
+              "name": "Frost-Etched Warrant",
+              "count": 24
+            },
+            {
+              "resourceId": "remnant-of-the-dreadwing",
+              "name": "Remnant of the Dreadwing",
+              "count": 20
+            }
+          ]
+        },
+        "talentCosts": {
+          "lvl2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "resourceId": "teachings-of-elysium",
+              "name": "Teachings of Elysium",
+              "count": 3
+            },
+            {
+              "resourceId": "tattered-warrant",
+              "name": "Tattered Warrant",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "resourceId": "guide-to-elysium",
+              "name": "Guide to Elysium",
+              "count": 2
+            },
+            {
+              "resourceId": "immaculate-warrant",
+              "name": "Immaculate Warrant",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "resourceId": "guide-to-elysium",
+              "name": "Guide to Elysium",
+              "count": 4
+            },
+            {
+              "resourceId": "immaculate-warrant",
+              "name": "Immaculate Warrant",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "resourceId": "guide-to-elysium",
+              "name": "Guide to Elysium",
+              "count": 6
+            },
+            {
+              "resourceId": "immaculate-warrant",
+              "name": "Immaculate Warrant",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "resourceId": "guide-to-elysium",
+              "name": "Guide to Elysium",
+              "count": 9
+            },
+            {
+              "resourceId": "immaculate-warrant",
+              "name": "Immaculate Warrant",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "philosophies-of-elysium",
+              "name": "Philosophies of Elysium",
+              "count": 4
+            },
+            {
+              "resourceId": "frost-etched-warrant",
+              "name": "Frost-Etched Warrant",
+              "count": 4
+            },
+            {
+              "resourceId": "counterfeit-resin",
+              "name": "Counterfeit Resin",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "resourceId": "philosophies-of-elysium",
+              "name": "Philosophies of Elysium",
+              "count": 6
+            },
+            {
+              "resourceId": "frost-etched-warrant",
+              "name": "Frost-Etched Warrant",
+              "count": 6
+            },
+            {
+              "resourceId": "counterfeit-resin",
+              "name": "Counterfeit Resin",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "resourceId": "philosophies-of-elysium",
+              "name": "Philosophies of Elysium",
+              "count": 12
+            },
+            {
+              "resourceId": "frost-etched-warrant",
+              "name": "Frost-Etched Warrant",
+              "count": 9
+            },
+            {
+              "resourceId": "counterfeit-resin",
+              "name": "Counterfeit Resin",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "resourceId": "crown-of-insight",
+              "name": "Crown of Insight",
+              "count": 1
+            },
+            {
+              "resourceId": "philosophies-of-elysium",
+              "name": "Philosophies of Elysium",
+              "count": 16
+            },
+            {
+              "resourceId": "frost-etched-warrant",
+              "name": "Frost-Etched Warrant",
+              "count": 12
+            },
+            {
+              "resourceId": "counterfeit-resin",
+              "name": "Counterfeit Resin",
+              "count": 2
+            }
+          ]
+        },
+        "talentBookIds": [
+          "teachings-of-elysium",
+          "guide-to-elysium",
+          "philosophies-of-elysium"
+        ],
+        "normalBossMaterialId": "remnant-of-the-dreadwing",
+        "weeklyBossMaterialId": "counterfeit-resin",
+        "localSpecialtyId": "pine-amber",
+        "dataSource": "project-amber",
+        "dataSourceLabel": "Project Amber Live DB (gi.yatta.moe)"
+      },
+      "resources": [
+        {
+          "id": "pine-amber",
+          "itemIdNum": 101269,
+          "name": "Pine Amber",
+          "category": "local_specialty",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_101269.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "agnidus-agate-sliver",
+          "itemIdNum": 104111,
+          "name": "Agnidus Agate Sliver",
+          "category": "ascension_gem",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104111.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "tattered-warrant",
+          "itemIdNum": 112125,
+          "name": "Tattered Warrant",
+          "category": "common_material",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112125.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "agnidus-agate-fragment",
+          "itemIdNum": 104112,
+          "name": "Agnidus Agate Fragment",
+          "category": "ascension_gem",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104112.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "remnant-of-the-dreadwing",
+          "itemIdNum": 113084,
+          "name": "Remnant of the Dreadwing",
+          "category": "boss_material",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113084.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "immaculate-warrant",
+          "itemIdNum": 112126,
+          "name": "Immaculate Warrant",
+          "category": "common_material",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112126.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "agnidus-agate-chunk",
+          "itemIdNum": 104113,
+          "name": "Agnidus Agate Chunk",
+          "category": "ascension_gem",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104113.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "frost-etched-warrant",
+          "itemIdNum": 112127,
+          "name": "Frost-Etched Warrant",
+          "category": "common_material",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112127.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "agnidus-agate-gemstone",
+          "itemIdNum": 104114,
+          "name": "Agnidus Agate Gemstone",
+          "category": "ascension_gem",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104114.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "teachings-of-elysium",
+          "itemIdNum": 104359,
+          "name": "Teachings of Elysium",
+          "category": "talent_book",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104359.png",
+          "icon": "BookOpen",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "guide-to-elysium",
+          "itemIdNum": 104360,
+          "name": "Guide to Elysium",
+          "category": "talent_book",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104360.png",
+          "icon": "BookOpen",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "philosophies-of-elysium",
+          "itemIdNum": 104361,
+          "name": "Philosophies of Elysium",
+          "category": "talent_book",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104361.png",
+          "icon": "BookOpen",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "counterfeit-resin",
+          "itemIdNum": 113087,
+          "name": "Counterfeit Resin",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113087.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crown-of-insight",
+          "itemIdNum": 104319,
+          "name": "Crown of Insight",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Nicole).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        }
+      ]
+    },
+    "zhongli": {
+      "map": {
+        "characterId": "zhongli",
+        "characterName": "Zhongli",
+        "ascensionCosts": {
+          "ascend1": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 20000
+            },
+            {
+              "resourceId": "cor-lapis",
+              "name": "Cor Lapis",
+              "count": 3
+            },
+            {
+              "resourceId": "prithiva-topaz-sliver",
+              "name": "Prithiva Topaz Sliver",
+              "count": 1
+            },
+            {
+              "resourceId": "slime-condensate",
+              "name": "Slime Condensate",
+              "count": 3
+            }
+          ],
+          "ascend2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 40000
+            },
+            {
+              "resourceId": "cor-lapis",
+              "name": "Cor Lapis",
+              "count": 10
+            },
+            {
+              "resourceId": "prithiva-topaz-fragment",
+              "name": "Prithiva Topaz Fragment",
+              "count": 3
+            },
+            {
+              "resourceId": "slime-condensate",
+              "name": "Slime Condensate",
+              "count": 15
+            },
+            {
+              "resourceId": "basalt-pillar",
+              "name": "Basalt Pillar",
+              "count": 2
+            }
+          ],
+          "ascend3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 60000
+            },
+            {
+              "resourceId": "cor-lapis",
+              "name": "Cor Lapis",
+              "count": 20
+            },
+            {
+              "resourceId": "prithiva-topaz-fragment",
+              "name": "Prithiva Topaz Fragment",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 12
+            },
+            {
+              "resourceId": "basalt-pillar",
+              "name": "Basalt Pillar",
+              "count": 4
+            }
+          ],
+          "ascend4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 80000
+            },
+            {
+              "resourceId": "cor-lapis",
+              "name": "Cor Lapis",
+              "count": 30
+            },
+            {
+              "resourceId": "prithiva-topaz-chunk",
+              "name": "Prithiva Topaz Chunk",
+              "count": 3
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 18
+            },
+            {
+              "resourceId": "basalt-pillar",
+              "name": "Basalt Pillar",
+              "count": 8
+            }
+          ],
+          "ascend5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 100000
+            },
+            {
+              "resourceId": "cor-lapis",
+              "name": "Cor Lapis",
+              "count": 45
+            },
+            {
+              "resourceId": "prithiva-topaz-chunk",
+              "name": "Prithiva Topaz Chunk",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 12
+            },
+            {
+              "resourceId": "basalt-pillar",
+              "name": "Basalt Pillar",
+              "count": 12
+            }
+          ],
+          "ascend6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "cor-lapis",
+              "name": "Cor Lapis",
+              "count": 60
+            },
+            {
+              "resourceId": "prithiva-topaz-gemstone",
+              "name": "Prithiva Topaz Gemstone",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 24
+            },
+            {
+              "resourceId": "basalt-pillar",
+              "name": "Basalt Pillar",
+              "count": 20
+            }
+          ]
+        },
+        "talentCosts": {
+          "lvl2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "resourceId": "teachings-of-gold",
+              "name": "Teachings of Gold",
+              "count": 3
+            },
+            {
+              "resourceId": "slime-condensate",
+              "name": "Slime Condensate",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "resourceId": "guide-to-gold",
+              "name": "Guide to Gold",
+              "count": 2
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "resourceId": "guide-to-gold",
+              "name": "Guide to Gold",
+              "count": 4
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "resourceId": "guide-to-gold",
+              "name": "Guide to Gold",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "resourceId": "guide-to-gold",
+              "name": "Guide to Gold",
+              "count": 9
+            },
+            {
+              "resourceId": "slime-secretions",
+              "name": "Slime Secretions",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "philosophies-of-gold",
+              "name": "Philosophies of Gold",
+              "count": 4
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 4
+            },
+            {
+              "resourceId": "tusk-of-monoceros-caeli",
+              "name": "Tusk of Monoceros Caeli",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "resourceId": "philosophies-of-gold",
+              "name": "Philosophies of Gold",
+              "count": 6
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 6
+            },
+            {
+              "resourceId": "tusk-of-monoceros-caeli",
+              "name": "Tusk of Monoceros Caeli",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "resourceId": "philosophies-of-gold",
+              "name": "Philosophies of Gold",
+              "count": 12
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 9
+            },
+            {
+              "resourceId": "tusk-of-monoceros-caeli",
+              "name": "Tusk of Monoceros Caeli",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "resourceId": "philosophies-of-gold",
+              "name": "Philosophies of Gold",
+              "count": 16
+            },
+            {
+              "resourceId": "crown-of-insight",
+              "name": "Crown of Insight",
+              "count": 1
+            },
+            {
+              "resourceId": "slime-concentrate",
+              "name": "Slime Concentrate",
+              "count": 12
+            },
+            {
+              "resourceId": "tusk-of-monoceros-caeli",
+              "name": "Tusk of Monoceros Caeli",
+              "count": 2
+            }
+          ]
+        },
+        "talentBookIds": [
+          "teachings-of-gold",
+          "guide-to-gold",
+          "philosophies-of-gold"
+        ],
+        "normalBossMaterialId": "basalt-pillar",
+        "weeklyBossMaterialId": "tusk-of-monoceros-caeli",
+        "localSpecialtyId": "cor-lapis",
+        "dataSource": "project-amber",
+        "dataSourceLabel": "Project Amber Live DB (gi.yatta.moe)"
+      },
+      "resources": [
+        {
+          "id": "cor-lapis",
+          "itemIdNum": 100058,
+          "name": "Cor Lapis",
+          "category": "local_specialty",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_100058.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "prithiva-topaz-sliver",
+          "itemIdNum": 104171,
+          "name": "Prithiva Topaz Sliver",
+          "category": "ascension_gem",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104171.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "slime-condensate",
+          "itemIdNum": 112002,
+          "name": "Slime Condensate",
+          "category": "common_material",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112002.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "prithiva-topaz-fragment",
+          "itemIdNum": 104172,
+          "name": "Prithiva Topaz Fragment",
+          "category": "ascension_gem",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104172.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "basalt-pillar",
+          "itemIdNum": 113009,
+          "name": "Basalt Pillar",
+          "category": "boss_material",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113009.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "slime-secretions",
+          "itemIdNum": 112003,
+          "name": "Slime Secretions",
+          "category": "common_material",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112003.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "prithiva-topaz-chunk",
+          "itemIdNum": 104173,
+          "name": "Prithiva Topaz Chunk",
+          "category": "ascension_gem",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104173.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "slime-concentrate",
+          "itemIdNum": 112004,
+          "name": "Slime Concentrate",
+          "category": "common_material",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112004.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "prithiva-topaz-gemstone",
+          "itemIdNum": 104174,
+          "name": "Prithiva Topaz Gemstone",
+          "category": "ascension_gem",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104174.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "teachings-of-gold",
+          "itemIdNum": 104316,
+          "name": "Teachings of Gold",
+          "category": "talent_book",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104316.png",
+          "icon": "BookOpen",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "guide-to-gold",
+          "itemIdNum": 104317,
+          "name": "Guide to Gold",
+          "category": "talent_book",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104317.png",
+          "icon": "BookOpen",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "philosophies-of-gold",
+          "itemIdNum": 104318,
+          "name": "Philosophies of Gold",
+          "category": "talent_book",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104318.png",
+          "icon": "BookOpen",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "tusk-of-monoceros-caeli",
+          "itemIdNum": 113013,
+          "name": "Tusk of Monoceros Caeli",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113013.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crown-of-insight",
+          "itemIdNum": 104319,
+          "name": "Crown of Insight",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Zhongli).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        }
+      ]
+    },
+    "shenhe": {
+      "map": {
+        "characterId": "shenhe",
+        "characterName": "Shenhe",
+        "ascensionCosts": {
+          "ascend1": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 20000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 3
+            },
+            {
+              "resourceId": "shivada-jade-sliver",
+              "name": "Shivada Jade Sliver",
+              "count": 1
+            },
+            {
+              "resourceId": "whopperflower-nectar",
+              "name": "Whopperflower Nectar",
+              "count": 3
+            }
+          ],
+          "ascend2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 40000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 10
+            },
+            {
+              "resourceId": "shivada-jade-fragment",
+              "name": "Shivada Jade Fragment",
+              "count": 3
+            },
+            {
+              "resourceId": "whopperflower-nectar",
+              "name": "Whopperflower Nectar",
+              "count": 15
+            },
+            {
+              "resourceId": "dragonheirs-false-fin",
+              "name": "Dragonheir's False Fin",
+              "count": 2
+            }
+          ],
+          "ascend3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 60000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 20
+            },
+            {
+              "resourceId": "shivada-jade-fragment",
+              "name": "Shivada Jade Fragment",
+              "count": 6
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 12
+            },
+            {
+              "resourceId": "dragonheirs-false-fin",
+              "name": "Dragonheir's False Fin",
+              "count": 4
+            }
+          ],
+          "ascend4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 80000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 30
+            },
+            {
+              "resourceId": "shivada-jade-chunk",
+              "name": "Shivada Jade Chunk",
+              "count": 3
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 18
+            },
+            {
+              "resourceId": "dragonheirs-false-fin",
+              "name": "Dragonheir's False Fin",
+              "count": 8
+            }
+          ],
+          "ascend5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 100000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 45
+            },
+            {
+              "resourceId": "shivada-jade-chunk",
+              "name": "Shivada Jade Chunk",
+              "count": 6
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 12
+            },
+            {
+              "resourceId": "dragonheirs-false-fin",
+              "name": "Dragonheir's False Fin",
+              "count": 12
+            }
+          ],
+          "ascend6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "qingxin",
+              "name": "Qingxin",
+              "count": 60
+            },
+            {
+              "resourceId": "shivada-jade-gemstone",
+              "name": "Shivada Jade Gemstone",
+              "count": 6
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 24
+            },
+            {
+              "resourceId": "dragonheirs-false-fin",
+              "name": "Dragonheir's False Fin",
+              "count": 20
+            }
+          ]
+        },
+        "talentCosts": {
+          "lvl2": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 12500
+            },
+            {
+              "resourceId": "teachings-of-prosperity",
+              "name": "Teachings of Prosperity",
+              "count": 3
+            },
+            {
+              "resourceId": "whopperflower-nectar",
+              "name": "Whopperflower Nectar",
+              "count": 6
+            }
+          ],
+          "lvl3": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 17500
+            },
+            {
+              "resourceId": "guide-to-prosperity",
+              "name": "Guide to Prosperity",
+              "count": 2
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 3
+            }
+          ],
+          "lvl4": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 25000
+            },
+            {
+              "resourceId": "guide-to-prosperity",
+              "name": "Guide to Prosperity",
+              "count": 4
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 4
+            }
+          ],
+          "lvl5": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 30000
+            },
+            {
+              "resourceId": "guide-to-prosperity",
+              "name": "Guide to Prosperity",
+              "count": 6
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 6
+            }
+          ],
+          "lvl6": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 37500
+            },
+            {
+              "resourceId": "guide-to-prosperity",
+              "name": "Guide to Prosperity",
+              "count": 9
+            },
+            {
+              "resourceId": "shimmering-nectar",
+              "name": "Shimmering Nectar",
+              "count": 9
+            }
+          ],
+          "lvl7": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 120000
+            },
+            {
+              "resourceId": "philosophies-of-prosperity",
+              "name": "Philosophies of Prosperity",
+              "count": 4
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 4
+            },
+            {
+              "resourceId": "hellfire-butterfly",
+              "name": "Hellfire Butterfly",
+              "count": 1
+            }
+          ],
+          "lvl8": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 260000
+            },
+            {
+              "resourceId": "philosophies-of-prosperity",
+              "name": "Philosophies of Prosperity",
+              "count": 6
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 6
+            },
+            {
+              "resourceId": "hellfire-butterfly",
+              "name": "Hellfire Butterfly",
+              "count": 1
+            }
+          ],
+          "lvl9": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 450000
+            },
+            {
+              "resourceId": "philosophies-of-prosperity",
+              "name": "Philosophies of Prosperity",
+              "count": 12
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 9
+            },
+            {
+              "resourceId": "hellfire-butterfly",
+              "name": "Hellfire Butterfly",
+              "count": 2
+            }
+          ],
+          "lvl10": [
+            {
+              "resourceId": "mora",
+              "name": "Mora",
+              "count": 700000
+            },
+            {
+              "resourceId": "philosophies-of-prosperity",
+              "name": "Philosophies of Prosperity",
+              "count": 16
+            },
+            {
+              "resourceId": "crown-of-insight",
+              "name": "Crown of Insight",
+              "count": 1
+            },
+            {
+              "resourceId": "energy-nectar",
+              "name": "Energy Nectar",
+              "count": 12
+            },
+            {
+              "resourceId": "hellfire-butterfly",
+              "name": "Hellfire Butterfly",
+              "count": 2
+            }
+          ]
+        },
+        "talentBookIds": [
+          "teachings-of-prosperity",
+          "guide-to-prosperity",
+          "philosophies-of-prosperity"
+        ],
+        "normalBossMaterialId": "dragonheirs-false-fin",
+        "weeklyBossMaterialId": "hellfire-butterfly",
+        "localSpecialtyId": "qingxin",
+        "dataSource": "project-amber",
+        "dataSourceLabel": "Project Amber Live DB (gi.yatta.moe)"
+      },
+      "resources": [
+        {
+          "id": "qingxin",
+          "itemIdNum": 100031,
+          "name": "Qingxin",
+          "category": "local_specialty",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_100031.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shivada-jade-sliver",
+          "itemIdNum": 104161,
+          "name": "Shivada Jade Sliver",
+          "category": "ascension_gem",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104161.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "whopperflower-nectar",
+          "itemIdNum": 112038,
+          "name": "Whopperflower Nectar",
+          "category": "common_material",
+          "rarity": 1,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112038.png",
+          "icon": "Sparkles",
+          "color": "slate",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shivada-jade-fragment",
+          "itemIdNum": 104162,
+          "name": "Shivada Jade Fragment",
+          "category": "ascension_gem",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104162.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "dragonheirs-false-fin",
+          "itemIdNum": 113031,
+          "name": "Dragonheir's False Fin",
+          "category": "boss_material",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113031.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shimmering-nectar",
+          "itemIdNum": 112039,
+          "name": "Shimmering Nectar",
+          "category": "common_material",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112039.png",
+          "icon": "Sparkles",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shivada-jade-chunk",
+          "itemIdNum": 104163,
+          "name": "Shivada Jade Chunk",
+          "category": "ascension_gem",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104163.png",
+          "icon": "Sparkles",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "energy-nectar",
+          "itemIdNum": 112040,
+          "name": "Energy Nectar",
+          "category": "common_material",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112040.png",
+          "icon": "Sparkles",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "shivada-jade-gemstone",
+          "itemIdNum": 104164,
+          "name": "Shivada Jade Gemstone",
+          "category": "ascension_gem",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104164.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "teachings-of-prosperity",
+          "itemIdNum": 104310,
+          "name": "Teachings of Prosperity",
+          "category": "talent_book",
+          "rarity": 2,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104310.png",
+          "icon": "BookOpen",
+          "color": "emerald",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "guide-to-prosperity",
+          "itemIdNum": 104311,
+          "name": "Guide to Prosperity",
+          "category": "talent_book",
+          "rarity": 3,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104311.png",
+          "icon": "BookOpen",
+          "color": "blue",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "philosophies-of-prosperity",
+          "itemIdNum": 104312,
+          "name": "Philosophies of Prosperity",
+          "category": "talent_book",
+          "rarity": 4,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104312.png",
+          "icon": "BookOpen",
+          "color": "purple",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "hellfire-butterfly",
+          "itemIdNum": 113026,
+          "name": "Hellfire Butterfly",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113026.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        },
+        {
+          "id": "crown-of-insight",
+          "itemIdNum": 104319,
+          "name": "Crown of Insight",
+          "category": "talent_boss",
+          "rarity": 5,
+          "description": "Character progression material sourced from Project Amber (Shenhe).",
+          "iconUrl": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png",
+          "icon": "Sparkles",
+          "color": "amber",
+          "source": "Project Amber (gi.yatta.moe)"
+        }
+      ]
     }
-  ],
+  },
   "predictions": [
     {
-      "id": "official-hoyolab-anastasya-7-3",
-      "characterId": "anastasya",
-      "characterName": "Anastasya",
-      "title": "Frostcrown Revival",
-      "rarity": 5,
-      "element": "Cryo",
-      "weaponType": "Bow",
-      "region": "Snezhnaya",
-      "estimatedVersion": "7.3",
-      "estimatedPhase": 1,
-      "bannerType": "CHARACTER_EVENT",
-      "isRerun": false,
-      "isUpcoming": true,
-      "automationSource": "hoyolab-official",
-      "lastUpdated": "2026-12-06T04:00:09Z",
-      "evidence": [
-        {
-          "id": "ev-hoyolab-47695382-anastasya",
-          "sourceName": "HoYoverse Official (HoYoLAB): Darkest Night Turns to Dawn",
-          "platform": "Official",
-          "isOfficial": true,
-          "url": "https://www.hoyolab.com/article/47695382",
-          "publishedAt": "2026-12-06T04:00:09Z",
-          "claimType": "Official Teaser",
-          "credibilityScore": 1.0
-        }
-      ],
-      "portraitUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/05/0/55713da1551e9d01042e56db19f81600_7942628010987015555.jpeg"
-    },
-    {
-      "id": "feed-drought-varka-7-3",
+      "id": "feed-drought-varka-7-4",
       "characterId": "varka",
       "characterName": "Varka",
       "rarity": 5,
       "element": "Anemo",
       "weaponType": "Claymore",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 1,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "6.4",
         "lastEndDate": "2026-03-17",
-        "daysSinceLastRun": 270,
-        "patchesSinceLastRun": 6.4,
+        "daysSinceLastRun": 273,
+        "patchesSinceLastRun": 6.5,
         "runCount": 1
       },
       "probabilityOverride": 82,
@@ -5268,30 +9473,30 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-13T00:00:00Z",
+          "publishedAt": "2026-12-16T00:00:00Z",
           "claimType": "Event Leak",
           "credibilityScore": 0.82
         }
       ]
     },
     {
-      "id": "feed-drought-hu-tao-7-3",
+      "id": "feed-drought-hu-tao-7-4",
       "characterId": "hu-tao",
       "characterName": "Hu Tao",
       "rarity": 5,
       "element": "Pyro",
       "weaponType": "Polearm",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 2,
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.1",
         "lastEndDate": "2024-11-19",
-        "daysSinceLastRun": 753,
-        "patchesSinceLastRun": 17.9,
+        "daysSinceLastRun": 756,
+        "patchesSinceLastRun": 18.0,
         "runCount": 5
       },
       "probabilityOverride": 77,
@@ -5302,30 +9507,30 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-13T00:00:00Z",
+          "publishedAt": "2026-12-16T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.77
         }
       ]
     },
     {
-      "id": "feed-drought-nahida-7-3",
+      "id": "feed-drought-nahida-7-4",
       "characterId": "nahida",
       "characterName": "Nahida",
       "rarity": 5,
       "element": "Dendro",
       "weaponType": "Catalyst",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 1,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "6.0",
         "lastEndDate": "2025-09-30",
-        "daysSinceLastRun": 438,
-        "patchesSinceLastRun": 10.4,
+        "daysSinceLastRun": 441,
+        "patchesSinceLastRun": 10.5,
         "runCount": 5
       },
       "probabilityOverride": 77,
@@ -5336,30 +9541,30 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-13T00:00:00Z",
+          "publishedAt": "2026-12-16T00:00:00Z",
           "claimType": "Event Leak",
           "credibilityScore": 0.77
         }
       ]
     },
     {
-      "id": "feed-drought-xiao-7-3",
+      "id": "feed-drought-xiao-7-4",
       "characterId": "xiao",
       "characterName": "Xiao",
       "rarity": 5,
       "element": "Anemo",
       "weaponType": "Polearm",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 2,
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 669,
-        "patchesSinceLastRun": 15.9,
+        "daysSinceLastRun": 672,
+        "patchesSinceLastRun": 16.0,
         "runCount": 6
       },
       "probabilityOverride": 76,
@@ -5370,30 +9575,30 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-13T00:00:00Z",
+          "publishedAt": "2026-12-16T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.76
         }
       ]
     },
     {
-      "id": "feed-drought-tartaglia-7-4",
+      "id": "feed-drought-tartaglia-7-5",
       "characterId": "tartaglia",
       "characterName": "Tartaglia",
       "rarity": 5,
       "element": "Hydro",
       "weaponType": "Bow",
-      "estimatedVersion": "7.4",
+      "estimatedVersion": "7.5",
       "estimatedPhase": 1,
       "bannerType": "CHRONICLED_WISH",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 669,
-        "patchesSinceLastRun": 15.9,
+        "daysSinceLastRun": 672,
+        "patchesSinceLastRun": 16.0,
         "runCount": 6
       },
       "probabilityOverride": 76,
@@ -5404,30 +9609,30 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-13T00:00:00Z",
+          "publishedAt": "2026-12-16T00:00:00Z",
           "claimType": "Speculation",
           "credibilityScore": 0.76
         }
       ]
     },
     {
-      "id": "feed-drought-nicole-7-4",
+      "id": "feed-drought-nicole-7-5",
       "characterId": "nicole",
       "characterName": "Nicole",
       "rarity": 5,
       "element": "Pyro",
       "weaponType": "Catalyst",
-      "estimatedVersion": "7.4",
+      "estimatedVersion": "7.5",
       "estimatedPhase": 2,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "6.6",
         "lastEndDate": "2026-06-09",
-        "daysSinceLastRun": 186,
-        "patchesSinceLastRun": 4.4,
+        "daysSinceLastRun": 189,
+        "patchesSinceLastRun": 4.5,
         "runCount": 1
       },
       "probabilityOverride": 74,
@@ -5438,290 +9643,290 @@
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-13T00:00:00Z",
+          "publishedAt": "2026-12-16T00:00:00Z",
           "claimType": "Event Leak",
           "credibilityScore": 0.74
         }
       ]
     },
     {
-      "id": "feed-drought-yoimiya-7-4",
-      "characterId": "yoimiya",
-      "characterName": "Yoimiya",
+      "id": "feed-drought-zhongli-7-5",
+      "characterId": "zhongli",
+      "characterName": "Zhongli",
       "rarity": 5,
-      "element": "Pyro",
-      "weaponType": "Bow",
-      "estimatedVersion": "7.4",
+      "element": "Geo",
+      "weaponType": "Polearm",
+      "estimatedVersion": "7.5",
       "estimatedPhase": 1,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 543,
-        "patchesSinceLastRun": 12.9,
-        "runCount": 6
+        "lastVersion": "6.1",
+        "lastEndDate": "2025-12-02",
+        "daysSinceLastRun": 378,
+        "patchesSinceLastRun": 9.0,
+        "runCount": 7
       },
       "probabilityOverride": 73,
       "evidence": [
         {
-          "id": "ev-drought-yoimiya",
-          "sourceName": "Rerun Drought Model (v5.6 · 13 patches ago)",
+          "id": "ev-drought-zhongli",
+          "sourceName": "Archon Cycle (v6.1 · 9 patches ago)",
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-13T00:00:00Z",
-          "claimType": "Speculation",
+          "publishedAt": "2026-12-16T00:00:00Z",
+          "claimType": "Event Leak",
           "credibilityScore": 0.73
         }
       ]
     },
     {
-      "id": "feed-drought-sangonomiya-kokomi-7-4",
-      "characterId": "sangonomiya-kokomi",
-      "characterName": "Sangonomiya Kokomi",
+      "id": "feed-drought-shenhe-7-5",
+      "characterId": "shenhe",
+      "characterName": "Shenhe",
       "rarity": 5,
-      "element": "Hydro",
-      "weaponType": "Catalyst",
-      "estimatedVersion": "7.4",
+      "element": "Cryo",
+      "weaponType": "Polearm",
+      "estimatedVersion": "7.5",
       "estimatedPhase": 2,
       "bannerType": "CHARACTER_EVENT",
       "isRerun": true,
       "automationSource": "drought-engine",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 543,
-        "patchesSinceLastRun": 12.9,
-        "runCount": 5
+        "lastVersion": "5.7",
+        "lastEndDate": "2025-07-08",
+        "daysSinceLastRun": 525,
+        "patchesSinceLastRun": 12.5,
+        "runCount": 3
       },
-      "probabilityOverride": 73,
+      "probabilityOverride": 72,
       "evidence": [
         {
-          "id": "ev-drought-sangonomiya-kokomi",
-          "sourceName": "Rerun Drought Model (v5.6 · 13 patches ago)",
+          "id": "ev-drought-shenhe",
+          "sourceName": "Rerun Drought Model (v5.7 · 12 patches ago)",
           "platform": "Community",
           "isOfficial": false,
           "url": "https://paimon.moe/wish/tally",
-          "publishedAt": "2026-12-13T00:00:00Z",
+          "publishedAt": "2026-12-16T00:00:00Z",
           "claimType": "Speculation",
-          "credibilityScore": 0.73
+          "credibilityScore": 0.72
         }
       ]
     }
   ],
   "weaponPredictions": [
     {
-      "id": "feed-weapon-gest-of-the-mighty-wolf-7-3",
+      "id": "feed-weapon-gest-of-the-mighty-wolf-7-4",
       "weaponId": "gest-of-the-mighty-wolf",
       "weaponName": "Gest of the Mighty Wolf",
       "rarity": 5,
       "weaponType": "Claymore",
       "secondaryStatType": "CRIT Rate",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 1,
       "bannerType": "WEAPON_EVENT",
       "probabilityPercentage": 80,
       "tier": "first-rerun",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "6.4",
         "lastEndDate": "2026-03-17",
-        "daysSinceLastRun": 270,
-        "patchesSinceLastRun": 6.4,
+        "daysSinceLastRun": 273,
+        "patchesSinceLastRun": 6.5,
         "runCount": 1
       }
     },
     {
-      "id": "feed-weapon-staff-of-homa-7-3",
+      "id": "feed-weapon-staff-of-homa-7-4",
       "weaponId": "staff-of-homa",
       "weaponName": "Staff of Homa",
       "rarity": 5,
       "weaponType": "Polearm",
       "secondaryStatType": "CRIT DMG",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 2,
       "bannerType": "CHRONICLED_WISH",
       "probabilityPercentage": 77,
       "tier": "chronicled",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.1",
         "lastEndDate": "2024-11-19",
-        "daysSinceLastRun": 753,
-        "patchesSinceLastRun": 17.9,
+        "daysSinceLastRun": 756,
+        "patchesSinceLastRun": 18.0,
         "runCount": 5
       }
     },
     {
-      "id": "feed-weapon-the-unforged-7-3",
+      "id": "feed-weapon-the-unforged-7-4",
       "weaponId": "the-unforged",
       "weaponName": "The Unforged",
       "rarity": 5,
       "weaponType": "Claymore",
       "secondaryStatType": "ATK",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 1,
       "bannerType": "CHRONICLED_WISH",
       "probabilityPercentage": 76,
       "tier": "chronicled",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 669,
-        "patchesSinceLastRun": 15.9,
+        "daysSinceLastRun": 672,
+        "patchesSinceLastRun": 16.0,
         "runCount": 4
       }
     },
     {
-      "id": "feed-weapon-summit-shaper-7-3",
+      "id": "feed-weapon-summit-shaper-7-4",
       "weaponId": "summit-shaper",
       "weaponName": "Summit Shaper",
       "rarity": 5,
       "weaponType": "Sword",
       "secondaryStatType": "ATK",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 2,
       "bannerType": "CHRONICLED_WISH",
       "probabilityPercentage": 76,
       "tier": "chronicled",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 669,
-        "patchesSinceLastRun": 15.9,
+        "daysSinceLastRun": 672,
+        "patchesSinceLastRun": 16.0,
         "runCount": 4
       }
     },
     {
-      "id": "feed-weapon-primordial-jade-cutter-7-3",
+      "id": "feed-weapon-primordial-jade-cutter-7-4",
       "weaponId": "primordial-jade-cutter",
       "weaponName": "Primordial Jade Cutter",
       "rarity": 5,
       "weaponType": "Sword",
       "secondaryStatType": "CRIT Rate",
-      "estimatedVersion": "7.3",
+      "estimatedVersion": "7.4",
       "estimatedPhase": 1,
       "bannerType": "CHRONICLED_WISH",
       "probabilityPercentage": 76,
       "tier": "chronicled",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "5.3",
         "lastEndDate": "2025-02-11",
-        "daysSinceLastRun": 669,
-        "patchesSinceLastRun": 15.9,
+        "daysSinceLastRun": 672,
+        "patchesSinceLastRun": 16.0,
         "runCount": 5
       }
     },
     {
-      "id": "feed-weapon-the-daybreak-chronicles-7-4",
+      "id": "feed-weapon-the-daybreak-chronicles-7-5",
       "weaponId": "the-daybreak-chronicles",
       "weaponName": "The Daybreak Chronicles",
       "rarity": 5,
       "weaponType": "Bow",
       "secondaryStatType": "CRIT DMG",
-      "estimatedVersion": "7.4",
+      "estimatedVersion": "7.5",
       "estimatedPhase": 2,
       "bannerType": "WEAPON_EVENT",
       "probabilityPercentage": 76,
       "tier": "first-rerun",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
         "lastVersion": "6.2",
         "lastEndDate": "2025-12-23",
-        "daysSinceLastRun": 354,
-        "patchesSinceLastRun": 8.4,
+        "daysSinceLastRun": 357,
+        "patchesSinceLastRun": 8.5,
         "runCount": 1
       }
     },
     {
-      "id": "feed-weapon-uraku-misugiri-7-4",
-      "weaponId": "uraku-misugiri",
-      "weaponName": "Uraku Misugiri",
+      "id": "feed-weapon-calamity-queller-7-5",
+      "weaponId": "calamity-queller",
+      "weaponName": "Calamity Queller",
+      "rarity": 5,
+      "weaponType": "Polearm",
+      "secondaryStatType": "ATK",
+      "estimatedVersion": "7.5",
+      "estimatedPhase": 1,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 72,
+      "tier": "overdue-rerun",
+      "lastUpdated": "2026-12-16T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "5.7",
+        "lastEndDate": "2025-07-29",
+        "daysSinceLastRun": 504,
+        "patchesSinceLastRun": 12.0,
+        "runCount": 4
+      }
+    },
+    {
+      "id": "feed-weapon-angelos-heptades-7-5",
+      "weaponId": "angelos-heptades",
+      "weaponName": "Angelos' Heptades",
+      "rarity": 5,
+      "weaponType": "Catalyst",
+      "secondaryStatType": "ATK",
+      "estimatedVersion": "7.5",
+      "estimatedPhase": 2,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 72,
+      "tier": "first-rerun",
+      "lastUpdated": "2026-12-16T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "6.6",
+        "lastEndDate": "2026-06-09",
+        "daysSinceLastRun": 189,
+        "patchesSinceLastRun": 4.5,
+        "runCount": 1
+      }
+    },
+    {
+      "id": "feed-weapon-tulaytullahs-remembrance-7-5",
+      "weaponId": "tulaytullah-s-remembrance",
+      "weaponName": "Tulaytullah's Remembrance",
+      "rarity": 5,
+      "weaponType": "Catalyst",
+      "secondaryStatType": "CRIT DMG",
+      "estimatedVersion": "7.5",
+      "estimatedPhase": 1,
+      "bannerType": "WEAPON_EVENT",
+      "probabilityPercentage": 70,
+      "tier": "overdue-rerun",
+      "lastUpdated": "2026-12-16T00:00:00Z",
+      "droughtStats": {
+        "lastVersion": "6.0",
+        "lastEndDate": "2025-09-30",
+        "daysSinceLastRun": 441,
+        "patchesSinceLastRun": 10.5,
+        "runCount": 4
+      }
+    },
+    {
+      "id": "feed-weapon-light-of-foliar-incision-7-5",
+      "weaponId": "light-of-foliar-incision",
+      "weaponName": "Light of Foliar Incision",
       "rarity": 5,
       "weaponType": "Sword",
       "secondaryStatType": "CRIT DMG",
-      "estimatedVersion": "7.4",
-      "estimatedPhase": 1,
-      "bannerType": "WEAPON_EVENT",
-      "probabilityPercentage": 73,
-      "tier": "overdue-rerun",
-      "lastUpdated": "2026-12-13T00:00:00Z",
-      "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 543,
-        "patchesSinceLastRun": 12.9,
-        "runCount": 3
-      }
-    },
-    {
-      "id": "feed-weapon-thundering-pulse-7-4",
-      "weaponId": "thundering-pulse",
-      "weaponName": "Thundering Pulse",
-      "rarity": 5,
-      "weaponType": "Bow",
-      "secondaryStatType": "CRIT DMG",
-      "estimatedVersion": "7.4",
+      "estimatedVersion": "7.5",
       "estimatedPhase": 2,
       "bannerType": "WEAPON_EVENT",
-      "probabilityPercentage": 73,
+      "probabilityPercentage": 70,
       "tier": "overdue-rerun",
-      "lastUpdated": "2026-12-13T00:00:00Z",
+      "lastUpdated": "2026-12-16T00:00:00Z",
       "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 543,
-        "patchesSinceLastRun": 12.9,
-        "runCount": 6
-      }
-    },
-    {
-      "id": "feed-weapon-redhorn-stonethresher-7-4",
-      "weaponId": "redhorn-stonethresher",
-      "weaponName": "Redhorn Stonethresher",
-      "rarity": 5,
-      "weaponType": "Claymore",
-      "secondaryStatType": "CRIT DMG",
-      "estimatedVersion": "7.4",
-      "estimatedPhase": 1,
-      "bannerType": "WEAPON_EVENT",
-      "probabilityPercentage": 73,
-      "tier": "overdue-rerun",
-      "lastUpdated": "2026-12-13T00:00:00Z",
-      "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 543,
-        "patchesSinceLastRun": 12.9,
-        "runCount": 5
-      }
-    },
-    {
-      "id": "feed-weapon-mistsplitter-reforged-7-4",
-      "weaponId": "mistsplitter-reforged",
-      "weaponName": "Mistsplitter Reforged",
-      "rarity": 5,
-      "weaponType": "Sword",
-      "secondaryStatType": "CRIT DMG",
-      "estimatedVersion": "7.4",
-      "estimatedPhase": 2,
-      "bannerType": "WEAPON_EVENT",
-      "probabilityPercentage": 73,
-      "tier": "overdue-rerun",
-      "lastUpdated": "2026-12-13T00:00:00Z",
-      "droughtStats": {
-        "lastVersion": "5.6",
-        "lastEndDate": "2025-06-17",
-        "daysSinceLastRun": 543,
-        "patchesSinceLastRun": 12.9,
-        "runCount": 5
+        "lastVersion": "6.0",
+        "lastEndDate": "2025-09-30",
+        "daysSinceLastRun": 441,
+        "patchesSinceLastRun": 10.5,
+        "runCount": 4
       }
     }
   ]
