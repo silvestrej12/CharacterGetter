@@ -3,8 +3,25 @@
   "source": "HoYoPlay Launcher API (Wish Banners)",
   "apiUrl": "https://sg-hyp-api.hoyoverse.com/hyp/hyp-connect/api/getAllGameBasicInfo?launcher_id=VYTpXlbWo8&language=en-us",
   "uigfArchiveUrl": "https://github.com/UIGF-org/HoYoPlay-Launcher-Background",
-  "updatedAt": "2026-12-16T11:13:21Z",
+  "updatedAt": "2026-12-17T04:55:36Z",
   "backgrounds": [
+    {
+      "id": "T9d3AAcbkz",
+      "biz": "hk4e_global",
+      "type": "BACKGROUND_TYPE_VIDEO",
+      "filename": "643ee357f865ad9ef1b1ace76574e270_2799933792572858066.webp",
+      "localPath": "/assets/backgrounds/643ee357f865ad9ef1b1ace76574e270_2799933792572858066.webp",
+      "remoteUrl": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/12/17/643ee357f865ad9ef1b1ace76574e270_2799933792572858066.webp",
+      "iconLocalPath": "/assets/backgrounds/cded96ea5ddf66963363e7ac1493779f_3500196468842501987.png",
+      "iconRemoteUrl": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/12/15/cded96ea5ddf66963363e7ac1493779f_3500196468842501987.png",
+      "videoUrl": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/12/16/582bd9b48d13ca7bcc5efbc49a73ae05_5246673539034653075.webm",
+      "themeUrl": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/12/15/de96c490ff16f7043bf33c6fe10f97c2_920647077335936698.webp",
+      "isWishBanner": true,
+      "isCurrent": true,
+      "publishedDate": "2026-12-17",
+      "firstSeenAt": "2026-12-17T04:55:36Z",
+      "lastSeenAt": "2026-12-17T04:55:36Z"
+    },
     {
       "id": "T9d3AAcbkz",
       "biz": "hk4e_global",
@@ -17,7 +34,7 @@
       "videoUrl": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/12/16/582bd9b48d13ca7bcc5efbc49a73ae05_5246673539034653075.webm",
       "themeUrl": "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/12/15/de96c490ff16f7043bf33c6fe10f97c2_920647077335936698.webp",
       "isWishBanner": true,
-      "isCurrent": true,
+      "isCurrent": false,
       "publishedDate": "2026-12-15",
       "firstSeenAt": "2026-12-16T11:13:21Z",
       "lastSeenAt": "2026-12-16T11:13:21Z"
@@ -34,7 +51,7 @@
       "videoUrl": null,
       "themeUrl": null,
       "isWishBanner": true,
-      "isCurrent": true,
+      "isCurrent": false,
       "publishedDate": "2026-12-15",
       "firstSeenAt": "2026-12-16T11:13:21Z",
       "lastSeenAt": "2026-12-16T11:13:21Z"
